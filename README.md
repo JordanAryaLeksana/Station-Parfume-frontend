@@ -118,20 +118,20 @@ Storybook runs on Vite, not on Next.js. It loads Tailwind through `@tailwindcss/
 
 The backend has no product images yet, so the site uses images cut from the owner's posters, in `public/products`:
 
-- `<slug>-card.jpg`: square, the title and the bottles on the tray. Used on product cards and as the first gallery image.
-- `<slug>-detail.jpg`: square close-up of the bottles. Used for the card hover and in the gallery.
+- `<poster>-card.jpg`: square, the title and the bottles on the tray. Used on product cards and as the first gallery image.
+- `<poster>-detail.jpg`: square close-up of the bottles. Used for the card hover and in the gallery.
 
-`src/features/catalog/product-photos.ts` lists which products have photos. The others (the general products for now) show a placeholder.
+A poster is named after the slug of one perfume that uses it. `src/features/catalog/product-photos.ts` lists the posters (`POSTERS`) and, for perfumes that share a poster under another name, which one they use (`POSTER_OF`). The others (the general products for now) show a placeholder.
 
 The cut deliberately stops above the poster's coloured name band and stays in the middle. On about half of the posters the edges and the band show another brand's bottle and an "Inspired by ..." caption, and other brands must never appear on the site. The raw posters are not kept in this repository (`src/assets/gambar-parfum/` is ignored by git for the same reason).
 
-When the owner sends new posters, cut them again (needs Python 3 with Pillow):
+The owner's poster files are named after other brands, so the list of which file each poster comes from is kept out of git, in the backend's `seed/internal/poster.csv` (columns `poster,file`). When the owner sends new posters, put them in `~/Documents/gambar-parfum`, add or change their rows in that file, and cut them again (needs Python 3 with Pillow):
 
 ```bash
-python3 -I scripts/product-photos/make.py ../Station-parfume-backend/seed/wangian.csv ~/Documents/gambar-parfum public/products
+python3 -I scripts/product-photos/make.py ../Station-parfume-backend/seed/internal/poster.csv ~/Documents/gambar-parfum public/products
 ```
 
-Then check the images and update the slug list in `product-photos.ts` from the script's output. Once photos are uploaded through the admin panel, the API returns `image_url`, and the site should prefer it over these files.
+Then check the images and keep `POSTERS` in `product-photos.ts` in line with the names the script prints. Once photos are uploaded through the admin panel, the API returns `image_url`, and the site should prefer it over these files.
 
 ## Data fetching
 
