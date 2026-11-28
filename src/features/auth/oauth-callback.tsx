@@ -1,28 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-import { getHttpErrorDetails } from "@/lib/axios";
-
 import { useCompleteOAuth } from "./api";
+import { takePendingReturn } from "./return-to";
+import { useFinishLogin } from "./use-finish-login";
 
-// Finishes an OAuth login: the backend redirects here with the result in the
-// URL fragment.
 export function OAuthCallback() {
-  const router = useRouter();
+  const finishLogin = useFinishLogin();
   const started = useRef(false);
 
-  // Mutation
-  const { mutate, isError, error } = useCompleteOAuth({
+  const { mutate, isError } = useCompleteOAuth({
     mutationConfig: {
-      onSuccess: () => router.replace("/dashboard"),
+      onSuccess: () => finishLogin(takePendingReturn()),
     },
   });
 
   useEffect(() => {
-    // The refresh token works once, so this must not run twice.
     if (started.current) {
       return;
     }
@@ -31,7 +26,6 @@ export function OAuthCallback() {
 
     const fragment = window.location.hash;
 
-    // Take the tokens out of the address bar and the browser history.
     window.history.replaceState(null, "", window.location.pathname);
 
     mutate(fragment);
@@ -40,33 +34,19 @@ export function OAuthCallback() {
   if (!isError) {
     return (
       <p role="status" className="text-muted-foreground">
-        Signing you in...
+        Sedang masuk…
       </p>
     );
   }
 
-  // Error Details
-  const errorDetails = getHttpErrorDetails(error);
-
   return (
     <div role="alert" className="space-y-3">
       <p className="text-sm text-destructive">
-        Sign in failed (HTTP {errorDetails.status ?? "N/A"}).
+        Masuk dengan Google gagal. Coba lagi.
       </p>
 
-      <pre className="overflow-x-auto rounded-md bg-muted p-3 text-xs whitespace-pre-wrap">
-        {JSON.stringify(
-          errorDetails.data ?? {
-            message: error.message,
-            code: errorDetails.code,
-          },
-          null,
-          2,
-        )}
-      </pre>
-
       <Link href="/login" className="text-sm underline underline-offset-4">
-        Back to sign in
+        Kembali ke halaman masuk
       </Link>
     </div>
   );

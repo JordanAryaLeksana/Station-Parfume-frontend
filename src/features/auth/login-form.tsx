@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -16,10 +15,23 @@ import { Input } from "@/components/ui/input";
 import { getHttpErrorDetails } from "@/lib/axios";
 
 import { loginSchema, startOAuthLogin, useLogin, type LoginInput } from "./api";
+import { readReturnTo, savePendingReturn } from "./return-to";
+import { useFinishLogin } from "./use-finish-login";
 
-// Form
+function loginErrorMessage(error: unknown): string {
+  const { status } = getHttpErrorDetails(error);
+
+  if (status === 401) {
+    return "Email atau kata sandi salah.";
+  }
+  if (status === 429) {
+    return "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.";
+  }
+  return "Gagal masuk. Coba lagi sebentar lagi.";
+}
+
 export function LoginForm() {
-  const router = useRouter();
+  const finishLogin = useFinishLogin();
 
   const {
     register,
@@ -34,20 +46,19 @@ export function LoginForm() {
     },
   });
 
-  // Mutation
   const login = useLogin({
     mutationConfig: {
-      onSuccess: () => {
-        // Next.js keeps visited pages and their input values in memory, so
-        // the password must not stay in the form.
+      onSuccess: async () => {
         reset();
-        router.replace("/dashboard");
+        await finishLogin(readReturnTo(window.location.search));
       },
     },
   });
 
-  // Error Details
-  const errorDetails = login.isError ? getHttpErrorDetails(login.error) : null;
+  function continueWithGoogle() {
+    savePendingReturn(readReturnTo(window.location.search));
+    startOAuthLogin("google");
+  }
 
   return (
     <section className="space-y-4 rounded-lg border p-5">
@@ -56,7 +67,6 @@ export function LoginForm() {
         onSubmit={handleSubmit((values) => login.mutate(values))}
       >
         <FieldGroup>
-          {/* Email */}
           <Field data-invalid={!!errors.email}>
             <FieldLabel htmlFor="login-email">Email</FieldLabel>
 
@@ -76,9 +86,8 @@ export function LoginForm() {
             )}
           </Field>
 
-          {/* Password */}
           <Field data-invalid={!!errors.password}>
-            <FieldLabel htmlFor="login-password">Password</FieldLabel>
+            <FieldLabel htmlFor="login-password">Kata sandi</FieldLabel>
 
             <Input
               id="login-password"
@@ -99,40 +108,21 @@ export function LoginForm() {
           </Field>
 
           <Button type="submit" disabled={login.isPending}>
-            {login.isPending ? "Signing in..." : "Sign in"}
+            {login.isPending ? "Memproses…" : "Masuk"}
           </Button>
 
-          <FieldSeparator>or</FieldSeparator>
+          <FieldSeparator>atau</FieldSeparator>
 
-          {/* OAuth */}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => startOAuthLogin("google")}
-          >
-            Continue with Google
+          <Button type="button" variant="outline" onClick={continueWithGoogle}>
+            Lanjut dengan Google
           </Button>
         </FieldGroup>
       </form>
 
-      {/* Mutation Result */}
-      {errorDetails && (
-        <div role="alert" className="space-y-2">
-          <p className="text-sm text-destructive">
-            Sign in failed (HTTP {errorDetails.status ?? "N/A"}).
-          </p>
-
-          <pre className="overflow-x-auto rounded-md bg-muted p-3 text-xs whitespace-pre-wrap">
-            {JSON.stringify(
-              errorDetails.data ?? {
-                message: login.error?.message,
-                code: errorDetails.code,
-              },
-              null,
-              2,
-            )}
-          </pre>
-        </div>
+      {login.isError && (
+        <p role="alert" className="text-sm text-destructive">
+          {loginErrorMessage(login.error)}
+        </p>
       )}
     </section>
   );

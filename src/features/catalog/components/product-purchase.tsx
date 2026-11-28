@@ -4,6 +4,9 @@ import React from "react";
 import { cn } from "cn";
 
 import Typography from "@/components/shared/typography";
+import { useSession } from "@/features/auth/api";
+import { useAddCartItem } from "@/features/cart/api";
+import BagStatus from "@/features/cart/components/bag-status";
 import { BLEND_ORDER, BLENDS } from "@/features/catalog/blends";
 import NotaRacik from "@/features/catalog/components/nota-racik";
 import {
@@ -55,12 +58,18 @@ export default function ProductPurchase({
   );
 
   const [quantity, setQuantity] = React.useState(MIN_QUANTITY);
+  const session = useSession();
+  const addToBag = useAddCartItem();
 
   function decrease() {
     setQuantity(Math.max(MIN_QUANTITY, quantity - 1));
   }
   function increase() {
     setQuantity(Math.min(MAX_QUANTITY, quantity + 1));
+  }
+  function add() {
+    if (!variant) return;
+    addToBag.mutate({ variantId: variant.id, quantity });
   }
 
   const total = variant ? variant.price * quantity : null;
@@ -197,8 +206,14 @@ export default function ProductPurchase({
           onDecrease={decrease}
           onIncrease={increase}
         />
-        <BagButton href={bagHref} total={total} />
+        <BagButton
+          href={bagHref}
+          total={total}
+          onAdd={session.data ? add : undefined}
+          pending={addToBag.isPending}
+        />
       </div>
+      <BagStatus added={addToBag.isSuccess} error={addToBag.error} />
 
       <WhatsAppLink href={waUrl}>
         Tanya peracik soal wangi ini di WhatsApp
