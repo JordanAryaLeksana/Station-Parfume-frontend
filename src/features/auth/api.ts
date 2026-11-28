@@ -28,13 +28,8 @@ export type Session = {
   user: User;
 };
 
-// Session Endpoints (src/app/api/auth/[action]/route.ts)
-// Both tokens stay in an httpOnly cookie that only these endpoints read. The
-// browser keeps a copy of the access token in memory, inside the session query.
 const authClient = axios.create({ baseURL: "/api/auth", timeout: 10_000 });
 
-// Refresh tokens are single-use, so session requests must not overlap. The Web
-// Lock queues them across tabs. A missing or rejected session resolves to null.
 async function requestSession(
   path: "/session" | "/refresh",
 ): Promise<Session | null> {
@@ -129,8 +124,8 @@ export function refreshAccessToken(): Promise<string | null> {
 
 // Login
 export const loginSchema = z.object({
-  email: z.email("Enter a valid email address"),
-  password: z.string().min(1, "Password is required"),
+  email: z.email("Masukkan alamat email yang benar."),
+  password: z.string().min(1, "Kata sandi wajib diisi."),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
@@ -152,6 +147,47 @@ export function useLogin({ mutationConfig }: UseLoginOptions = {}) {
   return useMutation({
     ...restConfig,
     mutationFn: login,
+    onSuccess: async (...args) => {
+      queryClient.setQueryData(getSessionQueryOptions().queryKey, args[0]);
+      getSessionChannel().postMessage("changed");
+
+      await onSuccess?.(...args);
+    },
+  });
+}
+
+export const registerSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Nama wajib diisi.")
+    .max(255, "Nama terlalu panjang."),
+  email: z.email("Masukkan alamat email yang benar."),
+  password: z
+    .string()
+    .min(8, "Kata sandi minimal 8 karakter.")
+    .max(72, "Kata sandi maksimal 72 karakter."),
+});
+
+export type RegisterInput = z.infer<typeof registerSchema>;
+
+export async function register(payload: RegisterInput): Promise<Session> {
+  const { data } = await authClient.post<Session>("/register", payload);
+
+  return data;
+}
+
+type UseRegisterOptions = {
+  mutationConfig?: MutationConfig<typeof register>;
+};
+
+export function useRegister({ mutationConfig }: UseRegisterOptions = {}) {
+  const queryClient = useQueryClient();
+  const { onSuccess, ...restConfig } = mutationConfig ?? {};
+
+  return useMutation({
+    ...restConfig,
+    mutationFn: register,
     onSuccess: async (...args) => {
       queryClient.setQueryData(getSessionQueryOptions().queryKey, args[0]);
       getSessionChannel().postMessage("changed");

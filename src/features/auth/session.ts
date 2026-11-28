@@ -75,6 +75,8 @@ async function clearSession() {
 // Everything in this section is specific to one backend. For another backend,
 // change the paths, payloads, and response mapping here and nothing else.
 //
+//   POST /auth/register { name, email, password }
+//                       -> 201 { message, data: user fields }, no tokens
 //   POST /auth/login    { email, password }
 //                       -> { message, data: user fields + token pair }
 //   POST /auth/refresh  Authorization: Bearer <refresh token>
@@ -187,9 +189,29 @@ async function backendLogout(accessToken: string, refreshToken: string) {
   );
 }
 
+async function backendRegister(input: {
+  name: string;
+  email: string;
+  password: string;
+}) {
+  await apiClient.post("/auth/register", input, {
+    headers: await forwardedHeaders(),
+  });
+}
+
 // Session Actions
 export async function login(input: { email: string; password: string }) {
   return startSession(await backendLogin(input));
+}
+
+export async function register(input: {
+  name: string;
+  email: string;
+  password: string;
+}) {
+  await backendRegister(input);
+
+  return login({ email: input.email, password: input.password });
 }
 
 // Used after an OAuth login, where the browser arrives holding a refresh token.

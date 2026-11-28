@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { AUTH_PAGES, safeNext } from "@/features/auth/return-to";
 import { SESSION_COOKIE } from "@/features/auth/session";
 
 // Route Protection
@@ -7,20 +8,25 @@ import { SESSION_COOKIE } from "@/features/auth/session";
 // verifies the access token on every API call.
 export function proxy(request: NextRequest) {
   const hasSession = request.cookies.has(SESSION_COOKIE);
-  const isLoginPage = request.nextUrl.pathname === "/login";
+  const { pathname, search, searchParams } = request.nextUrl;
+  const isLoginPage = AUTH_PAGES.includes(pathname);
 
   if (!hasSession && !isLoginPage) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    const login = new URL("/login", request.url);
+    login.searchParams.set("next", pathname + search);
+    return NextResponse.redirect(login);
   }
 
   if (hasSession && isLoginPage) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    return NextResponse.redirect(
+      new URL(safeNext(searchParams.get("next")), request.url),
+    );
   }
 
   return NextResponse.next();
 }
 
-// Pages that need a session, plus the login page.
+// Pages that need a session, plus the login and sign-up pages.
 export const config = {
-  matcher: ["/dashboard/:path*", "/login"],
+  matcher: ["/dashboard/:path*", "/login", "/daftar"],
 };

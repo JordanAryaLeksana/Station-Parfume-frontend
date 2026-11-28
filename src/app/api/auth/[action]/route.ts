@@ -6,12 +6,13 @@ import {
   loginWithRefreshToken,
   logout,
   refresh,
+  register,
 } from "@/features/auth/session";
 import { getHttpErrorDetails } from "@/lib/axios";
 import { env } from "@/lib/env";
 
 // Session Endpoints
-// POST /api/auth/login | oauth | session | refresh | logout
+// POST /api/auth/login | register | oauth | session | refresh | logout
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ action: string }> },
@@ -30,9 +31,12 @@ export async function POST(
   }
 
   // Older browsers send no such label. A cross-site form cannot post JSON, so
-  // requiring it covers the two actions that take a body.
+  // requiring it covers the actions that take a body.
+  const takesBody =
+    action === "login" || action === "register" || action === "oauth";
+
   if (
-    (action === "login" || action === "oauth") &&
+    takesBody &&
     !request.headers.get("content-type")?.includes("application/json")
   ) {
     return Response.json(
@@ -42,10 +46,7 @@ export async function POST(
   }
 
   // Signing in needs a backend. Say so plainly when none is configured.
-  if (
-    (action === "login" || action === "oauth") &&
-    !env.NEXT_PUBLIC_API_BASE_URL
-  ) {
+  if (takesBody && !env.NEXT_PUBLIC_API_BASE_URL) {
     return Response.json(
       {
         message:
@@ -56,6 +57,7 @@ export async function POST(
   }
 
   const body = (await request.json().catch(() => null)) as {
+    name?: unknown;
     email?: unknown;
     password?: unknown;
     refreshToken?: unknown;
@@ -76,6 +78,27 @@ export async function POST(
 
         return Response.json(
           await login({ email: body.email, password: body.password }),
+        );
+      }
+
+      case "register": {
+        if (
+          typeof body?.name !== "string" ||
+          typeof body.email !== "string" ||
+          typeof body.password !== "string"
+        ) {
+          return Response.json(
+            { message: "Name, email and password are required" },
+            { status: 400 },
+          );
+        }
+
+        return Response.json(
+          await register({
+            name: body.name,
+            email: body.email,
+            password: body.password,
+          }),
         );
       }
 

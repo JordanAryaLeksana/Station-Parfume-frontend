@@ -97,8 +97,8 @@ public/products         product photos: <slug>-card.jpg and <slug>-detail.jpg
 The storefront is built in six stages:
 
 1. **Foundation**: identity, fonts and colors, light and dark modes, PRODUCT.md and DESIGN.md, and the site shell (header, footer, WhatsApp button). _Done._
-2. **Catalog**: home page, `/koleksi` with filters (aroma, grade, category, search), and `/produk/[slug]` with scent, size, and blend choices. _In progress._
-3. **Account and bag**: sign in and sign up, and the bag. Buyers sign in before using the bag.
+2. **Catalog**: home page, `/koleksi` with filters (aroma, grade, category, search), and `/produk/[slug]` with scent, size, and blend choices. _Done._
+3. **Account and bag**: sign in and sign up, and the bag. Buyers sign in before using the bag. _In progress: sign in, sign up and the bag at `/tas` are done; the account page is next._
 4. **Checkout and orders**: shipping address, DOKU payment, `/pesanan`, and payment status. Shipping cost is confirmed over WhatsApp.
 5. **Info pages and SEO**: about, contact, FAQ, shipping, returns, terms, and privacy pages, plus the sitemap and metadata.
 6. **3D hero**: the Station bottle in Three.js, with a still-image fallback.
@@ -143,7 +143,7 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
 
 - The browser never stores tokens. Both tokens live in an httpOnly cookie managed by `src/app/api/auth/[action]/route.ts`; the browser keeps a copy of the access token in memory only.
 - `apiClient` attaches the access token and renews it once when the backend answers 401.
-- Email and password sign in and OAuth 2.0 (Google, run by the backend) are supported.
+- Email and password sign in, sign up at `/daftar`, and OAuth 2.0 (Google, run by the backend) are supported. After signing in, the buyer returns to the page in `next`, with the item in `add`/`qty` already in the bag (`src/features/auth/return-to.ts`).
 - `src/proxy.ts` decides which pages need a session.
 
 Everything specific to the backend is in the "Backend Contract" section of `src/features/auth/session.ts`, mirrored in `scripts/auth-check/mock-backend.mjs`.

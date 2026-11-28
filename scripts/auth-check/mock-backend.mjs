@@ -74,6 +74,27 @@ export function startMockBackend() {
       const fail = (status, message, headers) =>
         send(status, { error: "Error", message, status }, headers);
 
+      if (request.method === "POST" && path === "/auth/register") {
+        if (!body?.name || !body.email || !body.password) {
+          return fail(400, "Invalid input data");
+        }
+
+        if (body.email === credentials.email) {
+          return fail(409, "Email sudah terdaftar");
+        }
+
+        return send(201, {
+          message: "User Registered",
+          data: {
+            name: body.name,
+            email: body.email,
+            role: "user",
+            provider: "local",
+            sub: null,
+          },
+        });
+      }
+
       if (request.method === "POST" && path === "/auth/login") {
         if (body?.email === rateLimitedEmail) {
           return fail(429, "Terlalu banyak percobaan. Coba lagi nanti.", {

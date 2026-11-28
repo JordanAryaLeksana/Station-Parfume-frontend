@@ -264,6 +264,47 @@ export async function checkEndpoints({ app, backend, check }) {
   response = await post("logout");
   check("logout without a session is a 204", response.status === 204);
 
+  // Register
+  mark = backend.log.length;
+  response = await post("register", {
+    body: {
+      name: "Baru",
+      email: "baru@example.com",
+      password: credentials.password,
+    },
+  });
+  json = await response.json();
+  check(
+    "register creates the account, then signs in with a cookie",
+    response.status === 200 &&
+      json.user?.email === "baru@example.com" &&
+      /HttpOnly/i.test(sessionCookie(response) ?? "") &&
+      backendCallsSince(mark) === "/auth/register:201 /auth/login:200",
+  );
+
+  response = await post("register", {
+    body: { name: "Lagi", ...credentials },
+  });
+  json = await response.json();
+  check(
+    "register with a taken email returns the backend's own 409 body",
+    response.status === 409 &&
+      json.message === "Email sudah terdaftar" &&
+      sessionCookie(response) === null,
+  );
+
+  response = await post("register", { body: { email: "x@example.com" } });
+  check(
+    "register without a name or password is a 400",
+    response.status === 400,
+  );
+
+  response = await post("register", {
+    body: { name: "Baru", ...credentials },
+    contentType: "text/plain",
+  });
+  check("register that is not JSON is a 415", response.status === 415);
+
   // Other
   response = await post("unknown-action");
   check("an unknown action is a 404", response.status === 404);
@@ -289,10 +330,13 @@ export async function checkEndpoints({ app, backend, check }) {
     res.status < 400 &&
     new URL(res.headers.get("location"), app).pathname === path;
 
+  const nextOf = (res) =>
+    new URL(res.headers.get("location") ?? "/", app).searchParams.get("next");
+
   response = await page("/dashboard");
   check(
-    "/dashboard without a session redirects to /login",
-    redirectsTo(response, "/login"),
+    "/dashboard without a session redirects to /login?next=/dashboard",
+    redirectsTo(response, "/login") && nextOf(response) === "/dashboard",
   );
 
   response = await page("/dashboard", "session=x");
@@ -304,8 +348,31 @@ export async function checkEndpoints({ app, backend, check }) {
     redirectsTo(response, "/dashboard"),
   );
 
+  response = await page("/login?next=/tas", "session=x");
+  check(
+    "/login?next=/tas with a session cookie redirects to /tas",
+    redirectsTo(response, "/tas"),
+  );
+
+  response = await page("/login?next=//evil.example/x", "session=x");
+  check(
+    "/login with a next on another site stays here, at /dashboard",
+    redirectsTo(response, "/dashboard") &&
+      new URL(response.headers.get("location"), app).origin ===
+        new URL(app).origin,
+  );
+
+  response = await page("/daftar", "session=x");
+  check(
+    "/daftar with a session cookie redirects to /dashboard",
+    redirectsTo(response, "/dashboard"),
+  );
+
   response = await page("/login");
   check("/login without a session is served", response.status === 200);
+
+  response = await page("/daftar");
+  check("/daftar without a session is served", response.status === 200);
 
   response = await page("/oauth-success");
   check("/oauth-success is served", response.status === 200);

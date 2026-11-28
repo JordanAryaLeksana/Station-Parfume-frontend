@@ -24,11 +24,11 @@ const { data: session, isPending } = useSession();
 
 ## A page that needs a session
 
-1. Add its path to the matcher in `src/proxy.ts`. Visitors without a session cookie are sent to `/login`.
+1. Add its path to the matcher in `src/proxy.ts`. Visitors without a session cookie are sent to `/login?next=<the page>`, and come back to it after signing in.
 
    ```ts
    export const config = {
-     matcher: ["/dashboard/:path*", "/orders/:path*", "/login"],
+     matcher: ["/dashboard/:path*", "/orders/:path*", "/login", "/daftar"],
    };
    ```
 
@@ -48,12 +48,25 @@ The proxy does not look at roles. Hiding a page from a role is done in the page 
 
 ## Signing in
 
+A link to `/login` (or `/daftar`) can say where to go afterwards, and what to put in the bag on the way:
+
+| Parameter    | Meaning                                                                                                                                                                    |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `next`       | The page to return to. Only a path on this site is used, never `/login` or `/daftar`; anything else goes to `/dashboard` (`safeNext` in `src/features/auth/return-to.ts`). |
+| `add`, `qty` | A variant id and a quantity (1 to 20) to add to the bag once signed in.                                                                                                    |
+
+The "Masukkan ke tas" link a guest sees on a product page is built this way: `/login?next=/produk/abu-pinus&add=603&qty=2`.
+
+`useFinishLogin` does the rest: it adds the item, then goes to `next`.
+
 ```tsx
+const finishLogin = useFinishLogin();
+
 const login = useLogin({
   mutationConfig: {
-    onSuccess: () => {
+    onSuccess: async () => {
       reset();
-      router.replace("/dashboard");
+      await finishLogin(readReturnTo(window.location.search));
     },
   },
 });
@@ -61,19 +74,20 @@ const login = useLogin({
 login.mutate({ email, password });
 ```
 
-With Google, the backend runs the whole flow. The button only starts it:
+With Google, the backend runs the whole flow and the browser leaves the site on the way. Save where to return first; `/oauth-success` picks it up with `takePendingReturn()`:
 
 ```tsx
-<Button
-  type="button"
-  variant="outline"
-  onClick={() => startOAuthLogin("google")}
->
-  Continue with Google
-</Button>
+function continueWithGoogle() {
+  savePendingReturn(readReturnTo(window.location.search));
+  startOAuthLogin("google");
+}
 ```
 
 `src/features/auth/login-form.tsx` is the full form.
+
+## Signing up
+
+`useRegister` creates the account and signs it in, in one request: `POST /api/auth/register` registers with the backend, then logs in and sets the same cookie as signing in. It finishes with `finishLogin` too. `src/features/auth/register-form.tsx` is the full form, at `/daftar`.
 
 ## Signing out
 
