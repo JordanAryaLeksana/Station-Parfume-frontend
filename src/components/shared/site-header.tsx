@@ -9,22 +9,18 @@ import MobileMenu from "@/components/shared/mobile-menu";
 import { NAV, navLinkClass } from "@/components/shared/nav-items";
 import ThemeToggle from "@/components/shared/theme-toggle";
 import { typographyStyles } from "@/components/shared/typography";
+import BagCount from "@/features/cart/components/bag-count";
 
 export default function SiteHeader({ className }: { className?: string }) {
-  // Koleksi first, then Aroma (which has its own panel), then the rest.
   const [first, ...rest] = NAV;
 
   return (
-    // Deep Ink (#0a0a09), the same neutral black as the utility bar above, so
-    // the whole top frame is one black. A faint cream hairline separates the two.
     <header
       className={cn(
         "dark sticky top-0 z-50 border-t border-cream/8 bg-ink-2",
         className,
       )}
     >
-      {/* Three columns. On phones the menu button takes the first column; on
-          desktop it is hidden, so the logo moves into the first column. */}
       <div className="mx-auto grid h-16 max-w-330 grid-cols-[1fr_auto_1fr] items-center px-5 min-[980px]:h-19.5 min-[980px]:grid-cols-[auto_1fr_auto] min-[980px]:gap-10 min-[980px]:px-10">
         <div className="min-[980px]:hidden">
           <MobileMenu className="-ml-3" />
@@ -84,18 +80,19 @@ export default function SiteHeader({ className }: { className?: string }) {
             label="Tas"
             ariaLabel="Tas belanja"
             icon={
-              <ShoppingBagIcon
-                aria-hidden
-                className="size-4.5"
-                strokeWidth={1.25}
-              />
+              <span className="relative inline-flex">
+                <ShoppingBagIcon
+                  aria-hidden
+                  className="size-4.5"
+                  strokeWidth={1.25}
+                />
+                <BagCount />
+              </span>
             }
             className="-mr-3 min-[980px]:mr-0"
           />
         </div>
       </div>
-      {/* The gold measuring ruler. Full gold, never transparent: see the
-          takar utility in globals.css. */}
       <div aria-hidden className="pointer-events-none takar h-2" />
     </header>
   );

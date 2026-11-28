@@ -4,6 +4,9 @@ import React from "react";
 import { cn } from "cn";
 
 import Typography from "@/components/shared/typography";
+import { useSession } from "@/features/auth/api";
+import { useAddCartItem } from "@/features/cart/api";
+import BagStatus from "@/features/cart/components/bag-status";
 import {
   Assurances,
   BagButton,
@@ -45,6 +48,8 @@ export default function GeneralPurchase({
   const variants = product.variants;
   const [chosenId, setChosenId] = React.useState(openingVariant(variants)?.id);
   const [quantity, setQuantity] = React.useState(MIN_QUANTITY);
+  const session = useSession();
+  const addToBag = useAddCartItem();
 
   const variant = variants.find((item) => item.id === chosenId);
   if (!variant) return null;
@@ -62,6 +67,7 @@ export default function GeneralPurchase({
   function increase() {
     setQuantity(Math.min(max, quantity + 1));
   }
+  const add = () => addToBag.mutate({ variantId: variant.id, quantity });
 
   const total = variant.in_stock ? variant.price * quantity : null;
   const bagHref = variant.in_stock
@@ -171,8 +177,15 @@ export default function GeneralPurchase({
           onDecrease={decrease}
           onIncrease={increase}
         />
-        <BagButton href={bagHref} total={total} unavailable="Stok habis" />
+        <BagButton
+          href={bagHref}
+          total={total}
+          unavailable="Stok habis"
+          onAdd={session.data ? add : undefined}
+          pending={addToBag.isPending}
+        />
       </div>
+      <BagStatus added={addToBag.isSuccess} error={addToBag.error} />
 
       <WhatsAppLink href={waUrl}>
         {variant.in_stock

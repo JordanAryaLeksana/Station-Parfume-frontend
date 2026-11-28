@@ -6,22 +6,12 @@ import { cn } from "cn";
 import Typography from "@/components/shared/typography";
 import { formatRupiah } from "@/lib/format";
 
-// The pieces both buy panels share: the perfume one (product-purchase.tsx)
-// and the general product one (general-purchase.tsx).
-
-// How many of one variant fit in one order line.
 export const MIN_QUANTITY = 1;
 export const MAX_QUANTITY = 20;
 
-// A choice box behind a hidden radio. Picked = solid, in the mode's primary
-// color (Night Ink in Gading, gold in Noir), like the chips in DESIGN.md.
-// Mode tokens only, no dark: overrides, so the picked state always wins.
 export const CHOICE =
   "border border-input bg-card transition-colors hover:border-foreground peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring";
 
-// The label of a group of choices and the choice it holds, e.g.
-// "UKURAN ··· 30 ml". Hidden from screen readers: the legend and the radios
-// already say it.
 export function OptionHeader({
   label,
   value,
@@ -47,12 +37,9 @@ export function OptionHeader({
   );
 }
 
-// − and + around the quantity: 44px wide, so they are easy to tap.
 const STEPPER_BUTTON =
   "flex h-full w-11 items-center justify-center transition-colors hover:text-gold-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-35";
 
-// − quantity +. The buttons switch off at the limits, and both when the
-// product can't be bought.
 export function QuantityStepper({
   quantity,
   max = MAX_QUANTITY,
@@ -97,8 +84,6 @@ export function QuantityStepper({
   );
 }
 
-// DESIGN.md buttons: 54px tall, sharp, label type; the primary color of the
-// mode. The price keeps its "Rp" casing.
 const BAG_BUTTON =
   "flex min-h-13.5 flex-1 flex-wrap items-center justify-center gap-x-2 gap-y-0.5 bg-primary px-5 py-2 text-center text-[11px] font-semibold tracking-[0.18em] text-primary-foreground uppercase tabular-nums transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
@@ -109,10 +94,14 @@ export function BagButton({
   href,
   total,
   unavailable = "Tidak tersedia",
+  onAdd,
+  pending = false,
 }: {
   href: string | null;
   total: number | null;
   unavailable?: string;
+  onAdd?: () => void;
+  pending?: boolean;
 }) {
   if (!href || total === null) {
     return (
@@ -122,6 +111,20 @@ export function BagButton({
         className={cn(BAG_BUTTON, "cursor-not-allowed opacity-50")}
       >
         {unavailable}
+      </button>
+    );
+  }
+  if (onAdd) {
+    return (
+      <button
+        type="button"
+        onClick={onAdd}
+        disabled={pending}
+        className={cn(BAG_BUTTON, pending && "cursor-wait opacity-70")}
+      >
+        {pending ? "Memasukkan…" : "Masukkan ke tas"}
+        <span aria-hidden>·</span>
+        <span className="normal-case">{formatRupiah(total)}</span>
       </button>
     );
   }

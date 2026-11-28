@@ -1,4 +1,6 @@
 import type { Preview } from "@storybook/nextjs-vite";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createElement } from "react";
 
 import { monoFont, primaryFont, secondaryFont } from "../src/lib/fonts";
 import "../src/app/globals.css";
@@ -10,6 +12,10 @@ document.documentElement.classList.add(
   monoFont.variable,
   "antialiased",
 );
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false } },
+});
 
 const preview: Preview = {
   // Every component with stories gets a generated Docs page.
@@ -38,7 +44,11 @@ const preview: Preview = {
         "dark",
         context.globals.theme === "dark",
       );
-      return Story();
+      return createElement(
+        QueryClientProvider,
+        { client: queryClient },
+        Story(),
+      );
     },
   ],
 
