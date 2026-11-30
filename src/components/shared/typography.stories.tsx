@@ -67,7 +67,7 @@ export const Default: Story = {};
  * The type roles of DESIGN.md. Use these for every block of text in the
  * shop: the role sets the font, size, weight, line height and tracking. The
  * old `heading` / `paragraph` + `size` below are kept only for the starter
- * pages (login, dashboard).
+ * pages (login, daftar).
  */
 export const Roles: Story = {
   render: () => (

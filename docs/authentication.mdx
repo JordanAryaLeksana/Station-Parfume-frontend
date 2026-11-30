@@ -28,7 +28,7 @@ const { data: session, isPending } = useSession();
 
    ```ts
    export const config = {
-     matcher: ["/dashboard/:path*", "/orders/:path*", "/login", "/daftar"],
+     matcher: ["/akun/:path*", "/orders/:path*", "/login", "/daftar"],
    };
    ```
 
@@ -42,7 +42,7 @@ const { data: session, isPending } = useSession();
    }, [session]);
    ```
 
-`src/app/dashboard/page.tsx` is the example.
+`src/features/auth/account-view.tsx` (the `/akun` page) is the example.
 
 The proxy does not look at roles. Hiding a page from a role is done in the page with `session.user.role`, and the backend must still refuse the request.
 
@@ -50,10 +50,10 @@ The proxy does not look at roles. Hiding a page from a role is done in the page 
 
 A link to `/login` (or `/daftar`) can say where to go afterwards, and what to put in the bag on the way:
 
-| Parameter    | Meaning                                                                                                                                                                    |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `next`       | The page to return to. Only a path on this site is used, never `/login` or `/daftar`; anything else goes to `/dashboard` (`safeNext` in `src/features/auth/return-to.ts`). |
-| `add`, `qty` | A variant id and a quantity (1 to 20) to add to the bag once signed in.                                                                                                    |
+| Parameter    | Meaning                                                                                                                                                               |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `next`       | The page to return to. Only a path on this site is used, never `/login` or `/daftar`; anything else goes to `/akun` (`safeNext` in `src/features/auth/return-to.ts`). |
+| `add`, `qty` | A variant id and a quantity (1 to 20) to add to the bag once signed in.                                                                                               |
 
 The "Masukkan ke tas" link a guest sees on a product page is built this way: `/login?next=/produk/abu-pinus&add=603&qty=2`.
 

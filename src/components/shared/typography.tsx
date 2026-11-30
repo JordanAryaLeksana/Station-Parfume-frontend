@@ -38,8 +38,8 @@ const roles = {
   accent: "font-primary font-light italic",
 } as const;
 
-// The first variants of the starter kit, still used by the old home, login
-// and dashboard pages until those are rebuilt. Only these take `size`.
+// The first variants of the starter kit, still used by the login and sign-up
+// pages until those are rebuilt. Only these take `size`.
 const legacy = {
   heading: "font-primary",
   paragraph: "font-secondary",
