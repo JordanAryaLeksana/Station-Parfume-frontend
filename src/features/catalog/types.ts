@@ -8,6 +8,9 @@ export type Grade = "regular" | "exclusive";
 // murni = the pure perfume oil (bibit); campur = blended into a
 // ready-to-wear perfume (parfum).
 export type Concentration = "murni" | "campur";
+export type Audience = "pria" | "wanita" | "unisex";
+export type Occasion =
+  "harian" | "kantor" | "malam" | "acara" | "santai" | "olahraga" | "ibadah";
 
 export type Category = {
   id: number;
@@ -30,6 +33,8 @@ export type ProductCard = {
   name: string;
   slug: string;
   grade?: Grade;
+  audience?: Audience;
+  occasions?: Occasion[];
   note_primary?: string;
   note_secondary?: string;
   category?: Category;
