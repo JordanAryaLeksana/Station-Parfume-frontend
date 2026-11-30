@@ -71,7 +71,7 @@ export function RegisterForm() {
   }
 
   return (
-    <section className="space-y-4 rounded-lg border p-5">
+    <section className="space-y-5">
       <form
         noValidate
         onSubmit={handleSubmit((values) => signUp.mutate(values))}
@@ -143,13 +143,18 @@ export function RegisterForm() {
             )}
           </Field>
 
-          <Button type="submit" disabled={signUp.isPending}>
+          <Button type="submit" size="atelier" disabled={signUp.isPending}>
             {signUp.isPending ? "Memproses…" : "Daftar"}
           </Button>
 
           <FieldSeparator>atau</FieldSeparator>
 
-          <Button type="button" variant="outline" onClick={continueWithGoogle}>
+          <Button
+            type="button"
+            variant="line"
+            size="atelier"
+            onClick={continueWithGoogle}
+          >
             Lanjut dengan Google
           </Button>
         </FieldGroup>

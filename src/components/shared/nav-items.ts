@@ -22,7 +22,7 @@ export const navLinkClass = `${typographyStyles.variants.nav} relative flex h-fu
 // Extra links for the bottom of the phone menu. On desktop they are in the
 // header icons and the utility bar.
 export const NAV_EXTRA = [
-  { label: "Akun", href: "/login" },
+  { label: "Akun", href: "/akun" },
   { label: "Lacak pesanan", href: "/pesanan" },
   { label: "Bantuan", href: "/faq" },
 ] as const;

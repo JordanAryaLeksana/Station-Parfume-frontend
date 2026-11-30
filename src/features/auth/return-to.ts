@@ -4,7 +4,7 @@ export type ReturnTo = {
   qty: number;
 };
 
-export const DEFAULT_NEXT = "/dashboard";
+export const DEFAULT_NEXT = "/akun";
 export const AUTH_PAGES = ["/login", "/daftar"];
 
 const MAX_QTY = 20;

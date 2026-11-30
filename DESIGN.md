@@ -254,7 +254,7 @@ Flat and layered. Depth comes from the black frame against the page, menus that 
 
 ## Shapes
 
-All corners are sharp (0px) on buttons, inputs, chips, cards, photos, and panels. The only circles are functional: the floating WhatsApp button, aroma swatch dots, the round previous/next buttons in the hero, and the price badge in the bag.
+All corners are sharp (0px) on buttons, inputs, chips, cards, photos, and panels. The only circles are functional: the floating WhatsApp button, aroma swatch dots, the round previous/next buttons in the hero, and the count badge on the bag icon.
 
 Recurring motifs:
 
@@ -354,10 +354,10 @@ The page of one product (`src/app/produk/[slug]/page.tsx`, parts in `src/feature
   - The panel opens on the first label in stock. One order line takes at most 20 and never more than the stock left (`available`); switching to a label with less stock brings the quantity down.
 - **Action row** (`purchase-parts.tsx`, shared by both panels):
   - **Quantity stepper:** − n +, 54px tall, 44px-wide buttons that switch off at 1 and at the maximum (and both when sold out).
-  - **Bag button:** the primary button filling the rest of the row, "Masukkan ke tas · Rp…" with the total for the quantity. Until the bag exists (stage 3) it leads a guest to log in, carrying the chosen variant and quantity (`/login?next=…&add=…&qty=…`). Sold out or not available, it is a switched-off button that says so ("Stok habis").
+  - **Bag button:** the primary button filling the rest of the row, "Masukkan ke tas · Rp…" with the total for the quantity. Signed in, it puts the item in the bag ("Memasukkan…" while it sends), and a line under the row says "Sudah masuk tas. Lihat tas" or, in Danger, what went wrong in plain words. A guest goes to sign in first, carrying the chosen variant and quantity (`/login?next=…&add=…&qty=…`), and comes back with the item already in the bag. Sold out or not available, it is a switched-off button that says so ("Stok habis").
   - **WhatsApp link** under the row, with the message already typed: "Tanya peracik soal wangi ini di WhatsApp" for a perfume, "Tanya soal produk ini" for a general product, or "Tanya stok" when sold out ("apakah … tersedia lagi?"). Hidden when the shop number isn't set.
   - **Assurances:** three small promises with line icons above a thin rule: "Diracik" (perfume) or "Dikemas" (general product) "setelah pembayaran diterima", "Dikirim dari Karawang", "Pembayaran aman lewat DOKU".
-- **Info** (`product-info.tsx`): native `<details>` rows under thin rules, the summary in label text with a + that turns into ×. "Tentang wangi ini" is open on load; "Murni atau campur?" (perfume only) and "Pengiriman & pembayaran" are closed. The shipping text stays neutral until the ongkir scheme is decided (PRODUCT.md).
+- **Info** (`product-info.tsx`): native `<details>` rows under thin rules, the summary in label text with a + that turns into ×. "Tentang wangi ini" is open on load: the description, then a short list of terms in semibold and values beside them: Aroma (the families with their Indonesian names), Untuk (Pria, Wanita or Unisex) and Cocok untuk (harian, kantor, santai, olahraga, acara, malam, ibadah, always in that order, joined with "dan"). A row the owner has not filled in is left out; "Murni atau campur?" (perfume only) and "Pengiriman & pembayaran" are closed. The shipping text stays neutral until the ongkir scheme is decided (PRODUCT.md).
 - **Related products** (`related-product.tsx`): "Kamu mungkin juga _suka_." (headline) above a thin rule, a body line that names the aromas used, and four cards in the product grid. Perfumes come from the main aroma, topped up from the second aroma when it has fewer than four; general products show other general products. Never the product itself, never a product twice, and the section is left out when nothing is found.
 
 ### Home Page
@@ -416,9 +416,19 @@ Top to bottom:
   - An ink button "Tanya yang mirip" with gold-light text opens WhatsApp in a new tab with "…yang mirip dengan: " already typed. The site never names another brand; the buyer names it in their own message.
   - Left out when the shop number isn't set.
 
+### Bag and Account
+
+- **Bag count** (`bag-count.tsx`): a small gold circle with the number of items on the header's bag icon, in ink, tabular figures, "99+" past 99. Hidden when the bag is empty or nobody is signed in.
+- **Bag page** (`/tas`, `bag-view.tsx` and `bag-line.tsx`):
+  - The page title in headline, then the lines above thin rules: an 80px poster crop (a cream tile when there is no photo), the name in subtitle linking back to the product, the variant and the price per bottle in caption, the quantity stepper of the product page, "Hapus" as an underlined link, and the subtotal in price text on the right. A line that can no longer be bought says so in Danger caption and is not counted.
+  - The total sits in a card with a thin border: "Total (n barang)" in label text and the amount in price text, a caption about shipping, and the payment button (off until checkout exists). From 980px it is a 22rem column on the right, sticky 112px from the top; on phones it follows the list.
+  - States in muted body text, each with its way out as an underlined link: "Memuat tas…", "Masuk dulu untuk melihat tas kamu. Masuk", "Tas gagal dimuat. Coba lagi", "Tas kamu masih kosong. Lihat koleksi".
+- **Account page** (`/akun`, `account-view.tsx`): a card with a thin border, at most 36rem wide: the name in title, the email in caption, then rows under thin rules ("Tas belanja" with "n barang" or "Kosong", and "Lihat koleksi"), each with an arrow that turns gold on hover, and "Keluar" as the ghost button.
+- **Sign in and sign up** (`/login`, `/daftar`): the title in headline and one line of body text, then the form in a 28rem column straight on the page (no card), with 48px fields, the primary button and the ghost "Lanjut dengan Google" button (both 54px, full width) around an "atau" rule. Errors are a Danger line under the form in plain words ("Email atau kata sandi salah."). Under the form, one line leads to the other page and keeps `next`, `add` and `qty`.
+
 ### Inputs / Fields
 
-- **Style:** a white background with a thin border (input token), sharp, 48px tall for comfortable tapping.
+- **Style:** a white background with a thin border (input token), sharp, 48px tall for comfortable tapping. The text is 16px on phones, so the browser does not zoom in on focus, and 15px from 768px.
 - **Focus:** the border and ring change to the ring color (gold-dark on light).
 - **Error / Disabled:** a Danger-colored message under the field. Disabled fields are faded but still readable.
 

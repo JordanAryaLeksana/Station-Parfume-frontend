@@ -3,6 +3,7 @@ import { PlusIcon } from "lucide-react";
 
 import Typography from "@/components/shared/typography";
 import { aromasOf } from "@/features/catalog/aroma";
+import { AUDIENCES, occasionList } from "@/features/catalog/audience";
 import type { ProductDetail } from "@/features/catalog/types";
 
 type Section = {
@@ -50,6 +51,15 @@ export default function ProductInfo({ product }: { product: ProductDetail }) {
   const families = aromas
     .map((aroma) => `${aroma.label} (${aroma.indonesian})`)
     .join(" dan ");
+  const occasions = occasionList(product.occasions);
+  const facts = [
+    { term: "Aroma", value: families },
+    {
+      term: "Untuk",
+      value: product.audience ? AUDIENCES[product.audience] : "",
+    },
+    { term: "Cocok untuk", value: occasions ?? "" },
+  ].filter((fact) => fact.value);
 
   const sections: Section[] = [
     ...(product.kind === "perfume"
@@ -60,7 +70,18 @@ export default function ProductInfo({ product }: { product: ProductDetail }) {
             body: (
               <>
                 <p>{about}</p>
-                {families && <p className="mt-3">Aroma: {families}.</p>}
+                {facts.length > 0 && (
+                  <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5">
+                    {facts.map((fact) => (
+                      <React.Fragment key={fact.term}>
+                        <dt className="font-semibold text-foreground">
+                          {fact.term}
+                        </dt>
+                        <dd>{fact.value}</dd>
+                      </React.Fragment>
+                    ))}
+                  </dl>
+                )}
               </>
             ),
           },

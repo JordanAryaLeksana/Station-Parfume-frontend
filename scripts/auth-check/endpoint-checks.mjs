@@ -333,19 +333,19 @@ export async function checkEndpoints({ app, backend, check }) {
   const nextOf = (res) =>
     new URL(res.headers.get("location") ?? "/", app).searchParams.get("next");
 
-  response = await page("/dashboard");
+  response = await page("/akun");
   check(
-    "/dashboard without a session redirects to /login?next=/dashboard",
-    redirectsTo(response, "/login") && nextOf(response) === "/dashboard",
+    "/akun without a session redirects to /login?next=/akun",
+    redirectsTo(response, "/login") && nextOf(response) === "/akun",
   );
 
-  response = await page("/dashboard", "session=x");
-  check("/dashboard with a session cookie is served", response.status === 200);
+  response = await page("/akun", "session=x");
+  check("/akun with a session cookie is served", response.status === 200);
 
   response = await page("/login", "session=x");
   check(
-    "/login with a session cookie redirects to /dashboard",
-    redirectsTo(response, "/dashboard"),
+    "/login with a session cookie redirects to /akun",
+    redirectsTo(response, "/akun"),
   );
 
   response = await page("/login?next=/tas", "session=x");
@@ -356,16 +356,16 @@ export async function checkEndpoints({ app, backend, check }) {
 
   response = await page("/login?next=//evil.example/x", "session=x");
   check(
-    "/login with a next on another site stays here, at /dashboard",
-    redirectsTo(response, "/dashboard") &&
+    "/login with a next on another site stays here, at /akun",
+    redirectsTo(response, "/akun") &&
       new URL(response.headers.get("location"), app).origin ===
         new URL(app).origin,
   );
 
   response = await page("/daftar", "session=x");
   check(
-    "/daftar with a session cookie redirects to /dashboard",
-    redirectsTo(response, "/dashboard"),
+    "/daftar with a session cookie redirects to /akun",
+    redirectsTo(response, "/akun"),
   );
 
   response = await page("/login");

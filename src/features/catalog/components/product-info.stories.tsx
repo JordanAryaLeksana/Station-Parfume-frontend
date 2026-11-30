@@ -30,11 +30,13 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** Kasturi Kijang has no description yet, so "Tentang wangi ini" is made
- * from its two aromas, Oud and Woody. Click a title to open or close it. */
+/** Kasturi Kijang has no description in this snapshot, so "Tentang wangi
+ * ini" is made from its two aromas, Oud and Woody. Under it: Aroma, Untuk and
+ * Cocok untuk. Click a title to open or close it. */
 export const Perfume: Story = { args: { product: kasturiKijangDetail } };
 
-/** Sweet and Fresh. */
+/** Sweet and Fresh, without Untuk and Cocok untuk: those rows are left out
+ * when the owner has not filled them in. */
 export const Exclusive: Story = { args: { product: emasAlmondDetail } };
 
 /** A general product: shipping only, and "dikemas" instead of "diracik". */

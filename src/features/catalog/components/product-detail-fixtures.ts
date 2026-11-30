@@ -11,6 +11,8 @@ export const kasturiKijangDetail: ProductDetail = {
   name: "Kasturi Kijang",
   slug: "kasturi-kijang",
   grade: "regular",
+  audience: "unisex",
+  occasions: ["harian", "acara", "ibadah"],
   note_primary: "oud",
   note_secondary: "woody",
   category: {

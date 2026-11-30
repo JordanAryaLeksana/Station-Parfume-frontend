@@ -16,28 +16,27 @@ export default async function DaftarPage({
   const query = returnQuery(await searchParams);
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-6 py-16">
-      <section className="space-y-2">
-        <Typography as="h1" variant="heading" size="4xl">
-          Daftar
-        </Typography>
-
-        <Typography className="text-muted-foreground">
-          Buat akun untuk menyimpan isi tas dan memesan.
-        </Typography>
-      </section>
-
-      <RegisterForm />
-
-      <Typography className="text-muted-foreground">
-        Sudah punya akun?{" "}
-        <Link
-          href={`/login${query}`}
-          className="text-foreground underline underline-offset-4 hover:text-gold-accent"
-        >
-          Masuk
-        </Link>
+    <div className="mx-auto w-full max-w-330 px-5 pt-8 pb-24 min-[980px]:px-10 min-[980px]:pt-12 min-[980px]:pb-32">
+      <Typography as="h1" variant="headline">
+        Daftar
       </Typography>
+      <Typography variant="body" className="mt-4 text-muted-foreground">
+        Buat akun untuk menyimpan isi tas dan memesan.
+      </Typography>
+
+      <div className="mt-10 max-w-md">
+        <RegisterForm />
+
+        <Typography variant="body" className="mt-8 text-muted-foreground">
+          Sudah punya akun?{" "}
+          <Link
+            href={`/login${query}`}
+            className="text-foreground underline underline-offset-4 hover:text-gold-accent"
+          >
+            Masuk
+          </Link>
+        </Typography>
+      </div>
     </div>
   );
 }

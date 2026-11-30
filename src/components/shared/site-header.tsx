@@ -67,7 +67,7 @@ export default function SiteHeader({ className }: { className?: string }) {
             className="hidden min-[980px]:inline-flex"
           />
           <HeaderAction
-            href="/login"
+            href="/akun"
             label="Akun"
             ariaLabel="Akun"
             icon={
