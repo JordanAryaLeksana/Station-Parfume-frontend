@@ -431,6 +431,9 @@ Top to bottom:
 - **Style:** a white background with a thin border (input token), sharp, 48px tall for comfortable tapping. The text is 16px on phones, so the browser does not zoom in on focus, and 15px from 768px.
 - **Focus:** the border and ring change to the ring color (gold-dark on light).
 - **Error / Disabled:** a Danger-colored message under the field. Disabled fields are faded but still readable.
+- **Textarea** (`ui/textarea.tsx`): the same style, at least 96px tall, growing with its text. For the address and the note at checkout.
+- **Select** (`ui/native-select.tsx`): the browser's own select in the same 48px style, with a chevron on the right, so phones open their own picker. For long lists such as the 38 provinces. The placeholder option ("Pilih provinsi") is muted while it is selected.
+- **Checkbox** (`ui/checkbox.tsx`): a sharp 20px square on the card surface, filled with the mode's primary color with a check mark when ticked, like the filter checkboxes. The label sits on its right; for long text (the COD consent) the row is aligned to the top.
 
 ### Logo
 
