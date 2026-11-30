@@ -2,6 +2,7 @@ import type { DeliveryMethod, ShippingOption, ShippingPayment } from "./types";
 
 export type CourierInfo = {
   name: string;
+  area?: string;
   trackUrl?: string;
   ratesUrl?: string;
 };
@@ -9,20 +10,24 @@ export type CourierInfo = {
 const COURIERS: Partial<Record<string, CourierInfo>> = {
   wahana: {
     name: "Wahana",
+    area: "Jabodetabek, Jawa Tengah, dan Jawa Timur",
     trackUrl: "https://www.wahana.com/#lacakkiriman",
   },
   jnt: {
     name: "J&T Express",
+    area: "Seluruh Indonesia",
     trackUrl: "https://jet.co.id/track",
     ratesUrl: "https://jet.co.id/rates",
   },
   jne: {
     name: "JNE",
+    area: "Seluruh Indonesia",
     trackUrl: "https://www.jne.co.id/tracking-package",
     ratesUrl: "https://www.jne.co.id/shipping-fee",
   },
   kurir_toko: {
     name: "Diantar toko",
+    area: "Karawang, diantar langsung oleh toko tanpa resi",
   },
 };
 

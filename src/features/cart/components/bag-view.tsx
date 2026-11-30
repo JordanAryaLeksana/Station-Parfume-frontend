@@ -79,10 +79,11 @@ export function BagContents({ cart }: { cart: Cart }) {
           </Typography>
         </div>
         <Typography variant="caption" className="mt-3 text-muted-foreground">
-          Ongkos kirim dihitung saat checkout.
+          Ongkir tidak ikut dibayar di sini. Cara kirimnya kamu pilih di langkah
+          berikutnya.
         </Typography>
-        <Button type="button" disabled className="mt-6 w-full">
-          Lanjut ke pembayaran
+        <Button asChild size="atelier" className="mt-6 w-full">
+          <Link href="/checkout">Lanjut ke pembayaran</Link>
         </Button>
       </aside>
     </div>
