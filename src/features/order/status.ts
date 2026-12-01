@@ -103,3 +103,71 @@ export function staffStatusLabel(
       return "Dana dikembalikan";
   }
 }
+
+export type StatusTone = "attention" | "problem" | "quiet" | "normal";
+
+export function statusTone(status: OrderStatus): StatusTone {
+  switch (status) {
+    case "PENDING_PAYMENT":
+      return "attention";
+    case "RETURNED":
+      return "problem";
+    case "CANCELLED":
+    case "EXPIRED":
+    case "REFUNDED":
+      return "quiet";
+    default:
+      return "normal";
+  }
+}
+
+const UPPERCASE_NAMES = new Set([
+  "BCA",
+  "BNI",
+  "BRI",
+  "BSI",
+  "BTN",
+  "CIMB",
+  "OVO",
+  "DANA",
+  "QRIS",
+]);
+
+function titleWords(raw: string): string {
+  return raw
+    .split("_")
+    .filter(Boolean)
+    .map((word) =>
+      UPPERCASE_NAMES.has(word)
+        ? word
+        : word.charAt(0) + word.slice(1).toLowerCase(),
+    )
+    .join(" ");
+}
+
+export function paymentMethodLabel(
+  method?: string,
+  channel?: string,
+): string | null {
+  const code = (channel || method || "").toUpperCase();
+
+  if (!code) {
+    return null;
+  }
+  if (code.includes("QRIS")) {
+    return "QRIS";
+  }
+  if (code.startsWith("VIRTUAL_ACCOUNT")) {
+    const bank = code.replace(/^VIRTUAL_ACCOUNT_?/, "").replace(/^BANK_/, "");
+    return bank ? `Virtual account ${titleWords(bank)}` : "Virtual account";
+  }
+  if (code.startsWith("EMONEY")) {
+    const wallet = code.replace(/^EMONEY_?/, "");
+    return wallet ? titleWords(wallet) : "E-wallet";
+  }
+  if (code.includes("CARD")) {
+    return "Kartu kredit";
+  }
+
+  return titleWords(code);
+}

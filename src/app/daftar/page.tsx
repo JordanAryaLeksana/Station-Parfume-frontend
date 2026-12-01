@@ -1,20 +1,19 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import Typography from "@/components/shared/typography";
+import {
+  AuthSwitchLink,
+  KeepReturnLink,
+} from "@/features/auth/keep-return-link";
 import { RegisterForm } from "@/features/auth/register-form";
-import { returnQuery } from "@/features/auth/return-to";
 
 export const metadata: Metadata = {
   title: "Daftar",
   robots: { index: false },
 };
 
-export default async function DaftarPage({
-  searchParams,
-}: PageProps<"/daftar">) {
-  const query = returnQuery(await searchParams);
-
+export default function DaftarPage({ searchParams }: PageProps<"/daftar">) {
   return (
     <div className="mx-auto w-full max-w-330 px-5 pt-8 pb-24 min-[980px]:px-10 min-[980px]:pt-12 min-[980px]:pb-32">
       <Typography as="h1" variant="headline">
@@ -29,12 +28,13 @@ export default async function DaftarPage({
 
         <Typography variant="body" className="mt-8 text-muted-foreground">
           Sudah punya akun?{" "}
-          <Link
-            href={`/login${query}`}
-            className="text-foreground underline underline-offset-4 hover:text-gold-accent"
+          <Suspense
+            fallback={<AuthSwitchLink href="/login">Masuk</AuthSwitchLink>}
           >
-            Masuk
-          </Link>
+            <KeepReturnLink href="/login" searchParams={searchParams}>
+              Masuk
+            </KeepReturnLink>
+          </Suspense>
         </Typography>
       </div>
     </div>

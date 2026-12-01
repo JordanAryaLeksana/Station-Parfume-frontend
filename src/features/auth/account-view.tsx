@@ -8,6 +8,7 @@ import Typography from "@/components/shared/typography";
 import { Button } from "@/components/ui/button";
 import { useLogout, useSession } from "@/features/auth/api";
 import { useCart } from "@/features/cart/api";
+import { useOrders } from "@/features/order/api";
 
 const ROW =
   "group flex items-center justify-between gap-4 border-b border-border py-4 transition-colors hover:text-gold-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -15,6 +16,7 @@ const ROW =
 export default function AccountView() {
   const { data: session, isPending, isError } = useSession();
   const cart = useCart();
+  const orders = useOrders();
   const logout = useLogout();
 
   useEffect(() => {
@@ -39,6 +41,7 @@ export default function AccountView() {
   }
 
   const count = cart.data?.total_quantity ?? 0;
+  const orderCount = orders.data?.length ?? 0;
 
   return (
     <section
@@ -60,6 +63,17 @@ export default function AccountView() {
           <span className="flex items-center gap-3 text-muted-foreground group-hover:text-gold-accent">
             <Typography as="span" variant="caption" className="tabular-nums">
               {count > 0 ? `${count} barang` : "Kosong"}
+            </Typography>
+            <ArrowRightIcon aria-hidden className="size-4" strokeWidth={1.5} />
+          </span>
+        </Link>
+        <Link href="/pesanan" className={ROW}>
+          <Typography as="span" variant="body">
+            Pesanan saya
+          </Typography>
+          <span className="flex items-center gap-3 text-muted-foreground group-hover:text-gold-accent">
+            <Typography as="span" variant="caption" className="tabular-nums">
+              {orderCount > 0 ? `${orderCount} pesanan` : "Belum ada"}
             </Typography>
             <ArrowRightIcon aria-hidden className="size-4" strokeWidth={1.5} />
           </span>
