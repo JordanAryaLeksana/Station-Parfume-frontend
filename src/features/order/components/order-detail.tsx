@@ -2,9 +2,9 @@
 
 import type * as React from "react";
 import { useState } from "react";
-import { CheckIcon, CopyIcon } from "lucide-react";
 import { cn } from "cn";
 
+import CopyButton from "@/components/shared/copy-button";
 import Typography from "@/components/shared/typography";
 import { Button } from "@/components/ui/button";
 import { formatDateTime, formatRupiah } from "@/lib/format";
@@ -274,46 +274,14 @@ function TrackingNumber({
   courierName: string;
   trackUrl?: string;
 }) {
-  const [copied, setCopied] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      setFailed(false);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setFailed(true);
-    }
-  }
-
   return (
     <span className="flex flex-col gap-2">
       <span className="flex flex-wrap items-center gap-3">
         <span className="font-semibold tracking-wide tabular-nums">
           {value}
         </span>
-        <Button
-          type="button"
-          variant="line"
-          size="sm"
-          onClick={copy}
-          aria-label={`Salin nomor resi ${value}`}
-        >
-          {copied ? (
-            <CheckIcon aria-hidden data-icon="inline-start" />
-          ) : (
-            <CopyIcon aria-hidden data-icon="inline-start" />
-          )}
-          {copied ? "Tersalin" : "Salin"}
-        </Button>
+        <CopyButton value={value} ariaLabel={`Salin nomor resi ${value}`} />
       </span>
-      {failed && (
-        <Typography as="span" variant="caption" className="text-destructive">
-          Tidak bisa menyalin otomatis. Pilih nomornya lalu salin manual.
-        </Typography>
-      )}
       {trackUrl && (
         <Typography as="span" variant="caption">
           <a

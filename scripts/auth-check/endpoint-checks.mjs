@@ -364,6 +364,21 @@ export async function checkEndpoints({ app, backend, check }) {
   response = await page("/pesanan/SP26113020D94C86?bayar=1", "session=x");
   check("/pesanan/… with a session cookie is served", response.status === 200);
 
+  response = await page("/pembayaran?order=SP26113020D94C86", "session=x");
+  check("/pembayaran with a session cookie is served", response.status === 200);
+
+  response = await page("/admin/pesanan", "session=x");
+  check(
+    "/admin/pesanan with a session cookie is served",
+    response.status === 200,
+  );
+
+  response = await page("/admin/pesanan/SP26113020D94C86", "session=x");
+  check(
+    "/admin/pesanan/… with a session cookie is served",
+    response.status === 200,
+  );
+
   response = await page("/pembayaran?order=SP26113020D94C86");
   check(
     "/pembayaran without a session redirects to /login and keeps the order",

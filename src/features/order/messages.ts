@@ -3,7 +3,18 @@ import { formatRupiah } from "@/lib/format";
 import { courierInfo } from "./couriers";
 import type { Order } from "./types";
 
-function deliveryText(order: Order): string {
+type MessageOrder = Pick<
+  Order,
+  | "order_no"
+  | "total"
+  | "recipient_name"
+  | "delivery_method"
+  | "courier"
+  | "tracking_number"
+  | "shipping_payment"
+>;
+
+function deliveryText(order: MessageOrder): string {
   if (order.delivery_method === "pickup") {
     return "ambil di toko";
   }
@@ -14,18 +25,18 @@ function deliveryText(order: Order): string {
   return `dikirim dengan ${courierInfo(order.courier ?? "").name}`;
 }
 
-export function paidConfirmationMessage(order: Order): string {
+export function paidConfirmationMessage(order: MessageOrder): string {
   return [
     `Halo Station Parfume, saya sudah membayar pesanan ${order.order_no} sebesar ${formatRupiah(order.total)}.`,
     `Atas nama ${order.recipient_name}, ${deliveryText(order)}.`,
   ].join("\n");
 }
 
-export function orderQuestionMessage(order: Order): string {
+export function orderQuestionMessage(order: MessageOrder): string {
   return `Halo Station Parfume, saya mau tanya soal pesanan ${order.order_no}.`;
 }
 
-export function shippedMessage(order: Order): string {
+export function shippedMessage(order: MessageOrder): string {
   const courier = courierInfo(order.courier ?? "");
   const lines = [
     order.courier === "kurir_toko"
@@ -48,7 +59,7 @@ export function shippedMessage(order: Order): string {
   return lines.join("\n");
 }
 
-export function readyForPickupMessage(order: Order): string {
+export function readyForPickupMessage(order: MessageOrder): string {
   return [
     `Halo ${order.recipient_name}, pesanan Station Parfume ${order.order_no} sudah siap diambil di toko.`,
     "Balas pesan ini untuk mengatur waktu pengambilan, ya.",
