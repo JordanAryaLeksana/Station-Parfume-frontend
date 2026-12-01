@@ -342,6 +342,56 @@ export async function checkEndpoints({ app, backend, check }) {
   response = await page("/akun", "session=x");
   check("/akun with a session cookie is served", response.status === 200);
 
+  response = await page("/checkout");
+  check(
+    "/checkout without a session redirects to /login?next=/checkout",
+    redirectsTo(response, "/login") && nextOf(response) === "/checkout",
+  );
+
+  response = await page("/checkout", "session=x");
+  check("/checkout with a session cookie is served", response.status === 200);
+
+  response = await page("/pesanan/SP26113020D94C86?bayar=1");
+  check(
+    "/pesanan/… without a session redirects to /login and keeps the query",
+    redirectsTo(response, "/login") &&
+      nextOf(response) === "/pesanan/SP26113020D94C86?bayar=1",
+  );
+
+  response = await page("/pesanan", "session=x");
+  check("/pesanan with a session cookie is served", response.status === 200);
+
+  response = await page("/pesanan/SP26113020D94C86?bayar=1", "session=x");
+  check("/pesanan/… with a session cookie is served", response.status === 200);
+
+  response = await page("/pembayaran?order=SP26113020D94C86", "session=x");
+  check("/pembayaran with a session cookie is served", response.status === 200);
+
+  response = await page("/admin/pesanan", "session=x");
+  check(
+    "/admin/pesanan with a session cookie is served",
+    response.status === 200,
+  );
+
+  response = await page("/admin/pesanan/SP26113020D94C86", "session=x");
+  check(
+    "/admin/pesanan/… with a session cookie is served",
+    response.status === 200,
+  );
+
+  response = await page("/pembayaran?order=SP26113020D94C86");
+  check(
+    "/pembayaran without a session redirects to /login and keeps the order",
+    redirectsTo(response, "/login") &&
+      nextOf(response) === "/pembayaran?order=SP26113020D94C86",
+  );
+
+  response = await page("/admin/pesanan");
+  check(
+    "/admin/pesanan without a session redirects to /login",
+    redirectsTo(response, "/login") && nextOf(response) === "/admin/pesanan",
+  );
+
   response = await page("/login", "session=x");
   check(
     "/login with a session cookie redirects to /akun",

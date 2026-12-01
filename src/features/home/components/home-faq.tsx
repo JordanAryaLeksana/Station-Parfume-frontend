@@ -93,7 +93,15 @@ export default function HomeFaq({
     },
     {
       question: "Berapa ongkos kirimnya?",
-      answer: <p>Ongkos kirim dan kurir dijelaskan saat checkout.</p>,
+      answer: (
+        <p>
+          Ongkir tidak ikut dibayar di website. Cara kirimnya kamu pilih saat
+          checkout: Wahana gratis ongkir untuk Jabodetabek, Jawa Tengah, dan
+          Jawa Timur; J&T atau JNE ke seluruh Indonesia, ongkirnya dibayar tunai
+          ke kurir saat paket tiba; di Karawang bisa diantar toko, gratis; atau
+          ambil sendiri di toko.
+        </p>
+      ),
     },
     {
       question: "Bisa pesan souvenir atau dalam jumlah banyak?",
@@ -118,11 +126,12 @@ export default function HomeFaq({
       ),
     },
     {
-      question: "Apakah ada toko yang bisa dikunjungi?",
+      question: "Bisa ambil pesanan sendiri di toko?",
       answer: (
         <p>
-          Saat ini kami hanya melayani pesanan online. Semua botol diracik di
-          Karawang.
+          Bisa, gratis. Pilih Ambil di toko saat checkout. Alamat dan jam
+          ambilnya kami kirim lewat WhatsApp setelah pembayaran diterima. Semua
+          botol diracik di Karawang.
         </p>
       ),
     },

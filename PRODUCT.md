@@ -8,7 +8,7 @@ web
 
 ## Users
 
-- **Local buyers in Karawang and nearby areas.** They order online, and the order is shipped to them by courier.
+- **Local buyers in Karawang and nearby areas.** They order online, then pick the order up at the shop or have it delivered by the shop or a courier.
 - **Online buyers across Indonesia.** They don't know the shop yet and come in through search, social media, or WhatsApp.
 - **Existing Shopee customers.** We invite them to buy directly on this website.
 
@@ -25,7 +25,7 @@ This is the online shop of Station Parfume, a perfume-blending atelier ("atelier
 3. Chooses a blend: **murni** (pure perfume oil, "bibit") or **campur** (oil mixed with perfume solvent).
 4. Pays through DOKU.
 
-Station Parfume then blends the perfume and ships it.
+Station Parfume then blends the perfume and ships it, delivers it in Karawang, or hands it over at the shop.
 
 This website is also a requirement for the payment gateway (DOKU) to approve the shop, so the info and legal pages are mandatory.
 
@@ -45,12 +45,17 @@ Success means:
 
 ## Operating Context
 
-- **Online only.** There is no physical store for buyers to visit. Perfumes are blended in Karawang.
+- **Online first, with pickup.** Orders are placed on the website. Buyers can pick up in Karawang ("Ambil di toko"); the address and hours are sent over WhatsApp after payment. Perfumes are blended in Karawang.
 - **Backend.** A separate Go API (the `Station-parfume-backend` repo). Its contract is in `api/openapi.yaml` in that repo, and at `http://localhost:8080/docs` while the backend is running.
-- **Payment.** DOKU Checkout (QRIS, virtual account, e-wallet). The buyer returns to the website, and the payment result comes from polling the order status.
-- **Shipping.** Today the backend sends a shipping fee of Rp0 ("ditanggung toko"), and the admin confirms the delivery over WhatsApp after the order is created. The plan is for the buyer to pay the shipping fee, but the scheme is **on hold** for the owner (since 19 Nov 2026) and must be decided before stage 4 (checkout). DOKU charges the order total that is fixed when the payment is created, so the fee has to be known before the buyer pays. The leading option is a per-province rate table that the owner fills in once.
-- **WhatsApp** is the main channel for questions to the blender.
-- **Admin panel** comes later. It is not part of this website yet.
+- **Payment.** DOKU Checkout (QRIS, virtual account, e-wallet). The buyer returns to `/pembayaran`, which asks DOKU once (`POST /orders/:id/pay/check`) and then polls the order status.
+- **Shipping (decided with the owner, 30 Nov 2026).** The website charges the goods only; shipping never goes through DOKU (`shipping_fee` stays 0). The buyer chooses at checkout:
+  - **Wahana:** free, only for Jabodetabek, Jawa Tengah and Jawa Timur (the owner's cheap Wahana deal; not off Java, where parcels get lost).
+  - **J&T or JNE:** all of Indonesia, shipping paid in cash to the courier on delivery (COD), with a consent box at checkout.
+  - **Diantar toko:** free, Kab. Karawang only, no tracking number.
+  - **Ambil di toko:** free, for anyone.
+  - **A refused COD parcel** comes back to the shop. It is re-sent once the buyer pays the shipping over WhatsApp, or the money is refunded minus the round-trip shipping.
+- **WhatsApp** is the main channel for questions to the blender, and the shop's WhatsApp Business number carries the order messages (payment confirmation, tracking number, ready for pickup) as prefilled wa.me links. Automatic messages through the WhatsApp Cloud API come later.
+- **Staff pages.** `/admin/pesanan` ("Pesanan masuk") is where the owner and staff handle orders from a phone. The catalog is still managed through the backend.
 
 ## Capabilities and Constraints
 
@@ -90,6 +95,7 @@ Success means:
 - A new bottle label (proposal) or the current pink sticker.
 - Contact details: WhatsApp number, email, opening hours.
 - How long blending and shipping take after payment. The home FAQ says to ask on WhatsApp until then.
+- The pickup address and opening hours. They are sent over WhatsApp for now; the "siap diambil" message leaves room for the owner to add them.
 - The minimum order and lead time for souvenir pernikahan (the "12-60pcs" label). The home page sends buyers to WhatsApp for now.
 
 ## Brand Commitments

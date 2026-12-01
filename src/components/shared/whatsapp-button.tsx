@@ -36,6 +36,7 @@ export default function WhatsAppButton({
         "transition-transform duration-400 ease-atelier hover:scale-105 motion-reduce:transition-none",
         "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold",
         "min-[980px]:right-6 min-[980px]:bottom-6",
+        "[body:has([data-hide-whatsapp])_&]:hidden",
         className,
       )}
     >

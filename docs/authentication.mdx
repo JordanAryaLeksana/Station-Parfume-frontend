@@ -28,7 +28,15 @@ const { data: session, isPending } = useSession();
 
    ```ts
    export const config = {
-     matcher: ["/akun/:path*", "/orders/:path*", "/login", "/daftar"],
+     matcher: [
+       "/akun/:path*",
+       "/checkout",
+       "/pesanan/:path*",
+       "/pembayaran",
+       "/admin/:path*",
+       "/login",
+       "/daftar",
+     ],
    };
    ```
 

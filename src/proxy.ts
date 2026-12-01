@@ -28,5 +28,13 @@ export function proxy(request: NextRequest) {
 
 // Pages that need a session, plus the login and sign-up pages.
 export const config = {
-  matcher: ["/akun/:path*", "/login", "/daftar"],
+  matcher: [
+    "/akun/:path*",
+    "/checkout",
+    "/pesanan/:path*",
+    "/pembayaran",
+    "/admin/:path*",
+    "/login",
+    "/daftar",
+  ],
 };

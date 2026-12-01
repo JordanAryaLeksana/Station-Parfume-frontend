@@ -421,16 +421,46 @@ Top to bottom:
 - **Bag count** (`bag-count.tsx`): a small gold circle with the number of items on the header's bag icon, in ink, tabular figures, "99+" past 99. Hidden when the bag is empty or nobody is signed in.
 - **Bag page** (`/tas`, `bag-view.tsx` and `bag-line.tsx`):
   - The page title in headline, then the lines above thin rules: an 80px poster crop (a cream tile when there is no photo), the name in subtitle linking back to the product, the variant and the price per bottle in caption, the quantity stepper of the product page, "Hapus" as an underlined link, and the subtotal in price text on the right. A line that can no longer be bought says so in Danger caption and is not counted.
-  - The total sits in a card with a thin border: "Total (n barang)" in label text and the amount in price text, a caption about shipping, and the payment button (off until checkout exists). From 980px it is a 22rem column on the right, sticky 112px from the top; on phones it follows the list.
+  - The total sits in a card with a thin border: "Total (n barang)" in label text and the amount in price text, a caption about shipping, and the payment button, a link to `/checkout`. From 980px it is a 22rem column on the right, sticky 112px from the top; on phones it follows the list.
   - States in muted body text, each with its way out as an underlined link: "Memuat tas…", "Masuk dulu untuk melihat tas kamu. Masuk", "Tas gagal dimuat. Coba lagi", "Tas kamu masih kosong. Lihat koleksi".
-- **Account page** (`/akun`, `account-view.tsx`): a card with a thin border, at most 36rem wide: the name in title, the email in caption, then rows under thin rules ("Tas belanja" with "n barang" or "Kosong", and "Lihat koleksi"), each with an arrow that turns gold on hover, and "Keluar" as the ghost button.
+- **Account page** (`/akun`, `account-view.tsx`): a card with a thin border, at most 36rem wide: the name in title, the email in caption, then rows under thin rules ("Tas belanja" with "n barang" or "Kosong", "Pesanan saya" with the number of orders, "Pesanan masuk" for staff with how many wait, and "Lihat koleksi"), each with an arrow that turns gold on hover, and "Keluar" as the ghost button.
 - **Sign in and sign up** (`/login`, `/daftar`): the title in headline and one line of body text, then the form in a 28rem column straight on the page (no card), with 48px fields, the primary button and the ghost "Lanjut dengan Google" button (both 54px, full width) around an "atau" rule. Errors are a Danger line under the form in plain words ("Email atau kata sandi salah."). Under the form, one line leads to the other page and keeps `next`, `add` and `qty`.
+
+### Checkout and Orders
+
+- **Checkout** (`/checkout`, `checkout-form.tsx`): the title in headline, then the form and the summary card. From 980px the summary is a 24rem column on the right, sticky 112px from the top; on phones it follows the form. The form is sections under thin rules, each headed in label text: Penerima, Cara terima, Alamat pengiriman, Kurir, Catatan untuk toko.
+  - How the order is received and the courier are choice cards, the `CHOICE` pattern of the product page: a thin line on the card surface, solid in the mode's primary color when picked. Each card has the name in subtitle, the shipping cost in caption semibold, and one line on where it goes.
+  - Couriers appear only after the province and city are filled, and only those that serve them. Before that, a muted line says so.
+  - J&T and JNE add the COD consent in a thin-bordered box: the checkbox, the refused-parcel policy written out under its label, and "Cek perkiraan ongkir di situs …" as an underlined link.
+  - The summary repeats the bag (variant, quantity × price, subtotal), names the shipping cost in words ("Gratis", "Dibayar ke kurir saat tiba", "Gratis, ambil di toko") and the amount paid now, then the 54px primary button "Bayar sekarang". Errors are a Danger caption under it.
+  - The floating WhatsApp button is hidden here and on `/admin`: the page renders a `data-hide-whatsapp` marker, and the button hides itself with `body:has()`.
+- **Orders** (`/pesanan`, `order-row.tsx`): rows under thin rules: the number and date in caption, the first item in subtitle ("dan 1 lainnya"), the buyer's status in label text colored by meaning (gold: unpaid; Danger: back at the shop; muted: cancelled, expired or refunded), and the total in price text with an arrow that turns gold on hover.
+- **Order detail** (`/pesanan/[no]`, `order-detail.tsx`):
+  - A status card with a thin border (gold while unpaid, Danger when the parcel is back at the shop): the status in title and what it means in body. While unpaid it adds "Bayar sebelum …" and two 54px buttons, Bayar sekarang (primary) and Batalkan pesanan (line); the cancel confirmation opens in place.
+  - Pengiriman as a term list in two columns from 560px: the tracking number with a Salin button and "Lacak di situs …", the address, the note. Riwayat lists the order's moments with times in tabular figures.
+  - On the right, the items card in the style of the checkout summary, ending with how it was paid and "Tanya soal pesanan ini lewat WhatsApp".
+- **Payment result** (`/pembayaran`, `payment-result.tsx`): one card, at most 36rem. The title in title text and its explanation sit in a polite live region, so the change from waiting to paid is announced. Then the order number, delivery and total as a term list. Paid: "Konfirmasi ke WhatsApp toko" (primary, message prefilled). Unpaid: "Bayar sekarang", plus "Cek lagi" after 2 minutes of checking.
+
+### Staff Orders (Pesanan masuk)
+
+An Operate surface for the owner's phone: familiar controls, the sans for all data, the display face only for the page title.
+
+- **List** (`/admin/pesanan`, `staff-order-card.tsx`): tabs as links under a rule, the active one with a 2px primary underline, each with its count; "Perlu diproses" puts its count on gold while orders are waiting. Below them a 48px search field with a line button. Orders are rows under thin rules: the number and the staff status (label text, gold for waiting, Danger for back at the shop), the recipient in body semibold, the delivery summary and the items in caption, then the paid time and the total. Loading shows three bars that pulse (still under reduced motion); an empty tab says what will appear in it.
+- **Detail** (`/admin/pesanan/[no]`, `staff-order-detail.tsx`):
+  - The order number in title, a status card, and notices in thin-bordered boxes (Danger for a double payment).
+  - "Aksi": only the buttons the server allows for the role and status, 54px, the next step primary and the rest line. Each form opens in place below the buttons (no overlay), has a "Tutup" ghost button, and closes after saving; the result is a caption under it.
+  - WhatsApp links with the message prefilled: "Kirim resi via WA", "Kabari siap diambil via WA", "Chat pembeli".
+  - Then Pengiriman with Salin alamat, the items, each payment attempt in a thin-bordered box, and Riwayat with the time, the event and who did it.
+- **Copy button** (`components/shared/copy-button.tsx`): a small line button that reads "Tersalin" for 2 seconds and asks to copy by hand when the browser refuses.
 
 ### Inputs / Fields
 
 - **Style:** a white background with a thin border (input token), sharp, 48px tall for comfortable tapping. The text is 16px on phones, so the browser does not zoom in on focus, and 15px from 768px.
 - **Focus:** the border and ring change to the ring color (gold-dark on light).
 - **Error / Disabled:** a Danger-colored message under the field. Disabled fields are faded but still readable.
+- **Textarea** (`ui/textarea.tsx`): the same style, at least 96px tall, growing with its text. For the address and the note at checkout.
+- **Select** (`ui/native-select.tsx`): the browser's own select in the same 48px style, with a chevron on the right, so phones open their own picker. For long lists such as the 38 provinces. The placeholder option ("Pilih provinsi") is muted while it is selected.
+- **Checkbox** (`ui/checkbox.tsx`): a sharp 20px square on the card surface, filled with the mode's primary color with a check mark when ticked, like the filter checkboxes. The label sits on its right; for long text (the COD consent) the row is aligned to the top.
 
 ### Logo
 

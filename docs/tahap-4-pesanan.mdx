@@ -1,0 +1,387 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Laporan/Tahap 4" />
+
+# Laporan tahap 4: checkout, pembayaran, dan pesanan
+
+Laporan ini mencatat apa saja yang dikerjakan di tahap 4, alasan di balik keputusannya, dan cara kerja setiap alurnya. Ditulis 1 Desember 2026.
+
+Posisi saat laporan ini ditulis:
+
+- **Backend B1–B9** sudah di-merge ke `master` lewat PR #10.
+- **Frontend F1–F4** sudah di-commit dan di-push di cabang `feat/pesanan`.
+- **Frontend F5–F7** sudah selesai dan lulus pemeriksaan, tapi belum di-commit. Masih menunggu dicek.
+
+## Ringkasan
+
+- Pembeli bisa checkout, memilih cara terima pesanan, membayar lewat DOKU, lalu melihat status, kurir, dan nomor resi pesanannya.
+- Pemilik toko dan staf mengelola pesanan dari HP di `/admin/pesanan`. Mereka bisa mengemas, mengirim dengan resi, mencatat paket yang kembali, menandai selesai, membatalkan, dan mencatat dana yang dikembalikan.
+- Website hanya menagih harga barang. Ongkir tidak dibayar lewat DOKU, jadi `shipping_fee` selalu 0.
+- Semua pesan antara toko dan pembeli lewat WhatsApp Business toko. Untuk sekarang caranya tombol WA dengan pesan yang sudah terisi. Titik untuk pesan otomatis sudah disiapkan di backend.
+
+## Keputusan yang dipakai
+
+Pilihan cara terima, diputuskan bersama pemilik toko pada 30 November 2026:
+
+- **Wahana**: untuk alamat di Jabodetabek, Jawa Tengah, dan Jawa Timur. Ongkirnya gratis karena ditanggung toko. Tidak dipakai ke luar pulau, karena barang sering hilang.
+- **J&T dan JNE**: ke seluruh Indonesia. Ongkir COD, dibayar tunai ke kurir saat paket tiba. Pembeli wajib mencentang persetujuan di checkout.
+- **Diantar toko**: khusus Kabupaten Karawang. Gratis, tanpa nomor resi.
+- **Ambil di toko**: untuk siapa saja dan gratis. Alamat dan jam ambil dikirim pemilik lewat WhatsApp.
+
+Keputusan lain:
+
+- **Paket COD ditolak pembeli** → pesanan masuk status baru `RETURNED` ("Paket kembali ke toko"). Setelah itu ada dua pilihan:
+  - paket dikirim ulang setelah pembeli membayar ongkirnya lewat WhatsApp;
+  - dana dikembalikan setelah dipotong ongkir pergi-pulang. Transfernya manual, dan sistem hanya mencatat jumlahnya.
+- **Ganti cara terima**: staf boleh mengubah pesanan kirim yang belum dikirim menjadi ambil di toko.
+- **Cek pembayaran langsung**: halaman hasil bayar menanyakan status pembayaran ke DOKU sendiri, tidak hanya menunggu webhook. Di localhost webhook DOKU tidak pernah sampai.
+- **Hak akses staf dicek di server.** Frontend hanya menampilkan tombol untuk aksi yang diizinkan server. Daftar aksi itu dikirim server sebagai `actions`.
+
+## Yang dikerjakan
+
+### Backend (`Station-parfume-backend`, sudah di `master`)
+
+- **B1 `873852a`**:
+  - kolom cara terima di tabel `orders`;
+  - status `RETURNED`;
+  - tabel riwayat `order_events`;
+  - alur status untuk tiap cara terima (`CanOrderTransition`);
+  - migrasi `00005_order_delivery.sql`.
+- **B2 `ed022a7`**:
+  - `GET /shipping/options`: daftar provinsi dan pilihan kirim per wilayah;
+  - nomor HP disimpan dalam bentuk `08…`;
+  - checkout lebih aman:
+    - isi tas dikunci, supaya klik ganda tidak membuat dua pesanan;
+    - persetujuan COD wajib untuk J&T dan JNE;
+    - `expected_total`: server menjawab 409 kalau harga sudah berubah.
+- **B3 `ece389f`**: pembayaran yang masuk untuk pesanan yang sudah lewat tahap bayar ditandai FAILED "pembayaran ganda". Ini termasuk pesanan yang dananya sudah dikembalikan.
+- **B4 `27504fe`**:
+  - riwayat pesanan;
+  - stok yang dikembalikan sama persis dengan catatan stok pesanan itu;
+  - titik notifikasi `src/notify`.
+- **B5 `ba72ae9`**: endpoint staf untuk membaca pesanan:
+  - daftar dengan filter status dan pencarian;
+  - jumlah pesanan per status;
+  - detail pesanan: data pembeli, pembayaran, riwayat, dan `actions`.
+- **B6 `bc1b0d2`**: aksi staf, yaitu kemas, kirim, ubah resi, paket kembali, selesai, batalkan, dan ubah jadi ambil di toko. Server menjawab:
+  - 409 kalau aksinya sudah tidak berlaku;
+  - 403 kalau peran itu tidak boleh melakukannya.
+- **B7 `ce9f78b`**: catat dana kembali (`POST /admin/orders/:id/refund`). Endpoint lama `PUT /orders/:id/status` dihapus.
+- **B8 `6422b78`**: `POST /orders/:id/pay/check`, untuk mengecek pembayaran langsung ke DOKU. Hanya pemilik pesanan yang bisa memanggilnya, paling banyak 20 kali per menit per IP.
+- **B9 `9af275f`**: dokumen yang diperbarui:
+  - `docs/schema/README.md`;
+  - `.env.example`, untuk `CHECKOUT_SUCCESS_URL`;
+  - `docs/deploy-vps.md`;
+  - rancangan lama pelacakan pesanan ditandai sudah digantikan tahap 4.
+
+### Frontend (`Station-parfume-frontend`, cabang `feat/pesanan`)
+
+- **F1 `bba8ec2`**: bahan dasar pesanan di `src/features/order`:
+  - tipe data;
+  - teks status untuk pembeli dan staf;
+  - data kurir: nama, link lacak, dan link cek ongkir;
+  - teks pesan WhatsApp;
+  - hook API: pilihan kirim, daftar dan detail pesanan, buat pesanan, bayar, cek bayar, dan batalkan.
+
+  Ditambah `whatsappTo` di `src/lib/whatsapp.ts` untuk membuka chat ke nomor pembeli.
+
+- **F2 `ae40707`**: komponen `Textarea`, `NativeSelect`, dan `Checkbox`, masing-masing dengan story.
+- **F3 `9bec317`**:
+  - halaman `/checkout`;
+  - tombol di `/tas` jadi link ke `/checkout`;
+  - route yang butuh masuk ditambahkan ke proxy: `/checkout`, `/pesanan`, `/pembayaran`, dan `/admin`.
+- **F4 `a4adf36`**:
+  - `/pesanan` (daftar pesanan) dan `/pesanan/[no]` (detail);
+  - setelah checkout pembeli langsung diarahkan ke pembayaran;
+  - baris "Pesanan saya" di `/akun`;
+  - perbaikan dari laporanmu: error `instant-shell-url-data`, dan warna pilihan provinsi di mode Noir.
+- **F5 (belum di-commit)**: halaman hasil bayar `/pembayaran?order=SP…`.
+- **F6 (belum di-commit)**:
+  - halaman staf `/admin/pesanan` dan `/admin/pesanan/[no]`;
+  - baris "Pesanan masuk" di `/akun`, khusus staf;
+  - tombol Salin yang dipakai di beberapa tempat (`CopyButton`).
+- **F7 (belum di-commit)**:
+  - teks ongkir di FAQ beranda dan di halaman produk;
+  - `PRODUCT.md`, `DESIGN.md`, dan `README.md`;
+  - contoh matcher di guide Authentication;
+  - laporan ini.
+
+## Alur pembeli
+
+```
+/tas → /checkout → POST /orders → /pesanan/SP…?bayar=1 → POST /orders/:id/pay → halaman DOKU
+halaman DOKU → /pembayaran?order=SP… → POST /orders/:id/pay/check → GET /orders/:id tiap 3 detik
+```
+
+1. **Dari tas ke checkout.** Di `/tas`, tombol "Lanjut ke pembayaran" membuka `/checkout`. Kalau pembeli belum masuk, proxy mengarahkannya ke `/login?next=/checkout`, lalu kembali ke checkout setelah masuk.
+2. **Mengisi checkout.** Pembeli mengisi nama dan nomor WhatsApp penerima, lalu memilih "Dikirim ke alamat" atau "Ambil di toko".
+   - **Dikirim ke alamat**: isi provinsi, kota atau kabupaten, kecamatan, kode pos, dan alamat lengkap. Pilihan kurir yang muncul mengikuti alamatnya. Wahana hanya muncul untuk wilayahnya, dan Diantar toko hanya untuk Karawang.
+   - **J&T atau JNE**: pembeli wajib mencentang "Saya setuju ongkir dibayar tunai ke kurir saat paket tiba." Ada juga link untuk cek perkiraan ongkir di situs kurirnya.
+   - Kalau ada barang yang stoknya habis, checkout tidak bisa dilanjutkan.
+   - Server mengecek ulang semua isian, jadi aturan di halaman tidak bisa diakali.
+3. **Klik bayar.** Halaman mengirim `POST /orders` beserta `expected_total`.
+   - Kalau harga berubah sejak tas dibuka, server menjawab 409. Pesannya ditampilkan, dan isi tas tidak berubah.
+   - Kalau berhasil, tas dikosongkan dan pembeli pindah ke `/pesanan/SP…?bayar=1`.
+4. **Ke halaman DOKU.** Di `/pesanan/SP…?bayar=1`:
+   - `bayar=1` dihapus dari URL;
+   - `POST /orders/:id/pay` dipanggil sekali;
+   - pembeli diarahkan ke halaman bayar DOKU.
+
+   Tombol Kembali di browser tidak membuka halaman pembayaran berulang-ulang.
+
+5. **Membayar di DOKU.** Setelah membayar, DOKU mengembalikan pembeli ke `CHECKOUT_SUCCESS_URL?order=SP…`, yaitu `/pembayaran?order=SP…`. Di production, DOKU juga mengirim webhook ke `POST /api/v1/webhooks/doku`.
+6. **Hasil bayar (`/pembayaran`).** Halaman memanggil `POST /orders/:id/pay/check` sekali. Setelah itu data pesanan dibaca ulang tiap 3 detik selama statusnya masih menunggu pembayaran, paling lama 2 menit. Data juga dibaca ulang saat pembeli kembali ke tab. Yang ditampilkan bergantung pada status pesanan:
+   - **Lunas**: "Pembayaran diterima", ringkasan pesanan, dan tombol "Konfirmasi ke WhatsApp toko". Pesan WA-nya sudah terisi nomor pesanan, total, nama, dan cara terima. Tombol ini hanya muncul selama status pesanan masih "dibayar". Kalau pesanan sudah diproses atau dikirim, yang tampil adalah status terbarunya.
+   - **Belum terkonfirmasi**: "Menunggu konfirmasi pembayaran" dan tombol "Bayar sekarang". Setelah 2 menit judulnya berganti jadi "Pembayaran belum terkonfirmasi", tombol "Cek lagi" muncul, dan batas waktu bayar ditampilkan.
+   - **Kedaluwarsa atau dibatalkan**: status ditampilkan apa adanya, dengan link ke koleksi.
+7. **Pesanan saya.** `/pesanan` berisi semua pesanan pembeli. Halaman detail `/pesanan/SP…` berisi:
+   - status dan penjelasannya;
+   - isi pesanan dan cara terima;
+   - nomor resi dengan tombol Salin dan link lacak;
+   - catatan "ongkir dibayar ke kurir saat tiba" untuk COD;
+   - alasan pembatalan, kalau pesanan dibatalkan toko.
+
+   Pesanan yang belum dibayar punya tombol "Bayar sekarang" dan "Batalkan". Kalau nomor WA toko sudah diisi, ada juga link "Tanya soal pesanan ini lewat WhatsApp".
+
+Status yang dilihat pembeli:
+
+- **Menunggu pembayaran**: batal otomatis kalau lewat batas waktu.
+- **Pembayaran diterima**: pesanan menunggu dikemas, atau sedang disiapkan untuk diambil.
+- **Sedang dikemas** (dikirim) atau **Siap diambil** (ambil di toko).
+- **Dikirim**: paket di jalan, dan nomor resinya tampil.
+- **Paket kembali ke toko**: toko akan menghubungi pembeli lewat WhatsApp.
+- **Selesai**, atau **Sudah diambil** untuk ambil di toko.
+- **Dibatalkan**, **Kedaluwarsa**, dan **Dana dikembalikan**.
+
+## Alur staf
+
+### Masuk dan daftar pesanan
+
+- Staf masuk lewat `/login` biasa. Ada empat peran staf: `owner`, `admin`, `warehouse`, dan `cs`. Akun `owner` dibuat dengan `go run ./seed -admin` di repo backend.
+- Di `/akun` ada baris "Pesanan masuk" yang menunjukkan berapa pesanan perlu diproses. Baris ini hanya muncul untuk staf.
+- Membuka `/admin` langsung diarahkan ke `/admin/pesanan`.
+- Ada enam tab:
+  - **Perlu diproses**: pesanan yang sudah dibayar, yang paling lama di atas;
+  - **Diproses**, **Dikirim**, **Kembali**, **Selesai**, dan **Semua**.
+
+  Setiap tab punya angka jumlah pesanan. Angka di "Perlu diproses" berwarna emas kalau tidak nol.
+
+- Pencarian menerima nomor pesanan, nama, nomor HP, nomor resi, atau email.
+- Daftar diperbarui otomatis tiap menit dan saat kembali ke tab. Ada juga tombol "Muat ulang". Satu halaman berisi 50 pesanan.
+- Tombol WhatsApp melayang disembunyikan di `/admin` dan `/checkout`, supaya tidak menutupi tombol lain.
+
+### Detail pesanan
+
+Isi halaman `/admin/pesanan/[no]`, dari atas ke bawah:
+
+- **Status** pesanan dan waktunya.
+- **Peringatan**, kalau ada:
+  - ada pembayaran ganda;
+  - pesanan dibayar setelah lewat batas waktu;
+  - paket kembali ke toko;
+  - pesanan belum dibayar, beserta batas waktunya.
+- **Tombol aksi.** Yang tampil hanya aksi yang diizinkan server untuk status dan peran itu.
+  - "Mulai kemas" dan "Tandai siap diambil" langsung dijalankan.
+  - Aksi lain membuka form di bawah tombolnya.
+- **Tombol WhatsApp ke pembeli**: "Kirim resi via WA", "Kabari siap diambil via WA", dan "Chat pembeli".
+- **Alamat** dengan tombol "Salin alamat".
+- **Isi pesanan** dan **pembayaran**.
+- **Riwayat pesanan**: siapa melakukan apa, dan kapan.
+
+### Alur status
+
+Setiap baris ditulis dalam bentuk "status awal → aksi → status baru".
+
+```
+Semua pesanan
+  Menunggu pembayaran   --dibayar lewat DOKU------>  Perlu diproses
+  Menunggu pembayaran   --Batalkan (pembeli/staf)-->  Dibatalkan
+  Menunggu pembayaran   --lewat batas waktu------->  Kedaluwarsa
+
+Dikirim kurir
+  Perlu diproses        --Mulai kemas------------->  Diproses
+  Perlu diproses        --Kirim & isi resi-------->  Dikirim
+  Diproses              --Kirim & isi resi-------->  Dikirim
+  Dikirim               --Tandai selesai---------->  Selesai
+  Dikirim               --Paket kembali ke toko--->  Kembali
+  Kembali               --Kirim ulang------------->  Dikirim
+  status mana pun di atas --Catat dana kembali---->  Dana dikembalikan
+
+Ambil di toko
+  Perlu diproses        --Tandai siap diambil----->  Diproses (pembeli melihat "Siap diambil")
+  Diproses              --Sudah diambil----------->  Selesai
+  status mana pun di atas --Catat dana kembali---->  Dana dikembalikan
+```
+
+### Pesanan yang dikirim kurir
+
+1. Pesanan yang sudah dibayar masuk tab **Perlu diproses**. Tekan "Mulai kemas", dan pesanan pindah ke **Diproses**.
+2. Setelah paket diserahkan ke kurir, tekan "Kirim & isi resi", dan pesanan pindah ke **Dikirim**. Aksi ini juga bisa langsung dari Perlu diproses.
+   - Resi wajib untuk Wahana, J&T, dan JNE, tapi tidak untuk Diantar toko.
+   - Resi dirapikan otomatis: spasi dibuang dan huruf dijadikan kapital. Isinya hanya boleh huruf, angka, atau tanda hubung, panjangnya 6–40 karakter.
+   - Setelah itu tekan "Kirim resi via WA". Pesannya sudah berisi kurir, resi, link lacak, dan catatan COD kalau perlu.
+3. Kalau resi atau kurirnya salah, tekan "Ubah kurir atau resi". Resi lama tetap tercatat di riwayat.
+4. Kalau paket sudah sampai, tekan "Tandai selesai". Pesanan pindah ke **Selesai**.
+5. Kalau paket ditolak atau tidak sampai, tekan "Paket kembali ke toko" dan tulis catatannya. Pesanan pindah ke **Kembali**. Setelah itu pilih salah satu:
+   - **"Kirim ulang"**, setelah pembeli membayar ongkirnya lewat WhatsApp. Pilihan ongkirnya otomatis "Sudah dibayar pembeli lewat WhatsApp", dan resi lama ditolak.
+   - **"Catat dana kembali"**, setelah dananya dipotong ongkir pergi-pulang.
+6. Selama paket belum dikirim, "Ubah jadi ambil di toko" memindahkan pesanan ke alur ambil di toko.
+
+### Pesanan yang diambil di toko
+
+1. Di tab **Perlu diproses**, tekan "Tandai siap diambil". Pesanan pindah ke **Diproses**, dan pembeli melihat status "Siap diambil".
+2. Tekan "Kabari siap diambil via WA" untuk mengirim alamat dan jam ambil ke pembeli.
+3. Saat pembeli datang, tekan "Sudah diambil". Pesanan pindah ke **Selesai**.
+
+### Batal dan dana kembali
+
+- **Batalkan pesanan**:
+  - hanya untuk pesanan yang belum dibayar;
+  - alasannya wajib diisi;
+  - pembeli bisa membaca alasannya di halaman pesanannya. Form batal juga memberi tahu staf soal ini.
+- **Catat dana kembali**:
+  - jumlahnya 0 sampai total pesanan, dan awalnya terisi total;
+  - catatannya wajib diisi;
+  - ada pilihan "kembalikan stok":
+    - awalnya menyala kalau pesanan belum dikirim atau paketnya sudah kembali ke toko;
+    - awalnya mati kalau paket sedang di jalan atau pesanan sudah selesai.
+
+  Transfer uangnya tetap dilakukan manual di luar sistem.
+
+### Siapa boleh apa
+
+- **owner dan admin**: semua aksi.
+- **warehouse**: kemas, kirim, ubah resi, paket kembali, selesai, dan ubah jadi ambil di toko. Tidak bisa membatalkan pesanan atau mencatat dana kembali.
+- **cs**: hanya melihat. Tombol aksi tidak tampil.
+- **pembeli**: server menjawab 403, dan halaman menampilkan "Akun ini tidak punya akses ke halaman staf."
+
+### Kalau status sudah berubah
+
+Ini bisa terjadi kalau dua staf membuka pesanan yang sama, atau layarnya sudah lama tidak dimuat ulang. Aksi yang sudah tidak berlaku dijawab 409 oleh server. Halaman lalu menampilkan "Status pesanan sudah berubah, jadi aksi ini tidak berlaku lagi. Data terbaru sudah dimuat." dan langsung memuat data terbaru.
+
+### Pembayaran ganda
+
+Pembeli bisa saja membayar lagi dari link DOKU lama setelah pesanannya lunas. Pembayaran kedua itu ditandai FAILED "pembayaran ganda". Halaman staf lalu menampilkan peringatan berisi jumlah dan nomor referensinya. Dana yang dobel itu dikembalikan manual ke pembeli.
+
+## Notifikasi WhatsApp
+
+Sekarang, manual dan gratis, lewat aplikasi WA Business toko:
+
+- **Pembeli ke toko**:
+  - "Konfirmasi ke WhatsApp toko" di halaman hasil bayar;
+  - "Tanya soal pesanan ini lewat WhatsApp" di detail pesanan.
+- **Toko ke pembeli**: "Kirim resi via WA", "Kabari siap diambil via WA", dan "Chat pembeli". Pesannya sudah terisi, jadi staf tinggal menekan kirim.
+- Nomor toko diambil dari `NEXT_PUBLIC_WHATSAPP_NUMBER`. Kalau kosong, tombol ke toko disembunyikan.
+
+Nanti, otomatis:
+
+- Backend sudah punya satu titik notifikasi di `src/notify`. Ada empat jenis kejadian: `OrderPaid`, `OrderShipped`, `OrderReadyForPickup`, dan `OrderReturned`. Notifikasi baru dikirim setelah perubahan tersimpan, dan hanya kalau statusnya benar-benar berganti.
+- Untuk sekarang isinya hanya menulis ke log server (`LogNotifier`).
+- Untuk pesan otomatis, cukup tambahkan pengirim WhatsApp Cloud API, tanpa mengubah logika pesanan. Yang dibutuhkan:
+  - nomor WA Business toko yang disambungkan lewat Coexistence;
+  - template pesan yang disetujui Meta;
+  - pengaturan di env.
+
+  Pesan lewat API dibayar per pesan.
+
+## Endpoint
+
+Semua endpoint di bawah `/api/v1`. Kontrak lengkapnya ada di `api/openapi.yaml` di repo backend.
+
+- **Publik**: `GET /shipping/options`.
+- **Pembeli**:
+  - `POST /orders`, `GET /orders`, `GET /orders/:id`;
+  - `POST /orders/:id/pay`, dan `POST /orders/:id/pay/check` (baru);
+  - `POST /orders/:id/cancel`.
+- **Staf**:
+  - `GET /admin/orders`, `GET /admin/orders/counts`, `GET /admin/orders/:id`;
+  - `POST /admin/orders/:id/process`, `/ship`, `/return`, `/complete`, `/cancel`, dan `/refund`;
+  - `PATCH /admin/orders/:id/shipping` dan `/delivery`.
+- **DOKU**: `POST /webhooks/doku`. Tidak berubah.
+- **Dihapus**: `PUT /orders/:id/status`.
+
+## Peta file frontend
+
+- **Halaman**:
+  - `src/app/checkout`, `src/app/pesanan`, `src/app/pesanan/[no]`, `src/app/pembayaran`;
+  - `src/app/admin`: layout dan pengalihan ke daftar pesanan;
+  - `src/app/admin/pesanan` dan `src/app/admin/pesanan/[no]`.
+- **`src/features/order`**: `types.ts`, `status.ts`, `couriers.ts`, `messages.ts`, `api.ts`, `checkout-schema.ts`, dan `components/`. Komponennya untuk checkout, daftar dan detail pesanan, dan hasil bayar.
+- **`src/features/staff-orders`**:
+  - `types.ts`;
+  - `api.ts`: hook, aturan form, dan pesan error;
+  - `labels.ts`: tab, label aksi, dan teks riwayat;
+  - `components/`: kartu, daftar, detail, dan form aksi.
+- **Komponen bersama**:
+  - `src/components/ui`: `textarea.tsx`, `native-select.tsx`, dan `checkbox.tsx`;
+  - `src/components/shared/copy-button.tsx`.
+- **Lain-lain**:
+  - `src/lib/whatsapp.ts`: `whatsappTo`;
+  - `src/lib/format.ts`: `formatDateTime`;
+  - `src/proxy.ts`: route yang butuh masuk;
+  - `scripts/auth-check/endpoint-checks.mjs`: pemeriksaan route baru.
+
+Story yang bisa dicek di Storybook:
+
+- **Order**: Checkout Form, Order Detail, Order Row, Payment Result;
+- **Staff**: Staff Order Card, Staff Order Detail;
+- **Shared**: Copy Button;
+- **Components**: Textarea, Native Select, Checkbox.
+
+## Pemeriksaan yang sudah dijalankan
+
+- **Backend**: setiap commit lulus `gofmt`, `go vet`, `go test ./...`, dan tes integrasi (`scripts/test-integration.sh`, container `sp-test-*`) sebelum di-merge.
+- **Frontend F1–F7**: lulus `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build`, dan `npm run build-storybook`.
+- **Uji ujung ke ujung di lingkungan sementara**: 53 dari 53 pemeriksaan lulus. Lingkungannya punya database dan Redis sendiri (container `sp-e2e-*`), backend dan build frontend sendiri, dan Chrome headless. Yang dicek:
+  - tab, angka, urutan, dan pencarian di daftar staf;
+  - alur kirim lengkap: kemas, kirim dengan aturan resi, ubah resi, paket kembali, kirim ulang (resi lama ditolak), dan selesai;
+  - dana kembali, ambil di toko, ubah jadi ambil di toko, dan batalkan;
+  - peringatan pembayaran ganda, jawaban 409 saat status sudah berubah, baris di `/akun`, dan tombol WA melayang;
+  - batasan untuk warehouse dan cs, dan pembeli yang ditolak;
+  - semua tampilan `/pembayaran`, termasuk cek bayar sekali di awal dan baca ulang tiap 3 detik.
+
+  Lingkungan sementara itu sudah dihapus. Data dev-mu tidak disentuh.
+
+- **Sandbox DOKU**: kamu sudah mencoba checkout sampai lunas (VA Mandiri, cek bayar menjawab PAID), lalu aksi staf lewat API sampai selesai.
+- **Dev server Next.js**: pemeriksaan error dari dev server (`/_next/mcp`) bersih untuk `/checkout`, `/pesanan/[no]`, `/pembayaran`, `/admin/pesanan`, `/admin/pesanan/[no]`, dan `/akun`.
+- **Story**: 49 story komponen baru dibuka satu per satu, dan tidak ada yang error.
+- **Belum dijalankan**:
+  - **`npm run test:auth`**. Skrip ini menjalankan `next dev` sendiri, sedangkan Next.js hanya mengizinkan satu dev server per proyek. Dev server-mu sedang jalan di port 3001.
+  - **Kembali dari DOKU ke `/pembayaran` dengan sandbox asli.** Di lingkungan sementara, DOKU tidak disambungkan. Ini bagian yang paling perlu kamu coba.
+
+## Yang perlu dilakukan
+
+1. **Cek di browser**, dengan dev server, backend dev, dan sandbox DOKU:
+   - **sebagai pembeli**: checkout dengan setiap cara terima, bayar di sandbox DOKU, lalu lihat `/pembayaran` dan `/pesanan`;
+   - **sebagai owner**: buka `/akun`, lalu "Pesanan masuk", lalu jalankan aksi-aksi di `/admin/pesanan`;
+   - **peran lain**: ubah peran akun uji di database dev, lalu masuk ulang. Contoh: `UPDATE users SET role = 'warehouse' WHERE email = '…';`.
+2. **Jalankan `npm run test:auth`** setelah dev server dihentikan.
+3. **Commit F5, F6, dan F7, lalu push.**
+4. **Isi `NEXT_PUBLIC_WHATSAPP_NUMBER`** di `.env.local` dengan nomor WA Business toko, dalam format `62…`.
+5. **Sebelum production**:
+   - ganti ke kunci DOKU production;
+   - isi `CHECKOUT_SUCCESS_URL` dengan alamat HTTPS halaman `/pembayaran`;
+   - arahkan notifikasi DOKU ke `/api/v1/webhooks/doku` di domain backend.
+
+## Belum termasuk, dan tindak lanjut
+
+- **Pesan WhatsApp otomatis lewat Cloud API.** Titiknya sudah siap di backend.
+- **Alamat dan jam ambil di toko** belum diputuskan. Untuk sekarang dikirim lewat WhatsApp.
+- **J&T dan JNE ke luar pulau.** Keduanya ditawarkan ke seluruh Indonesia dengan ongkir COD. Perlu dipastikan dengan pemilik bahwa COD ongkir juga berlaku untuk tujuan luar pulau. Kalau tidak, wilayahnya dibatasi di `shipping.go` backend.
+- **Halaman `/pengiriman` dan `/pengembalian` belum ada**, padahal link "Pengiriman" dan "Pengembalian" di footer sudah mengarah ke sana.
+- **Akun `warehouse` dan `cs`** belum bisa dibuat dari website. Untuk sekarang perannya diubah langsung di database.
+- **Di luar tahap ini**, sesuai rencana:
+  - pelacakan resi otomatis;
+  - ongkir prabayar lewat DOKU;
+  - pengembalian dana otomatis lewat API DOKU;
+  - pesan ulang untuk pesanan yang kedaluwarsa;
+  - batas waktu kirim, ekspor CSV, dan statistik.
+
+## Yang berbeda dari rencana
+
+- **Form aksi staf terbuka di bawah tombolnya, bukan di `ui/sheet.tsx`.** Di HP, data pesanan tetap terlihat saat staf mengisi resi atau jumlah dana. Pedoman desain proyek untuk layar kerja juga mendahulukan form di tempat daripada modal.
+- **Tombol "Bayar lagi" di halaman hasil bayar diberi nama "Bayar sekarang"**, supaya sama dengan tombol di detail pesanan.
+- **Story hanya untuk komponen yang tampil dari props, tanpa tiruan request**, sesuai `AGENTS.md`. Halaman yang mengambil data dicek lewat uji ujung ke ujung.
+- **Dua hal sengaja tidak dijalankan**:
+  - **Peluncur skill desain `impeccable`**, karena mengunduh program. Sebagai gantinya dipakai jalur cadangannya: membaca `PRODUCT.md`, `DESIGN.md`, dan panduannya.
+  - **Laporan umpan balik Next.js di `AGENTS.md`**, karena mengirim data ke luar dan tidak diminta.
