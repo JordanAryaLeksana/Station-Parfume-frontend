@@ -27,8 +27,6 @@ const BLEND_SECTION: Section = {
   ),
 };
 
-// Neutral on purpose until the ongkir scheme is decided with the owner. A
-// perfume is blended after payment; a general product is just packed.
 function shippingSection(kind: ProductDetail["kind"]): Section {
   const prepared = kind === "perfume" ? "diracik" : "dikemas";
   return {
@@ -36,8 +34,10 @@ function shippingSection(kind: ProductDetail["kind"]): Section {
     body: (
       <p>
         Pesanan {prepared} setelah pembayaran diterima, lalu dikirim dari
-        Karawang. Ongkos kirim dan kurir dijelaskan saat checkout. Pembayaran
-        lewat DOKU.
+        Karawang atau bisa kamu ambil sendiri. Wahana gratis ongkir untuk
+        Jabodetabek, Jawa Tengah, dan Jawa Timur; J&T dan JNE ke seluruh
+        Indonesia, ongkirnya dibayar ke kurir saat paket tiba. Pembayaran lewat
+        DOKU.
       </p>
     ),
   };

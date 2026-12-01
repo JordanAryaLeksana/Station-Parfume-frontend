@@ -80,7 +80,7 @@ CI runs every check and both builds on every push to `main` and on pull requests
 
 ```
 src/app                 routes, layouts, and page composition
-src/features/<feature>  feature logic and components (auth, catalog, ...)
+src/features/<feature>  feature logic and components (auth, cart, catalog, home, order, staff-orders)
 src/components/ui       UI primitives (shadcn/ui), each with its stories
 src/components/shared   shared UI compositions, each with its stories
 src/lib                 shared infrastructure (Axios, query client, env, fonts, WhatsApp link)
@@ -98,8 +98,8 @@ The storefront is built in six stages:
 
 1. **Foundation**: identity, fonts and colors, light and dark modes, PRODUCT.md and DESIGN.md, and the site shell (header, footer, WhatsApp button). _Done._
 2. **Catalog**: home page, `/koleksi` with filters (aroma, grade, category, search), and `/produk/[slug]` with scent, size, and blend choices. _Done._
-3. **Account and bag**: sign in and sign up, and the bag. Buyers sign in before using the bag. _In progress: sign in, sign up and the bag at `/tas` are done; the account page is next._
-4. **Checkout and orders**: shipping address, DOKU payment, `/pesanan`, and payment status. Shipping cost is confirmed over WhatsApp.
+3. **Account and bag**: sign in and sign up, the bag at `/tas`, and the account page at `/akun`. Buyers sign in before using the bag. _Done._
+4. **Checkout and orders**: `/checkout` with the delivery choice, DOKU payment, the payment result at `/pembayaran`, the buyer's orders at `/pesanan`, and the staff orders at `/admin/pesanan`. Shipping is free or paid to the courier, never through DOKU. _Done (see "Checkout and orders" below)._
 5. **Info pages and SEO**: about, contact, FAQ, shipping, returns, terms, and privacy pages, plus the sitemap and metadata.
 6. **3D hero**: the Station bottle in Three.js, with a still-image fallback.
 
@@ -138,6 +138,14 @@ Then check the images and keep `POSTERS` in `product-photos.ts` in line with the
 Each feature keeps its server communication in `src/features/<feature>/api.ts`. Every endpoint has a request function, query options (for queries), and a hook. Pages and components use the hook and do not import TanStack Query themselves.
 
 The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query and a mutation in full. `src/features/auth/api.ts` is the same pattern in running code.
+
+## Checkout and orders
+
+- `/checkout`: recipient, delivery choice (Wahana, J&T, JNE, Diantar toko, or Ambil di toko, filtered by province and city from `GET /shipping/options`), COD consent for J&T and JNE, and a note. Paying creates the order with `expected_total` and opens `/pesanan/SP…?bayar=1`.
+- `/pesanan/[no]`: with `?bayar=1` it removes the parameter, calls `POST /orders/:id/pay` once and sends the buyer to DOKU. Back returns to the order without looping. Unpaid orders can be paid or cancelled here.
+- `/pembayaran?order=SP…`: where DOKU sends the buyer back (the backend's `CHECKOUT_SUCCESS_URL`). It calls `POST /orders/:id/pay/check` once, then reloads the order every 3 seconds for 2 minutes. Paid orders get "Konfirmasi ke WhatsApp toko".
+- `/admin/pesanan`: the staff orders ("Pesanan masuk") with tabs, search and the actions the server allows for the role (process, ship with tracking number, fix it, parcel returned, complete, cancel, refund, switch to pickup).
+- Order code lives in `src/features/order` (buyer) and `src/features/staff-orders` (staff). The report of stage 4, with every flow explained, is the "Laporan/Tahap 4" page in Storybook (`docs/tahap-4-pesanan.mdx`).
 
 ## Sign in
 
