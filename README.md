@@ -128,7 +128,7 @@ The backend has no product images yet, so the site uses images cut from the owne
 
 A poster is named after the slug of one perfume that uses it. `src/features/catalog/product-photos.ts` lists the posters (`POSTERS`) and, for perfumes that share a poster under another name, which one they use (`POSTER_OF`). The others (the general products for now) show a placeholder.
 
-The cut deliberately stops above the poster's coloured name band and stays in the middle. On about half of the posters the edges and the band show another brand's bottle and an "Inspired by ..." caption, and other brands must never appear on the site. The raw posters are not kept in this repository (`src/assets/gambar-parfum/` is ignored by git for the same reason).
+The cut deliberately stops above the poster's coloured name band and stays in the middle. On about half of the posters the edges and the band show another brand's bottle and an "Inspired by ..." caption, which the site writes in its own type instead (see below). The raw posters are not kept in this repository (`src/assets/gambar-parfum/` is ignored by git for the same reason).
 
 The owner's poster files are named after other brands, so the list of which file each poster comes from is kept out of git, in the backend's `seed/internal/poster.csv` (columns `poster,file`). When the owner sends new posters, put them in `~/Documents/gambar-parfum`, add or change their rows in that file, and cut them again (needs Python 3 with Pillow):
 
@@ -137,6 +137,16 @@ python3 -I scripts/product-photos/make.py ../Station-parfume-backend/seed/intern
 ```
 
 Then check the images and keep `POSTERS` in `product-photos.ts` in line with the names the script prints. Once photos are uploaded through the admin panel, the API returns `image_url`, and the site should prefer it over these files.
+
+### "Inspired by" (an experiment since 7 Dec 2026)
+
+The catalog is back on the old product names, which carry the name of the perfume a scent is inspired by, and the backend returns `inspired_by` again. PRODUCT.md (Positioning, Brand Commitments) has the rule and the way back to the brand-free names.
+
+- A perfume with `inspired_by` shows "Inspired by …" on a plate over its photo (`product-card.tsx`, `product-gallery.tsx`), as the first row of "Tentang wangi ini" (`product-info.tsx`), and in its page description. The site adds no "not the original" wording (PRODUCT.md, Positioning).
+- The text comes from the `inspired_by` column of the backend's `seed/wangian.csv`. An empty cell shows nothing.
+- `public/products/inspired/<name>.jpg` holds a photo of the other perfume for the plate, on the card and on the product page: portrait 2:3, at least 320×480. `INSPIRED_PHOTO_OF` in `product-photos.ts` says which products use which file. The 21 files there now are cut from the "Inspired" corner of the owner's posters.
+- List a product only when the bottle in the photo is the perfume its text names, or when its text names the brand only. A plate must not show one perfume's bottle beside another perfume's name, so a perfume without a matching photo shows the text alone.
+- To add one: put the file in that folder and add the product's slug to `INSPIRED_PHOTO_OF`. Use only photos the shop may publish. `/public/products` is in `.gitignore`, so a new file needs `git add -f`; a slug listed without its file shows a broken image.
 
 ## Data fetching
 

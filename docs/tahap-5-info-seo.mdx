@@ -26,7 +26,7 @@ Posisi saat laporan ini ditulis:
   - batas bayar 24 jam, paling banyak 20 buah per barang, dan pembatalan hanya selama pesanan belum dibayar;
   - nama tombol dan status dikutip persis seperti yang tampil, misalnya “Bayar sekarang”, “Batalkan pesanan”, dan “Paket kembali ke toko”.
 - **Yang belum diputuskan tidak dikarang.** Alamat toko, jam buka, email, dan lama pengerjaan belum ada. Halaman mengarahkan pembeli ke WhatsApp untuk hal-hal itu.
-- **Tidak ada merek lain** di halaman mana pun. Pembeli yang mencari wangi mirip parfum favoritnya diarahkan ke WhatsApp, sama seperti di beranda.
+- **Tidak ada merek lain** di halaman mana pun. Pembeli yang mencari wangi mirip parfum favoritnya diarahkan ke WhatsApp, sama seperti di beranda. Sejak percobaan 7 Desember 2026 butir ini berubah: nama produk lama dipakai lagi dan halaman FAQ, tentang, serta syarat menjelaskan arti “Inspired by” (lihat PRODUCT.md, Positioning).
 - **Beberapa aturan saya tulis sebagai draf** karena belum pernah diputuskan. Daftarnya ada di bagian "Yang perlu diputuskan pemilik".
 - **Halaman pribadi ditutup untuk mesin pencari** lewat `robots.txt`: akun, tas, checkout, pesanan, pembayaran, masuk, daftar, dan halaman staf.
 - **Sitemap dibuat saat diminta, bukan saat build.** Build tetap berhasil tanpa backend, seperti di CI. Kalau backend sedang mati, `/sitemap.xml` menjawab 500 dan mesin pencari akan mencoba lagi nanti.
@@ -138,7 +138,7 @@ Setiap butir di halaman ini sudah dicocokkan dengan kode: data yang dikirim ke D
 ### `/tentang`
 
 - **Diracik per pesanan**: foto meja racik, dua paragraf, dan logo sebagai tanda tangan.
-- **Cara kami meracik**: diracik setelah dipesan, harga dihitung terbuka, kamu yang memilih, dan nama racikan sendiri.
+- **Cara kami meracik**: diracik setelah dipesan, harga dihitung terbuka, kamu yang memilih, dan terbuka soal acuan wangi (sebelum percobaan 7 Desember 2026: nama racikan sendiri).
 - **Yang kami racik**: 13 keluarga aroma. Setiap nama membuka `/koleksi` dengan filter aromanya.
 - **Penutup**: "Tanya peracik" lewat WhatsApp dan link ke halaman kontak.
 
@@ -274,8 +274,7 @@ Yang belum ada sama sekali dan perlu diisi pemilik:
 - **Produk umum belum punya foto**, jadi pratinjaunya memakai gambar bawaan.
 - **J&T dan JNE ke luar pulau.** `/pengiriman` menulis "seluruh Indonesia" dengan ongkir dibayar ke kurir, sesuai backend. Masih perlu dipastikan dengan pemilik, seperti dicatat di laporan tahap 4.
 - **Di luar tahap ini**:
-  - analitik dan verifikasi Google Search Console
-  ;
+  - analitik dan verifikasi Google Search Console;
   - tanggal perubahan per produk di sitemap;
   - cerita pendiri dan foto atelier asli di `/tentang`;
   - tahap 6, yaitu botol 3D di beranda.
