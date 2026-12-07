@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   title: "Koleksi",
   description:
     "Semua wangi Station Parfume, diracik per ml setelah kamu memesan: pilih dari aromanya, grade Regular atau Exclusive, atau cari namanya.",
+  alternates: { canonical: "/koleksi" },
 };
 
 export default async function KoleksiPage({

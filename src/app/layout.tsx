@@ -5,14 +5,17 @@ import SiteHeader from "@/components/shared/site-header";
 import UtilityBar from "@/components/shared/utility-bar";
 import WhatsAppButton from "@/components/shared/whatsapp-button";
 import { monoFont, primaryFont, secondaryFont } from "@/lib/fonts";
+import { OPEN_GRAPH, SITE_URL } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 import Providers from "./providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "Station Parfume", template: "%s · Station Parfume" },
   description:
     "Parfum diracik per ml, ukuran 20/30/50 ml, murni atau campur, diracik setelah dipesan di Karawang",
+  openGraph: OPEN_GRAPH,
 };
 
 export const viewport: Viewport = {
