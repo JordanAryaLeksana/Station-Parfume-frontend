@@ -1,4 +1,5 @@
 import type * as React from "react";
+import Link from "next/link";
 
 import Typography from "@/components/shared/typography";
 import { InfoSection } from "@/features/catalog/components/product-info";
@@ -148,6 +149,11 @@ export default function HomeFaq({
           <Typography variant="body" className="mt-4 text-muted-foreground">
             Jawaban singkat sebelum kamu memesan. Pertanyaan lain bisa langsung
             ke peracik di WhatsApp.
+          </Typography>
+          <Typography variant="body" className="mt-4">
+            <Link href="/faq" className={LINK}>
+              Lihat semua pertanyaan
+            </Link>
           </Typography>
         </div>
         <div className="border-t border-border">
