@@ -92,7 +92,7 @@ docs                    guides shown in Storybook, with their live examples
 .impeccable             design system data used by the impeccable skill
 scripts/auth-check      mock backend and checks behind `npm run test:auth`
 scripts/product-photos  cuts the owner's product posters into the images in public/products
-public/products         product photos: <slug>-card.jpg and <slug>-detail.jpg
+public/products         product photos: poster/<slug>.jpg, <poster>-scene.jpg and <poster>-detail.jpg
 ```
 
 ## Roadmap
@@ -121,22 +121,50 @@ Tailwind's reset removes the numbers of ordered lists. `.storybook/docs.css` put
 
 ## Product photos
 
-The backend has no product images yet, so the site uses images cut from the owner's posters, in `public/products`:
+The backend has no product images yet, so the site uses images made from the owner's posters, in `public/products`:
 
-- `<poster>-card.jpg`: square, the title and the bottles on the tray. Used on product cards and as the first gallery image.
-- `<poster>-detail.jpg`: square close-up of the bottles. Used for the card hover and in the gallery.
+- `poster/<slug>.jpg`: one per perfume, square: the bottles on the tray, with the perfume's own name above them. Used on the product card, as the first gallery image, and as the link preview of the product page.
+- `<poster>-scene.jpg`: the same photo without a name, one per poster. Used where a photo stands for many perfumes or is too small to read: the perfume lanes of the home page, the bag, and the picker of the home journey.
+- `<poster>-detail.jpg`: square close-up of the bottles. Used for the card hover, in the gallery, and in the home hero.
 
-A poster is named after the slug of one perfume that uses it. `src/features/catalog/product-photos.ts` lists the posters (`POSTERS`) and, for perfumes that share a poster under another name, which one they use (`POSTER_OF`). The others (the general products for now) show a placeholder.
+Several perfumes share one poster, which keeps the name of its old group. `src/features/catalog/product-posters.json` says which poster each perfume uses. The site (`product-photos.ts`) and the script below both read it. A product that is not listed there shows a placeholder.
 
 The cut deliberately stops above the poster's coloured name band and stays in the middle. On about half of the posters the edges and the band show another brand's bottle and an "Inspired by ..." caption, which the site writes in its own type instead (see below). The raw posters are not kept in this repository (`src/assets/gambar-parfum/` is ignored by git for the same reason).
 
-The owner's poster files are named after other brands, so the list of which file each poster comes from is kept out of git, in the backend's `seed/internal/poster.csv` (columns `poster,file`). When the owner sends new posters, put them in `~/Documents/gambar-parfum`, add or change their rows in that file, and cut them again (needs Python 3 with Pillow):
+`scripts/product-photos/make.py` makes all three kinds:
+
+1. It removes the poster's own title, "STATION PERFUME" in the old spelling, by continuing the wall behind it.
+2. It cuts the scene and the close-up.
+3. It sets each perfume's name where the title was: Fraunces capitals, with "Station Parfume" under it, and "Exclusive" for that grade. The letters are dark on a light wall and cream on a blue one. DESIGN.md (Product card) has the sizes.
+
+The name and the grade come from the backend's `seed/wangian.csv` (`group` and `grade`, found by `group_code`), so a poster always carries the name the product has there.
+
+The owner's poster files are named after other brands, so the list of which file each poster comes from is kept out of git, in the backend's `seed/internal/poster.csv` (columns `poster,file`). Make the photos again when the owner sends new posters, a perfume is added, or a name changes:
+
+1. Put new posters in `~/Documents/gambar-parfum` and add their rows to `poster.csv`.
+2. Add new perfumes to `product-posters.json`.
+3. Run the script:
 
 ```bash
-python3 -I scripts/product-photos/make.py ../Station-parfume-backend/seed/internal/poster.csv ~/Documents/gambar-parfum public/products
+python3 -I scripts/product-photos/make.py ../Station-parfume-backend/seed/internal/poster.csv ../Station-parfume-backend/seed/wangian.csv ~/Documents/gambar-parfum public/products
 ```
 
-Then check the images and keep `POSTERS` in `product-photos.ts` in line with the names the script prints. Once photos are uploaded through the admin panel, the API returns `image_url`, and the site should prefer it over these files.
+The script needs Python 3 with Pillow, Google Chrome as `google-chrome` (it draws the letters), and a connection, because the fonts come from Google Fonts, like the site's own (`src/lib/fonts.ts`). It stops when a name does not fit above the bottles, and it lists active perfumes that have no poster yet.
+
+Then check the images. Two things to know:
+
+- `/public/products` is in `.gitignore`, so a new file needs `git add -f`.
+- Next.js keeps its resized copy of an image for four hours, and with `next start` the browser keeps it for four hours too. After changing a file that keeps its name, delete `.next/cache/images` (and `.next/dev/cache/images` for `next dev`) and reload without the browser's cache to see the new one at once. On the live site a visitor can still see the old one for up to four hours.
+
+Once photos are uploaded through the admin panel, the API returns `image_url`, and the site should prefer it over these files.
+
+### General products
+
+A general product (spray bottle, souvenir, car perfume, Arabian oil) has one photo of its own: `public/products/general/<slug>.jpg`, square, 800×800. `GENERAL_PHOTOS` in `product-photos.ts` lists the slugs that have one. It is used on the card, as the only gallery photo, in the bag, and as the link preview of the product page. There is no close-up, so the card does not change its photo on hover.
+
+The sixteen files there now, one for every general product in the seed, are the cover photos of the shop's own Shopee listings, cut square around the product.
+
+To add one: put the file in that folder and add the slug to `GENERAL_PHOTOS`. Like the other photos, a new file needs `git add -f`, and a slug listed without its file shows a broken image.
 
 ### "Inspired by" (an experiment since 7 Dec 2026)
 

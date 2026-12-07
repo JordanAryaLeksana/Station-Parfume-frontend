@@ -164,8 +164,9 @@ Di dev server, alamat gambar pratinjau selalu memakai `localhost`. Itu perilaku 
 ### Gambar pratinjau tautan
 
 - **Bawaan**: `/opengraph-image`, dipakai semua halaman yang tidak punya foto sendiri.
-- **Produk yang punya foto**: potongan poster persegi miliknya (`-card.jpg`).
-- **Produk tanpa foto**, yaitu produk umum untuk saat ini: gambar bawaan.
+- **Parfum**: poster perseginya sendiri, dengan nama parfum itu (`public/products/poster/<slug>.jpg`).
+- **Produk umum yang punya foto**: foto perseginya sendiri (`public/products/general/<slug>.jpg`).
+- **Produk tanpa foto**: gambar bawaan.
 
 Halaman yang mengisi `openGraph` sendiri tidak mewarisi gambar dari layout. Karena itu halaman produk selalu menulis gambarnya, dan memakai gambar bawaan kalau tidak ada foto.
 

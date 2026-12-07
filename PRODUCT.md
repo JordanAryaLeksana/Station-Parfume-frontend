@@ -100,10 +100,10 @@ Success means:
 - The naming scheme. An audit on 25 Nov 2026 found 64 of 97 names with another brand's, perfume's, or celebrity's name (misspellings included). They were renamed on 27 Nov 2026, and the old names came back on 7 Dec 2026 as an experiment; the owner decides after the test which scheme stays.
 - The "Inspired by" texts. They are drafts made from the blender's research notes (the `inspired_by` column of the backend's `seed/wangian.csv`), and the owner has not checked them yet.
 - Photos of the perfumes a scent refers to. The 21 files in `public/products/inspired` are cut from the "Inspired" corner of the owner's posters and cover 27 perfumes. A perfume gets one only when the bottle in the poster is the perfume its text names, or when its text names the brand only. The other perfumes with a text show the text alone until the shop supplies a photo it may publish; on 7 Dec 2026 the owner's side said these can come from the shop's own Shopee listings.
-- Photos of the general products (bottles, souvenirs, car perfume). Decided on 7 Dec 2026: they come from the shop's own Shopee listings. The files are not in the repository yet, so these products still show the placeholder tile.
+- Better photos of the general products (bottles, souvenirs, car perfume). Since 7 Dec 2026 all sixteen show the cover photo of their Shopee listing (`public/products/general`), as the owner decided. These are small phone photos (420 to 640px before enlarging), so they look soft on the product page.
 - Scent descriptions. All 84 perfumes have an empty description, so the page falls back to the aroma family texts. Without brand names, buyers recognise a scent by its character, so each perfume needs a short description from the blender (what it smells like, the main ingredients, when to wear it). The seed CSV has no description column yet.
 - Whether `inspired_by` stays in the backend's public responses after the experiment.
-- Product posters that still read "STATION PERFUME" need updating to the official spelling.
+- The owner's own poster files still read "STATION PERFUME" (the old spelling) and need updating. The website no longer shows that title: since 7 Dec 2026 its photos are made without it, and each perfume's poster carries "Station Parfume" under the perfume's name. The bottle stickers in the photos still show the old spelling.
 - A new bottle label (proposal) or the current pink sticker.
 - Contact details: WhatsApp number, email, opening hours.
 - How long blending and shipping take after payment. The home FAQ says to ask on WhatsApp until then.
@@ -134,6 +134,7 @@ Success means:
 
 - **Owner's product posters.** Stored in `~/Documents/gambar-parfum`, outside this repo.
   - All posters use one bottle composition; only the background color and the product name change.
+  - Since 7 Dec 2026 the website shows one poster per perfume (`public/products/poster`): the photo of the perfume's old group, with the perfume's own name set above the bottles. `scripts/product-photos/make.py` composes them from the owner's photos. No new photograph was taken, so the perfumes of one group show the same bottles under different names.
   - Some posters contain another brand's text or bottle and must not be used as they are. During the experiment of 7 Dec 2026, the bottle in a poster's "Inspired by" corner is the source of the photos in `public/products/inspired`.
   - The 4 new Exclusive photos are not in that folder yet.
 - **Logo.** The original file is `src/assets/brand/logo-original.webp`, with light and dark versions in the same folder.
