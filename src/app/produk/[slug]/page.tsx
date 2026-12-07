@@ -98,7 +98,9 @@ export async function generateMetadata({
             url: photos.card,
             width: 800,
             height: 800,
-            alt: `Botol Station Parfume untuk ${title}`,
+            alt: photos.detail
+              ? `Poster ${title}: botol-botol Station Parfume di atas nampan kayu`
+              : `Foto ${title}`,
           }
         : DEFAULT_OG_IMAGE,
     },
@@ -132,7 +134,9 @@ export default async function ProductPage({
           sku: String(product.id),
           brand: { "@type": "Brand", name: SITE_NAME },
           image: photos
-            ? [absoluteUrl(photos.card), absoluteUrl(photos.detail)]
+            ? [photos.card, ...(photos.detail ? [photos.detail] : [])].map(
+                (photo) => absoluteUrl(photo),
+              )
             : undefined,
           offers: {
             "@type": "AggregateOffer",

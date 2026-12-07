@@ -31,8 +31,8 @@ function perfume(
   };
 }
 
-// A Regular perfume. Until its own photo arrives it shows the Kasturi
-// poster, which it shares with Kasturi Putih.
+// A Regular perfume. Its poster is the Kasturi photo with its own name;
+// Kasturi Putih has the same photo under its name.
 export const kasturiKijang = perfume({
   id: 162,
   name: "Kasturi Kijang",
@@ -81,7 +81,7 @@ export const bvlgariAqua = perfume({
   scents: ["Aqua"],
 });
 
-// A general product: no photo yet, one price, out of stock.
+// A general product: its own photo, one price, out of stock.
 export const botolSpray: ProductCard = {
   id: 201,
   kind: "general",

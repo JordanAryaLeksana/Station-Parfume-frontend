@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "One line of the bag at /tas: the poster photo, the name linking back to the product, the variant and its price per bottle, the quantity stepper (up to 20, or the stock when it is counted), Hapus, and the subtotal. The stepper and Hapus call the backend, so they only work in the running app.",
+          "One line of the bag at /tas: the product's photo, the name linking back to the product, the variant and its price per bottle, the quantity stepper (up to 20, or the stock when it is counted), Hapus, and the subtotal. The stepper and Hapus call the backend, so they only work in the running app.",
       },
     },
   },

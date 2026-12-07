@@ -22,7 +22,7 @@ export default function BagLine({ item }: { item: CartItem }) {
   const remove = useRemoveCartItem();
   const busy = update.isPending || remove.isPending;
   const error = update.error ?? remove.error;
-  const photo = getProductPhotos(item.product_slug)?.card;
+  const photo = getProductPhotos(item.product_slug)?.scene;
   const max = Math.min(MAX_QUANTITY, item.stock ?? MAX_QUANTITY);
 
   function changeQuantity(quantity: number) {

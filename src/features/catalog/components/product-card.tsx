@@ -87,13 +87,15 @@ export default function ProductCard({
               />
               {/* The bottle close-up fades in on hover. It is hidden on
                   screens without hover (phones), so they never download it. */}
-              <Image
-                src={photos.detail}
-                alt=""
-                fill
-                sizes={PHOTO_SIZES}
-                className="hidden object-cover opacity-0 transition-opacity duration-700 ease-atelier group-hover:opacity-100 group-has-[a:focus-visible]:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:block"
-              />
+              {photos.detail && (
+                <Image
+                  src={photos.detail}
+                  alt=""
+                  fill
+                  sizes={PHOTO_SIZES}
+                  className="hidden object-cover opacity-0 transition-opacity duration-700 ease-atelier group-hover:opacity-100 group-has-[a:focus-visible]:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:block"
+                />
+              )}
             </>
           ) : (
             // No photo yet (general products): the category name on cream,

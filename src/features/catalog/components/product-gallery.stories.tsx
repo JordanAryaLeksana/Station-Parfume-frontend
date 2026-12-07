@@ -6,8 +6,8 @@ import { getInspiredPhoto } from "@/features/catalog/product-photos";
 import ProductGallery from "./product-gallery";
 import {
   bacaratExclusiveDetail,
+  botolSprayDetail,
   kasturiKijangDetail,
-  parfumMobilDetail,
 } from "./product-detail-fixtures";
 
 const meta = {
@@ -17,7 +17,7 @@ const meta = {
     photos: {
       control: "object",
       description:
-        "From galleryPhotos(product) in gallery.ts: bottles, close-up, aroma.",
+        "From galleryPhotos(product) in gallery.ts: the poster with the perfume's name, the close-up, the aroma. A general product has one photo of its own.",
     },
     fallback: {
       control: "text",
@@ -50,9 +50,9 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** Three photos: the bottles, the close-up and the Woody ingredients (Oud has
- * no photo yet, so the second aroma's is used). Click a thumbnail to switch;
- * with a mouse, the big photo zooms in where you point. */
+/** Three photos: the perfume's poster, the close-up and the Woody ingredients
+ * (Oud has no photo yet, so the second aroma's is used). Click a thumbnail to
+ * switch; with a mouse, the big photo zooms in where you point. */
 export const WithAromaPhoto: Story = {
   args: {
     photos: galleryPhotos(kasturiKijangDetail),
@@ -89,11 +89,20 @@ export const InspiredByTextOnly: Story = {
   },
 };
 
-/** A general product with no photo yet: the cream tile, no thumbnails. */
+/** A general product: one photo of its own (`public/products/general`), so
+ * no thumbnails. */
+export const GeneralProduct: Story = {
+  args: {
+    photos: galleryPhotos(botolSprayDetail),
+    fallback: botolSprayDetail.category?.name ?? botolSprayDetail.name,
+  },
+};
+
+/** A product with no photo yet: the cream tile, no thumbnails. */
 export const NoPhoto: Story = {
   args: {
-    photos: galleryPhotos(parfumMobilDetail),
-    fallback: parfumMobilDetail.category?.name ?? parfumMobilDetail.name,
+    photos: [],
+    fallback: "Aksesoris Interior Mobil",
   },
 };
 

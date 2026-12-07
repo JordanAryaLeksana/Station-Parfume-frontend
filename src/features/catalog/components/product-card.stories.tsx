@@ -43,9 +43,9 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** A Regular perfume. Hover the card: the photo switches to the bottle
- * close-up and the mat lifts. Tab to it for the same effect plus a focus
- * ring. */
+/** A Regular perfume. The photo is its own poster, with its name above the
+ * bottles. Hover the card: the photo switches to the bottle close-up and the
+ * mat lifts. Tab to it for the same effect plus a focus ring. */
 export const Regular: Story = { args: { product: kasturiKijang } };
 
 /** A perfume with `inspired_by` and a photo of that perfume: the plate at the
@@ -64,8 +64,24 @@ export const InspiredByTextOnly: Story = { args: { product: bvlgariAqua } };
  * catalog. */
 export const Exclusive: Story = { args: { product: bacaratExclusive } };
 
-/** A general product: no photo yet, one price, out of stock. */
+/** A general product, out of stock, with one price. Its photo is the
+ * product's own (`public/products/general`), and it has no close-up, so
+ * nothing switches on hover. */
 export const GeneralOutOfStock: Story = { args: { product: botolSpray } };
+
+/** A product without a photo yet: the cream tile with the category name over
+ * the measuring ruler. */
+export const NoPhoto: Story = {
+  args: {
+    product: {
+      ...botolSpray,
+      id: 299,
+      name: "Produk baru",
+      slug: "produk-baru",
+      in_stock: true,
+    },
+  },
+};
 
 /** The longest name in the catalog. */
 export const LongName: Story = { args: { product: alRehab } };
