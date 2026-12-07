@@ -2,9 +2,11 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import ProductCard from "./product-card";
 import {
-  reedDiffuser,
-  emasAlmond,
+  alRehab,
+  bacaratExclusive,
   botolSpray,
+  bvlgariAqua,
+  diorSauvage,
   kasturiKijang,
 } from "./product-fixtures";
 
@@ -46,21 +48,34 @@ type Story = StoryObj<typeof meta>;
  * ring. */
 export const Regular: Story = { args: { product: kasturiKijang } };
 
+/** A perfume with `inspired_by` and a photo of that perfume: the plate at the
+ * bottom left of the photo shows that perfume's bottle beside "Inspired by"
+ * and its name, like the corner of the owner's posters. It stays on top when
+ * the photo switches on hover. */
+export const InspiredBy: Story = { args: { product: diorSauvage } };
+
+/** No photo of the other perfume yet (`getInspiredPhoto` has no file for this
+ * slug): the plate shows the text only. */
+export const InspiredByTextOnly: Story = { args: { product: bvlgariAqua } };
+
 /** An Exclusive perfume: "Exclusive" on the mat, across from the atelier
  * number. A Regular perfume has the same name, so the link also says
- * "Exclusive" to screen readers. */
-export const Exclusive: Story = { args: { product: emasAlmond } };
+ * "Exclusive" to screen readers. Its `inspired_by` is the longest in the
+ * catalog. */
+export const Exclusive: Story = { args: { product: bacaratExclusive } };
 
 /** A general product: no photo yet, one price, out of stock. */
 export const GeneralOutOfStock: Story = { args: { product: botolSpray } };
 
 /** The longest name in the catalog. */
-export const LongName: Story = { args: { product: reedDiffuser } };
+export const LongName: Story = { args: { product: alRehab } };
 
 /** One column of the two-column grid on a 360px phone. "Exclusive" and the
- * number still share one line; the gold diamond hides for lack of room. */
+ * number still share one line; the gold diamond hides for lack of room. The
+ * "Inspired by" plate drops to 11px and wraps to three lines at most, and the
+ * other perfume's bottle stands on top of it instead of beside it. */
 export const Phone: Story = {
-  args: { product: emasAlmond },
+  args: { product: bacaratExclusive },
   decorators: [
     (Story) => (
       <div className="w-38">
@@ -68,4 +83,10 @@ export const Phone: Story = {
       </div>
     ),
   ],
+};
+
+/** The same phone column without a photo of the other perfume. */
+export const PhoneTextOnly: Story = {
+  args: { product: bvlgariAqua },
+  decorators: Phone.decorators,
 };

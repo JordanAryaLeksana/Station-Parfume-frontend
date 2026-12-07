@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { parfumMobilDetail } from "@/features/catalog/components/product-detail-fixtures";
 import {
-  attarGaharu,
-  emasAlmond,
+  alRehab,
+  bacaratExclusive,
   botolSpray,
   kasturiKijang,
   starterPerfumes,
@@ -20,9 +20,9 @@ const meta = {
     lanes: lanes([
       kasturiKijang,
       ...starterPerfumes,
-      emasAlmond,
+      bacaratExclusive,
       botolSpray,
-      attarGaharu,
+      alRehab,
       parfumMobilDetail,
     ]),
     souvenirHref: "https://wa.me/",

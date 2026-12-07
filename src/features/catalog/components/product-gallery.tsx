@@ -13,11 +13,15 @@ type ProductGalleryProps = {
   photos: GalleryPhoto[];
   // Shown on the cream tile when there is no photo yet, like on the card.
   fallback: string;
+  inspiredBy?: string;
+  inspiredPhoto?: string;
 };
 
 export default function ProductGallery({
   photos,
   fallback,
+  inspiredBy,
+  inspiredPhoto,
 }: ProductGalleryProps) {
   const [current, setCurrent] = React.useState(0);
   const [zoomed, setZoomed] = React.useState(false);
@@ -74,10 +78,41 @@ export default function ProductGallery({
               >
                 {fallback}
               </Typography>
-              <span
-                aria-hidden
-                className="absolute inset-x-4 bottom-4 takar h-2"
-              />
+              {!inspiredBy && (
+                <span
+                  aria-hidden
+                  className="absolute inset-x-4 bottom-4 takar h-2"
+                />
+              )}
+            </div>
+          )}
+          {inspiredBy && (
+            <div
+              className={cn(
+                "absolute bottom-0 left-0 flex max-w-[88%] items-stretch bg-ink transition-opacity duration-300 motion-reduce:transition-none",
+                zoomed && "opacity-0",
+              )}
+            >
+              {inspiredPhoto && (
+                <span className="relative block aspect-2/3 w-14 shrink-0 min-[980px]:w-18">
+                  <Image
+                    src={inspiredPhoto}
+                    alt=""
+                    fill
+                    sizes="72px"
+                    className="object-cover"
+                  />
+                </span>
+              )}
+              <Typography
+                variant="caption"
+                className="flex min-w-0 flex-col justify-center px-3 py-2 text-cream min-[980px]:px-4 min-[980px]:py-3"
+              >
+                <span className="text-gold-light">Inspired by</span>{" "}
+                <span className="font-semibold min-[980px]:text-[15px]">
+                  {inspiredBy}
+                </span>
+              </Typography>
             </div>
           )}
         </div>

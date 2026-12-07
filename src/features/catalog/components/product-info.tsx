@@ -53,6 +53,7 @@ export default function ProductInfo({ product }: { product: ProductDetail }) {
     .join(" dan ");
   const occasions = occasionList(product.occasions);
   const facts = [
+    { term: "Inspired by", value: product.inspired_by ?? "" },
     { term: "Aroma", value: families },
     {
       term: "Untuk",

@@ -12,7 +12,10 @@ import RelatedProduct from "@/features/catalog/components/related-product";
 import { KIND_LABELS } from "@/features/catalog/filters";
 import { galleryPhotos } from "@/features/catalog/gallery";
 import { defaultSelection } from "@/features/catalog/pricing";
-import { getProductPhotos } from "@/features/catalog/product-photos";
+import {
+  getInspiredPhoto,
+  getProductPhotos,
+} from "@/features/catalog/product-photos";
 import { findProduct } from "@/features/catalog/server";
 import type { ProductDetail } from "@/features/catalog/types";
 import { formatRupiah } from "@/lib/format";
@@ -62,6 +65,9 @@ function describe(product: ProductDetail): string {
 
   return [
     `${fullName(product)}: `,
+    product.inspired_by
+      ? `racikan Station Parfume yang terinspirasi dari ${product.inspired_by}, `
+      : "",
     aromas.length > 0 ? `wangi ${aromas.join(" dan ")}, ` : "",
     "diracik per ml setelah kamu memesan. ",
     sizes.length > 0 ? `Ukuran ${orList(sizes)} ml, ` : "",
@@ -181,6 +187,8 @@ export default async function ProductPage({
           <ProductGallery
             photos={galleryPhotos(product)}
             fallback={product.category?.name ?? product.name}
+            inspiredBy={product.inspired_by}
+            inspiredPhoto={getInspiredPhoto(product.slug)}
           />
         </div>
 

@@ -42,17 +42,43 @@ export const kasturiKijang = perfume({
   scents: ["Kasturi Kijang"],
 });
 
-// An Exclusive perfume: the card shows the Exclusive label.
-export const emasAlmond = perfume({
+// An Exclusive perfume. A Regular perfume has the same name (slug "bacarat"),
+// so the card's Exclusive label and link text tell them apart.
+export const bacaratExclusive = perfume({
   id: 120,
-  name: "Emas Almond",
-  slug: "emas-almond",
+  name: "Bacarat",
+  slug: "bacarat-exclusive",
   grade: "exclusive",
+  inspired_by: "Maison Francis Kurkdjian Baccarat Rouge 540",
   note_primary: "sweet",
   note_secondary: "fresh",
-  scents: ["Emas Almond"],
+  scents: ["Bacarat"],
   price_min: 65000,
   price_max: 255000,
+});
+
+export const diorSauvage = perfume({
+  id: 134,
+  name: "Dior Sauvage",
+  slug: "dior-sauvage",
+  inspired_by: "Dior Sauvage",
+  audience: "pria",
+  occasions: ["harian", "kantor", "malam", "acara"],
+  note_primary: "musk",
+  note_secondary: "woody",
+  scents: ["Dior Sauvage"],
+});
+
+export const bvlgariAqua = perfume({
+  id: 124,
+  name: "Bvlgari Aqua",
+  slug: "bvlgari-aqua",
+  inspired_by: "Bvlgari Aqva Pour Homme",
+  audience: "pria",
+  occasions: ["harian", "kantor", "santai", "olahraga", "ibadah"],
+  note_primary: "citrus",
+  note_secondary: "aromatic",
+  scents: ["Aqua"],
 });
 
 // A general product: no photo yet, one price, out of stock.
@@ -75,34 +101,15 @@ export const botolSpray: ProductCard = {
   in_stock: false,
 };
 
-export const attarGaharu: ProductCard = {
+// The longest product name in the catalog.
+export const alRehab: ProductCard = {
   id: 212,
   kind: "general",
-  name: "Attar Gaharu",
-  slug: "attar-gaharu",
+  name: "AL REHAB / AL TAJH / NON ALKOHOL / PARFUM ARAB",
+  slug: "al-rehab-al-tajh-non-alkohol-parfum-arab",
   category: perfumeCategory,
   price_min: 20000,
   price_max: 20000,
-  in_stock: false,
-};
-
-// The longest product name in the catalog.
-export const reedDiffuser: ProductCard = {
-  id: 210,
-  kind: "general",
-  name: "Reed Diffuser pengharum ruangan",
-  slug: "reed-diffuser-pengharum-ruangan",
-  category: {
-    id: 13,
-    name: "Pengharum Ruangan & Aromaterapi",
-    slug: "pengharum-ruangan-aromaterapi",
-    sort_order: 5,
-    is_active: true,
-    created_at: "2026-11-21T19:16:15.554052+07:00",
-    updated_at: "2026-11-21T19:16:15.554052+07:00",
-  },
-  price_min: 55000,
-  price_max: 55000,
   in_stock: false,
 };
 

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import {
-  emasAlmondDetail,
+  bacaratExclusiveDetail,
   kasturiKijangDetail,
 } from "@/features/catalog/components/product-detail-fixtures";
 
@@ -25,7 +25,7 @@ const meta = {
     whatsappHref: "https://wa.me/",
     children: (
       <JourneyLive
-        products={[kasturiKijangDetail, emasAlmondDetail]}
+        products={[kasturiKijangDetail, bacaratExclusiveDetail]}
         similarHref="https://wa.me/"
       />
     ),

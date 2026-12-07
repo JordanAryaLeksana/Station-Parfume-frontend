@@ -8,14 +8,14 @@ import {
 
 import CatalogFilterSheet from "./catalog-filter-sheet";
 import {
-  attarGaharu,
-  emasAlmond,
+  alRehab,
+  bacaratExclusive,
   botolSpray,
   starterPerfumes,
 } from "./product-fixtures";
 
 // Counts from the real facetCounts over the sample products.
-const products = [...starterPerfumes, emasAlmond, botolSpray, attarGaharu];
+const products = [...starterPerfumes, bacaratExclusive, botolSpray, alRehab];
 const sheetArgs = (filters: CatalogFilters) => ({
   filters,
   counts: facetCounts(products, filters),
