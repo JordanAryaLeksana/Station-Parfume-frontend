@@ -400,15 +400,15 @@ Top to bottom:
   - Tiles with a photo show it. A tile without one shows its price large on a cream band until the owner's photo arrives (`HOME_PHOTOS`, `src/features/home/photos.ts`).
 - **Pilihan _peracik_**: the eight starters in the product grid, noting that card prices are the smallest size (20 ml campur), and "Lihat semua N wangi".
 - **Aroma panel** (`#aroma`): see Aroma Panel.
-- **FAQ** ("Yang sering _ditanyakan_.", `home-faq.tsx`): the product page's `<details>` rows (`InfoSection`) for:
+- **FAQ** ("Yang sering _ditanyakan_.", `home-faq.tsx`): the product page's `<details>` rows (`InfoSection`), with "Lihat semua pertanyaan" under the intro as an underlined link to `/faq`. The rows:
   - murni vs campur
   - how prices are worked out (with a live example)
   - when it is blended and shipped
   - finding a similar scent
   - payment and the 24-hour window
-  - shipping costs (neutral until the scheme is decided)
+  - shipping costs (the four ways to receive an order)
   - souvenirs and bulk orders (with the souvenir price)
-  - whether there is a shop to visit (online only)
+  - picking the order up at the shop
 - **Story** ("Meracik sejak _2010_.", muted band): a matted photo (the owner's blending-table photo when it arrives), one paragraph, four facts as large gold figures (2010, 13 aroma families, 3 sizes, 2 blends) and the signature.
 - **WhatsApp band** ("Cari yang mirip parfum _favoritmu_?"):
   - The gold band with the kawung pattern and ink text, saying every scent carries the shop's own name.
@@ -433,7 +433,7 @@ Top to bottom:
   - Couriers appear only after the province and city are filled, and only those that serve them. Before that, a muted line says so.
   - J&T and JNE add the COD consent in a thin-bordered box: the checkbox, the refused-parcel policy written out under its label, and "Cek perkiraan ongkir di situs …" as an underlined link.
   - The summary repeats the bag (variant, quantity × price, subtotal), names the shipping cost in words ("Gratis", "Dibayar ke kurir saat tiba", "Gratis, ambil di toko") and the amount paid now, then the 54px primary button "Bayar sekarang". Errors are a Danger caption under it.
-  - The floating WhatsApp button is hidden here and on `/admin`: the page renders a `data-hide-whatsapp` marker, and the button hides itself with `body:has()`.
+  - The floating WhatsApp button is hidden here, on `/admin` and on `/kontak` (a page that is itself the way to WhatsApp): the page renders a `data-hide-whatsapp` marker, and the button hides itself with `body:has()`.
 - **Orders** (`/pesanan`, `order-row.tsx`): rows under thin rules: the number and date in caption, the first item in subtitle ("dan 1 lainnya"), the buyer's status in label text colored by meaning (gold: unpaid; Danger: back at the shop; muted: cancelled, expired or refunded), and the total in price text with an arrow that turns gold on hover.
 - **Order detail** (`/pesanan/[no]`, `order-detail.tsx`):
   - A status card with a thin border (gold while unpaid, Danger when the parcel is back at the shop): the status in title and what it means in body. While unpaid it adds "Bayar sebelum …" and two 54px buttons, Bayar sekarang (primary) and Batalkan pesanan (line); the cancel confirmation opens in place.
@@ -453,6 +453,27 @@ An Operate surface for the owner's phone: familiar controls, the sans for all da
   - Then Pengiriman with Salin alamat, the items, each payment attempt in a thin-bordered box, and Riwayat with the time, the event and who did it.
 - **Copy button** (`components/shared/copy-button.tsx`): a small line button that reads "Tersalin" for 2 seconds and asks to copy by hand when the browser refuses.
 
+### Info Pages
+
+Reading pages: `/tentang`, `/kontak`, `/faq`, `/pengiriman`, `/pengembalian`, `/syarat-ketentuan`, `/kebijakan-privasi`. The frame and the opener carry the atelier; the text itself stays calm, one column, no cards and no decoration.
+
+- **Opener** (`features/info/components/info-page.tsx`): the measuring ruler (`takar`), the page title as the `h1` in headline with one italic word in gold, a lede in muted body text at most 56 characters wide, and for policy pages "Diperbarui …" in caption. No eyebrow label above the title.
+- **Document** (`info-document.tsx`), for pages with several sections:
+  - From 980px, a contents rail on the left (14rem, 15.5rem from 1180px), sticky 112px from the top: "Isi halaman" in gold label text, then the section links in caption on a thin vertical line with a short gold tick per link, like marks on a measuring scale. It scrolls on its own when it is taller than the screen. Below 980px the same list sits above the text.
+  - The sections form one column, at most 48rem wide: the title in title text, the body in muted body text, a thin rule between sections. Anchor jumps stop 112px from the top, clear of the sticky header.
+  - Inside a body: links are underlined and semibold in the foreground color, gold on hover; `strong` is semibold in the foreground color; bullets are small gold squares; numbered steps have gold semibold numbers.
+  - The rail does not highlight the section being read. It is plain links, with no script.
+- **Facts** (`info-facts.tsx`): a term list for short facts (a courier's area, cost and tracking; what data is kept). Two columns from 560px, the term semibold in the foreground color on the left (7.5rem); stacked on phones.
+- **Closing row** (`info-ask.tsx`): a thin rule, "Belum ketemu _jawabannya_?" in title text with one line of body text, then the primary button "Tanya di WhatsApp" (left out when the shop number isn't set) and a line button to the next useful page. Buttons are 54px (`size="atelier"`).
+- **FAQ page** (`/faq`): the Document layout with one section per topic. Each section holds the product page's `<details>` rows (`InfoSection`) under a thin rule; the last row of a section has no rule of its own, so sections are separated by one line, not two.
+- **Contact page** (`/kontak`): two columns from 980px. Left: "WhatsApp" with the shop number in title text in gold (a link), one line of body text, then rows under thin rules, one per topic, each opening WhatsApp with a message already typed (arrow up-right, gold on hover). Right: "Lokasi" as Facts and "Jawaban cepat" as rows to the other info pages (arrow right).
+- **About page** (`/tentang`): the opener, then four blocks 86px apart (130px from 980px):
+  - a matted photo with a caption beside "Diracik per _pesanan_." and the badge logo as a signature;
+  - "Cara kami _meracik_.": four principles as rows under thin rules, the name in title text on the left and one sentence on the right;
+  - "Yang kami _racik_.": the 13 aroma families as a grid of links to `/koleksi?note=…` (the name in subtitle, its Indonesian word in the italic accent), then two buttons;
+  - a closing row like the one above, with "Tanya peracik".
+- **Policy text** is written in the brand voice: "kamu", short sentences, the labels of buttons and statuses quoted exactly as the website shows them. Numbered sections only on the terms and the privacy pages.
+
 ### Inputs / Fields
 
 - **Style:** a white background with a thin border (input token), sharp, 48px tall for comfortable tapping. The text is 16px on phones, so the browser does not zoom in on focus, and 15px from 768px.
@@ -470,6 +491,8 @@ The owner's official logo (`src/assets/brand/logo-original.webp`): a sprig, the 
 - **Badge** (the full round logo): in the footer, the about page, and other roomy spots, at 160px or wider.
 - **On black:** sprig, text, and circle in cream; the pink brush becomes a faint gold (about 30%).
 - **On light:** the original colors, black with the pink brush.
+- **Icon** (the sprig alone, cut from the top of `sprig-dark.png`): cream on Deep Ink, for the browser tab (`src/app/favicon.ico`, 16, 32 and 48px) and the home screen (`src/app/apple-icon.png`, 180px). The full logo is unreadable at these sizes. The strokes are thickened a little at 16 and 32px so the sprig survives.
+- **Link preview** (`src/app/opengraph-image.tsx`, 1200×630): the cream logo centered on Deep Ink, with the gold ruler along the bottom edge. Used for every page that has no photo of its own; a product page with a photo uses its square poster crop.
 - Don't put the logo on a busy photo, recolor it outside these two tones, or stretch it.
 
 ### Navigation

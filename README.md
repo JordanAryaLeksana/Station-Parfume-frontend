@@ -57,8 +57,11 @@ Open `http://localhost:3000` (or the port `npm run dev` prints). `npm run storyb
 | `NEXT_PUBLIC_API_BASE_URL`    | Base URL of the backend API, without a trailing slash, e.g. `http://localhost:8080/api/v1`                                       |
 | `NEXT_PUBLIC_CLIENT_CODE`     | Keep empty. The Station Parfume backend does not allow the `X-Client-Code` header in CORS, so setting it breaks every request    |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | The shop's WhatsApp number in international format without `+` or spaces, e.g. `6281234567890`. Empty hides the WhatsApp buttons |
+| `NEXT_PUBLIC_SITE_URL`        | This site's public address, without a trailing slash, e.g. `https://www.example.com`. Used in canonical links and the sitemap    |
 
 Variables are checked in `src/lib/env.ts`. A wrong value stops the build with a message that names the variable. Restart `npm run dev` after changing `.env.local`.
+
+Set `NEXT_PUBLIC_SITE_URL` in production. Without it, canonical links, the sitemap, `robots.txt`, and link preview images point to `http://localhost:3000`.
 
 ## Scripts
 
@@ -80,10 +83,10 @@ CI runs every check and both builds on every push to `main` and on pull requests
 
 ```
 src/app                 routes, layouts, and page composition
-src/features/<feature>  feature logic and components (auth, cart, catalog, home, order, staff-orders)
+src/features/<feature>  feature logic and components (auth, cart, catalog, home, info, order, staff-orders)
 src/components/ui       UI primitives (shadcn/ui), each with its stories
 src/components/shared   shared UI compositions, each with its stories
-src/lib                 shared infrastructure (Axios, query client, env, fonts, WhatsApp link)
+src/lib                 shared infrastructure (Axios, query client, env, fonts, WhatsApp link, site address)
 docs                    guides shown in Storybook, with their live examples
 .storybook              Storybook configuration
 .impeccable             design system data used by the impeccable skill
@@ -100,7 +103,7 @@ The storefront is built in six stages:
 2. **Catalog**: home page, `/koleksi` with filters (aroma, grade, category, search), and `/produk/[slug]` with scent, size, and blend choices. _Done._
 3. **Account and bag**: sign in and sign up, the bag at `/tas`, and the account page at `/akun`. Buyers sign in before using the bag. _Done._
 4. **Checkout and orders**: `/checkout` with the delivery choice, DOKU payment, the payment result at `/pembayaran`, the buyer's orders at `/pesanan`, and the staff orders at `/admin/pesanan`. Shipping is free or paid to the courier, never through DOKU. _Done (see "Checkout and orders" below)._
-5. **Info pages and SEO**: about, contact, FAQ, shipping, returns, terms, and privacy pages, plus the sitemap and metadata.
+5. **Info pages and SEO**: about, contact, FAQ, shipping, returns, terms, and privacy pages, plus the sitemap and metadata. _Done (see "Info pages and SEO" below). The texts are drafts until the owner has reviewed them._
 6. **3D hero**: the Station bottle in Three.js, with a still-image fallback.
 
 ## Component guide
@@ -113,6 +116,8 @@ The storefront is built in six stages:
 A new component gets a stories file; copy `src/components/ui/button.stories.tsx`. Stories cover components that render from their props. Components that call the backend are checked in the running app, because Storybook has no backend.
 
 Storybook runs on Vite, not on Next.js. It loads Tailwind through `@tailwindcss/vite` (`.storybook/main.ts`) and the fonts and global styles through `.storybook/preview.ts`, so both follow `src/lib/fonts.ts` and `src/app/globals.css`.
+
+Tailwind's reset removes the numbers of ordered lists. `.storybook/docs.css` puts them back on the guide pages, and leaves the component previews alone.
 
 ## Product photos
 
@@ -146,6 +151,17 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
 - `/pembayaran?order=SP…`: where DOKU sends the buyer back (the backend's `CHECKOUT_SUCCESS_URL`). It calls `POST /orders/:id/pay/check` once, then reloads the order every 3 seconds for 2 minutes. Paid orders get "Konfirmasi ke WhatsApp toko".
 - `/admin/pesanan`: the staff orders ("Pesanan masuk") with tabs, search and the actions the server allows for the role (process, ship with tracking number, fix it, parcel returned, complete, cancel, refund, switch to pickup).
 - Order code lives in `src/features/order` (buyer) and `src/features/staff-orders` (staff). The report of stage 4, with every flow explained, is the "Laporan/Tahap 4" page in Storybook (`docs/tahap-4-pesanan.mdx`).
+
+## Info pages and SEO
+
+- Seven static pages: `/tentang`, `/kontak`, `/faq`, `/pengiriman`, `/pengembalian`, `/syarat-ketentuan`, and `/kebijakan-privasi`. Each page keeps its own text in `src/app/<page>/page.tsx` and is built from the components in `src/features/info/components` (`InfoPage`, `InfoDocument`, `InfoFacts`, `InfoAsk`).
+- The texts are drafts written from what the code does. The owner still has to review them, and they must change together with the checkout, the delivery choices, and the order rules. PRODUCT.md lists what is still open.
+- `src/lib/site.ts` holds the site name, the site address (`NEXT_PUBLIC_SITE_URL`), and the helpers for absolute URLs and JSON-LD.
+- Every public page sets `alternates.canonical`. Filtered views of `/koleksi` point to `/koleksi`.
+- `src/app/opengraph-image.tsx` draws the default link preview image. A product page uses its own photo when it has one, and adds `Product` JSON-LD with the price range. The home page adds `WebSite` and `OnlineStore` JSON-LD.
+- `/robots.txt` (`src/app/robots.ts`) keeps crawlers out of the account, bag, checkout, order, and staff pages. A new private page needs a line there as well as in `src/proxy.ts`.
+- `/sitemap.xml` (`src/app/sitemap.ts`) lists the public pages and every product. It is built on request, so it answers 500 while the backend is down. A new public page needs a line in its `PAGES` list.
+- The report of stage 5 is the "Laporan/Tahap 5" page in Storybook (`docs/tahap-5-info-seo.mdx`).
 
 ## Sign in
 

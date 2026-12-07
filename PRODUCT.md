@@ -56,6 +56,12 @@ Success means:
   - **A refused COD parcel** comes back to the shop. It is re-sent once the buyer pays the shipping over WhatsApp, or the money is refunded minus the round-trip shipping.
 - **WhatsApp** is the main channel for questions to the blender, and the shop's WhatsApp Business number carries the order messages (payment confirmation, tracking number, ready for pickup) as prefilled wa.me links. Automatic messages through the WhatsApp Cloud API come later.
 - **Staff pages.** `/admin/pesanan` ("Pesanan masuk") is where the owner and staff handle orders from a phone. The catalog is still managed through the backend.
+- **Info and legal pages (drafts, 7 Dec 2026).** `/tentang`, `/kontak`, `/faq`, `/pengiriman`, `/pengembalian`, `/syarat-ketentuan` and `/kebijakan-privasi` exist and describe what the website does today. The owner has not reviewed them yet. The rules they state:
+  - **Cancelling.** The buyer can cancel only while the order is unpaid. After payment only the shop can cancel, and only while the perfume has not been blended.
+  - **Blended perfume.** No exchange or return for a change of mind or a scent that doesn't suit the buyer, because every bottle is blended for one order.
+  - **Damaged or wrong goods.** The buyer reports it over WhatsApp with the order number and photos or a video. The shop re-sends the goods or refunds the money.
+  - **Refunds.** Sent by the shop as a bank or e-wallet transfer, not automatically through DOKU. In full when the shop can't fulfil the order or a payment was made twice; minus the round-trip shipping when a parcel came back.
+  - **Privacy.** The pages name what is stored (name, email, recipient, WhatsApp number, address, orders), who receives it (DOKU, the courier, Google for Google sign in), and that the buyer can ask the shop to correct or delete it.
 
 ## Capabilities and Constraints
 
@@ -97,6 +103,12 @@ Success means:
 - How long blending and shipping take after payment. The home FAQ says to ask on WhatsApp until then.
 - The pickup address and opening hours. They are sent over WhatsApp for now; the "siap diambil" message leaves room for the owner to add them.
 - The minimum order and lead time for souvenir pernikahan (the "12-60pcs" label). The home page sends buyers to WhatsApp for now.
+- The owner's review of the info and legal pages (see Operating Context). Open points in those drafts:
+  - How soon after delivery a damaged or wrong parcel has to be reported. The pages say "secepatnya", with no number of days.
+  - Whether the shop wants the under-18 clause, the product safety notes, and the "hukum Republik Indonesia" clause in the terms as written.
+  - Deleting an account on request. The privacy page promises it, but the backend can only deactivate a user, and the website has no button for it; for now it is a request over WhatsApp.
+  - The business identity to show (the owner's or the business's legal name, address, email). The pages show only "Station Parfume, Karawang, Jawa Barat" and the WhatsApp number.
+- The public address of the website (the domain), needed for `NEXT_PUBLIC_SITE_URL`.
 
 ## Brand Commitments
 
