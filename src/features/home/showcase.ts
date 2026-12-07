@@ -129,7 +129,7 @@ export function lanes(products: ProductCard[]): Lane[] {
   const posterOf = (items: ProductCard[]) =>
     pickBySlug(items, STARTER_SLUGS)
       .concat(items)
-      .map((product) => getProductPhotos(product.slug)?.card)
+      .map((product) => getProductPhotos(product.slug)?.scene)
       .find((photo) => photo !== undefined) ?? null;
   const single = (items: ProductCard[], fallback: string) => {
     const only = items.length === 1 ? items[0] : undefined;

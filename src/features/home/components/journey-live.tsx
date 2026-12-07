@@ -127,7 +127,7 @@ export default function JourneyLive({
       : undefined;
   const variant = size ? variantFor(size.id, blend) : undefined;
   const breakdown = variant ? priceBreakdown(product, variant) : null;
-  const photo = getProductPhotos(product.slug)?.card ?? null;
+  const photo = getProductPhotos(product.slug)?.scene ?? null;
   const aromas = aromasOf(product)
     .map((aroma) => aroma.label)
     .join(" · ");

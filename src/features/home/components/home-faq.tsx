@@ -1,4 +1,5 @@
 import type * as React from "react";
+import Link from "next/link";
 
 import Typography from "@/components/shared/typography";
 import { InfoSection } from "@/features/catalog/components/product-info";
@@ -65,8 +66,9 @@ export default function HomeFaq({
       question: "Bisa cari yang mirip dengan parfum favoritku?",
       answer: (
         <p>
-          Bisa. Setiap wangi di sini memakai nama racikan kami sendiri. Sebutkan
-          parfum favoritmu, peracik kami carikan yang paling mirip lalu mengirim
+          Bisa. Banyak wangi kami memakai nama parfum yang menginspirasinya,
+          dengan tulisan “Inspired by” di fotonya. Kalau favoritmu belum ada,
+          sebutkan ke peracik kami, kami carikan yang paling mirip lalu mengirim
           nomor dan link-nya.{" "}
           {similarHref && (
             <a
@@ -148,6 +150,11 @@ export default function HomeFaq({
           <Typography variant="body" className="mt-4 text-muted-foreground">
             Jawaban singkat sebelum kamu memesan. Pertanyaan lain bisa langsung
             ke peracik di WhatsApp.
+          </Typography>
+          <Typography variant="body" className="mt-4">
+            <Link href="/faq" className={LINK}>
+              Lihat semua pertanyaan
+            </Link>
           </Typography>
         </div>
         <div className="border-t border-border">

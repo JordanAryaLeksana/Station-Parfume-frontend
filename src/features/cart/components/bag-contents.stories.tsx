@@ -2,10 +2,10 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { BagContents } from "./bag-view";
 import {
-  abuPinusLine,
-  attarGaharuLine,
+  aignerBlackLine,
+  alRehabLine,
   cartOf,
-  emasAlmondLine,
+  bacaratExclusiveLine,
   soldOutLine,
 } from "./cart-fixtures";
 
@@ -22,7 +22,7 @@ const meta = {
     },
   },
   args: {
-    cart: cartOf([abuPinusLine, emasAlmondLine, attarGaharuLine]),
+    cart: cartOf([aignerBlackLine, bacaratExclusiveLine, alRehabLine]),
   },
   decorators: [
     (Story) => (
@@ -40,11 +40,11 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const OneItem: Story = {
-  args: { cart: cartOf([abuPinusLine]) },
+  args: { cart: cartOf([aignerBlackLine]) },
 };
 
 export const WithUnavailable: Story = {
-  args: { cart: cartOf([abuPinusLine, soldOutLine]) },
+  args: { cart: cartOf([aignerBlackLine, soldOutLine]) },
   parameters: {
     docs: {
       description: {

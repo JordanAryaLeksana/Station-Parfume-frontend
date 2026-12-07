@@ -1,14 +1,14 @@
 import type { Cart, CartItem } from "@/features/cart/types";
 
-export const abuPinusLine: CartItem = {
+export const aignerBlackLine: CartItem = {
   id: 1,
   variant_id: 603,
   product_id: 111,
-  product_name: "Abu Pinus",
-  product_slug: "abu-pinus",
+  product_name: "Aigner Black",
+  product_slug: "aigner-black",
   grade: "regular",
-  variant_name: "Abu Pinus, 30 ml, Campur",
-  variant_code: "abu-pinus-30-campur",
+  variant_name: "Black, 30 ml, Campur",
+  variant_code: "aigner-black-30-campur",
   unit_price: 50000,
   quantity: 2,
   subtotal: 100000,
@@ -16,15 +16,15 @@ export const abuPinusLine: CartItem = {
   available: true,
 };
 
-export const emasAlmondLine: CartItem = {
+export const bacaratExclusiveLine: CartItem = {
   id: 2,
   variant_id: 650,
   product_id: 120,
-  product_name: "Emas Almond",
-  product_slug: "emas-almond",
+  product_name: "Bacarat",
+  product_slug: "bacarat-exclusive",
   grade: "exclusive",
-  variant_name: "Emas Almond, 50 ml, Murni",
-  variant_code: "emas-almond-50-murni",
+  variant_name: "Bacarat, 50 ml, Murni",
+  variant_code: "exclusive-2-bacarat-50-murni",
   unit_price: 255000,
   quantity: 1,
   subtotal: 255000,
@@ -32,14 +32,14 @@ export const emasAlmondLine: CartItem = {
   available: true,
 };
 
-export const attarGaharuLine: CartItem = {
+export const alRehabLine: CartItem = {
   id: 3,
   variant_id: 590,
   product_id: 212,
-  product_name: "Attar Gaharu",
-  product_slug: "attar-gaharu",
-  variant_name: "Attar Gaharu",
-  variant_code: "attar-gaharu",
+  product_name: "AL REHAB / AL TAJH / NON ALKOHOL / PARFUM ARAB",
+  product_slug: "al-rehab-al-tajh-non-alkohol-parfum-arab",
+  variant_name: "AL REHAB / AL TAJH / NON ALKOHOL / PARFUM ARAB",
+  variant_code: "al-rehab-al-tajh-non-alkohol-parfum-arab",
   unit_price: 20000,
   quantity: 3,
   subtotal: 60000,

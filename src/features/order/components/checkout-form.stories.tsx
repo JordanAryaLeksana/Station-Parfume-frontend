@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import {
-  abuPinusLine,
+  aignerBlackLine,
   cartOf,
-  emasAlmondLine,
+  bacaratExclusiveLine,
 } from "@/features/cart/components/cart-fixtures";
 
 import CheckoutForm from "./checkout-form";
@@ -32,7 +32,7 @@ const meta = {
     },
   },
   args: {
-    cart: cartOf([abuPinusLine, emasAlmondLine]),
+    cart: cartOf([aignerBlackLine, bacaratExclusiveLine]),
     shipping: shippingInfoFixture,
     onSubmit: () => {},
   },

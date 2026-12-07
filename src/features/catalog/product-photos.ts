@@ -1,117 +1,79 @@
-// The poster crops in public/products: <poster>-card.jpg and
-// <poster>-detail.jpg, named after the slug of one perfume that uses them.
-const POSTERS = new Set([
-  "1000-bunga",
-  "2000-bunga",
-  "abu-pinus",
-  "biru-lada",
-  "biru-mint",
-  "coklat-hazelnut",
-  "coklat-kayu",
-  "coklat-kopi",
-  "coklat-praline",
-  "cuddle",
-  "dancing-lady",
-  "emas-ambar",
-  "emas-kasturi",
-  "emas-saffron",
-  "exclusive-1",
-  "exclusive-2",
-  "exclusive-3",
-  "exclusive-4",
-  "hijau-bergamot",
-  "hijau-kemangi",
-  "hijau-lemon",
-  "hijau-melon",
-  "hijau-rumput-laut",
-  "jingga-aprikot",
-  "jingga-markisa",
-  "jingga-nanas",
-  "kasturi",
-  "kuning-jahe",
-  "kuning-lemon",
-  "kuning-persik",
-  "lavender",
-  "malaikat-subuh",
-  "mawar-keraton",
-  "melati-keraton",
-  "merah-apel",
-  "merah-beri",
-  "merah-jeruk-bali",
-  "merah-muda-lili",
-  "merah-muda-peoni",
-  "merah-muda-raspberry",
-  "putih-peoni",
-  "putih-pir",
-  "putih-sedap-malam",
-  "putih-teh",
-  "sabaya",
-  "silver",
-  "soft",
-  "strawberry",
-  "sulthan",
-  "ungu-beri",
-  "ungu-cendana",
-  "ungu-ceri",
-  "vanilla",
-]);
+import posterOf from "@/features/catalog/product-posters.json";
 
-// Since 20 Nov 2026 every perfume is its own product, but until the owner's
-// photo per perfume arrives (from the CDN, as image_url) it shows the poster
-// it used to share with its group: Kasturi Kijang and Kasturi Putih both use
-// "kasturi". Slugs with the same name as their poster (e.g. "sulthan") are
-// not listed.
-const POSTER_OF: Partial<Record<string, string>> = {
-  "abu-lada": "exclusive-1",
-  "biru-nanas": "biru-mint",
-  "c2-premiere-man": "exclusive-4",
-  "d-g-paris": "kuning-lemon",
-  "emas-almond": "exclusive-2",
-  greekgodnes: "exclusive-3",
-  "hijau-blackcurrant": "coklat-praline",
-  "hijau-timun": "coklat-praline",
-  "j-lo-c": "putih-teh",
-  "jingga-leci": "exclusive-2",
-  "jingga-mandarin": "hijau-melon",
-  "jingga-melon": "jingga-aprikot",
-  "kasturi-kijang": "kasturi",
-  "kasturi-putih": "kasturi",
-  "kuning-bergamot": "hijau-rumput-laut",
-  "kuning-kapulaga": "hijau-kemangi",
-  "kuning-mandarin": "abu-pinus",
-  "kuning-markisa": "jingga-nanas",
-  "merah-muda-apel": "merah-beri",
-  "merah-muda-marshmallow": "merah-beri",
-  "merah-muda-persik": "jingga-aprikot",
-  "merah-praline": "exclusive-1",
-  "merah-raspberry": "merah-beri",
-  "merah-teratai": "exclusive-4",
-  moonlight: "exclusive-3",
-  "mykonos-monaco-royal": "exclusive-2",
-  "opus-black": "exclusive-3",
-  "putih-bedak": "jingga-markisa",
-  "putih-freesia": "exclusive-1",
-  "putih-kemuning": "kuning-persik",
-  "putih-melati": "kuning-jahe",
-  "putih-teratai": "hijau-rumput-laut",
-  "ungu-anggrek": "emas-kasturi",
-  "ungu-blackcurrant": "putih-sedap-malam",
-  "vanilla-coconut": "vanilla",
-  "vanilla-ice": "vanilla",
-  "vanilla-popcorn": "vanilla",
-};
+const POSTER_OF: Partial<Record<string, string>> = posterOf;
+
+const GENERAL_PHOTOS = new Set([
+  "al-rehab-al-tajh-non-alkohol-parfum-arab",
+  "al-rehab-dallal-parfum-arab",
+  "al-rehab-greentea-parfum-arab",
+  "al-rehab-zahrat-hawai-parfum-arab",
+  "bacarat-altajh-parfum",
+  "bibitparfum",
+  "botol-spray",
+  "kantong-kain-dacron",
+  "parfum-mobil",
+  "parfum-mobil-black-coffe",
+  "parfume-mobil-premium",
+  "reed-diffuser-pengharum-ruangan",
+  "souvenir-parfum",
+  "souvenir-parfum-2",
+  "souvenir-parfum-murah",
+  "souvenir-pernikahan",
+]);
 
 export type ProductPhotos = {
   card: string;
 
-  detail: string;
+  scene: string;
+
+  detail: string | null;
 };
 
 export function getProductPhotos(slug: string): ProductPhotos | null {
-  const poster = POSTER_OF[slug] ?? slug;
-  if (!POSTERS.has(poster)) return null;
+  if (GENERAL_PHOTOS.has(slug)) {
+    const photo = `/products/general/${slug}.jpg`;
+    return { card: photo, scene: photo, detail: null };
+  }
+  const poster = POSTER_OF[slug];
+  if (!poster) return null;
   return {
-    card: `/products/${poster}-card.jpg`,
+    card: `/products/poster/${slug}.jpg`,
+    scene: `/products/${poster}-scene.jpg`,
     detail: `/products/${poster}-detail.jpg`,
   };
+}
+
+const INSPIRED_PHOTO_OF: Partial<Record<string, string>> = {
+  "aigner-blue-in-motion": "aigner-blue-emotion",
+  "avril-lavigne": "avril-lavigne",
+  "avril-lavigne-exclusive": "avril-lavigne",
+  bacarat: "baccarat-rouge-540",
+  "bacarat-exclusive": "baccarat-rouge-540",
+  "black-opium": "black-opium",
+  "d-g-paris": "dolce-garden",
+  "davidoff-cool-water-man": "davidoff-cool-water-intense",
+  "dior-sauvage": "dior-sauvage",
+  dorsava: "dior-sauvage",
+  "dunhil-blue": "dunhill-desire-blue",
+  "escada-moonlight": "escada-moon-sparkle",
+  "giorgio-armani-si": "giorgio-armani-si",
+  "incanto-shine-salvador": "incanto-shine",
+  "j-lo-c": "jennifer-lopez-still",
+  "j-lo-still": "jennifer-lopez-still",
+  "jaguar-blue": "jaguar-classic",
+  "jessica-love-sarah": "sarah-jessica-parker-lovely",
+  "jessica-parker": "sarah-jessica-parker-lovely",
+  joyrose: "jayrosse-grey",
+  lovely: "sarah-jessica-parker-lovely",
+  "miss-dior-blooming": "miss-dior-blooming-bouquet",
+  "one-direction": "one-direction-our-moment",
+  "selena-gomes": "selena-gomez",
+  "taylor-swift": "taylor-swift-wonderstruck",
+  "victoria-screetwish": "victorias-secret-bombshell",
+  "zara-gardenia": "zara-gardenia",
+};
+
+export function getInspiredPhoto(slug: string): string | undefined {
+  const file = INSPIRED_PHOTO_OF[slug];
+  return file ? `/products/inspired/${file}.jpg` : undefined;
 }

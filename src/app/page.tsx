@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import logo from "@/assets/brand/logo-light.png";
 import { findProduct, listProducts } from "@/features/catalog/server";
 import type { ProductDetail } from "@/features/catalog/types";
 import HomeAromas from "@/features/home/components/home-aromas";
@@ -21,7 +23,13 @@ import {
   priceExample,
   starterPerfumes,
 } from "@/features/home/showcase";
+import { absoluteUrl, jsonLd, SITE_NAME } from "@/lib/site";
 import { whatsappUrl } from "@/lib/whatsapp";
+
+export const metadata: Metadata = {
+  title: { absolute: "Station Parfume · Parfum racik per ml dari Karawang" },
+  alternates: { canonical: "/" },
+};
 
 const askHref = whatsappUrl("Halo Station Parfume, saya mau tanya soal wangi.");
 const similarHref = whatsappUrl(
@@ -34,6 +42,36 @@ const souvenirHref = whatsappUrl(
 export default function HomePage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebSite",
+              "@id": absoluteUrl("/#website"),
+              url: absoluteUrl("/"),
+              name: SITE_NAME,
+              inLanguage: "id-ID",
+            },
+            {
+              "@type": "OnlineStore",
+              "@id": absoluteUrl("/#organization"),
+              name: SITE_NAME,
+              url: absoluteUrl("/"),
+              logo: absoluteUrl(logo.src),
+              slogan: "Pure Nature",
+              foundingDate: "2010",
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: "Karawang",
+                addressRegion: "Jawa Barat",
+                addressCountry: "ID",
+              },
+            },
+          ],
+        })}
+      />
       <Journey whatsappHref={askHref}>
         <Suspense fallback={<JourneyStagePlaceholder />}>
           <Steps />

@@ -46,11 +46,11 @@ export const Campur: Story = {
   },
 };
 
-/** Emas Almond (Exclusive), 50 ml murni: 5.000 × 50 + botol 5.000 = 255.000. */
+/** Bacarat Exclusive, 50 ml murni: 5.000 × 50 + botol 5.000 = 255.000. */
 export const Murni: Story = {
   args: {
     number: 120,
-    scentName: "Emas Almond",
+    scentName: "Bacarat",
     concentration: "murni",
     breakdown: {
       ratePerMl: 5000,

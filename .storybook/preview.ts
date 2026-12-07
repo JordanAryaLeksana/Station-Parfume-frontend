@@ -4,6 +4,7 @@ import { createElement } from "react";
 
 import { monoFont, primaryFont, secondaryFont } from "../src/lib/fonts";
 import "../src/app/globals.css";
+import "./docs.css";
 
 // The same font variables that src/app/layout.tsx puts on <html>.
 document.documentElement.classList.add(

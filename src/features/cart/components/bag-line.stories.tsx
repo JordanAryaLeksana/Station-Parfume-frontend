@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import BagLine from "./bag-line";
 import {
-  abuPinusLine,
-  attarGaharuLine,
-  emasAlmondLine,
+  aignerBlackLine,
+  alRehabLine,
+  bacaratExclusiveLine,
   soldOutLine,
 } from "./cart-fixtures";
 
@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "One line of the bag at /tas: the poster photo, the name linking back to the product, the variant and its price per bottle, the quantity stepper (up to 20, or the stock when it is counted), Hapus, and the subtotal. The stepper and Hapus call the backend, so they only work in the running app.",
+          "One line of the bag at /tas: the product's photo, the name linking back to the product, the variant and its price per bottle, the quantity stepper (up to 20, or the stock when it is counted), Hapus, and the subtotal. The stepper and Hapus call the backend, so they only work in the running app.",
       },
     },
   },
@@ -38,12 +38,12 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Perfume: Story = { args: { item: abuPinusLine } };
+export const Perfume: Story = { args: { item: aignerBlackLine } };
 
-export const Exclusive: Story = { args: { item: emasAlmondLine } };
+export const Exclusive: Story = { args: { item: bacaratExclusiveLine } };
 
 export const GeneralWithStock: Story = {
-  args: { item: attarGaharuLine },
+  args: { item: alRehabLine },
   parameters: {
     docs: {
       description: {
@@ -67,6 +67,6 @@ export const Unavailable: Story = {
 };
 
 export const Phone: Story = {
-  args: { item: abuPinusLine },
+  args: { item: aignerBlackLine },
   globals: { viewport: { value: "mobile2" } },
 };

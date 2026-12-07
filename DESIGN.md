@@ -309,7 +309,7 @@ The filters on /koleksi (`src/features/catalog/components/`), shaped after the s
   - filters only: "Hapus semua filter"
   - search only: "Lihat semua koleksi"
 
-  "Tanya peracik" (WhatsApp) is always there too. After a search, the line explains that every scent carries the shop's own name ("Kalau “…” parfum favoritmu, tanya peracik kami…"), and the WhatsApp button becomes "Tanya yang mirip", with the search words already in the message, because buyers often search for another brand's perfume.
+  "Tanya peracik" (WhatsApp) is always there too. After a search, the line suggests another spelling or the blender ("Kalau “…” parfum favoritmu, coba ejaan lain, atau tanya peracik kami…"), and the WhatsApp button becomes "Tanya yang mirip", with the search words already in the message, because buyers often search for another brand's perfume.
 
 ### Cards / Containers
 
@@ -324,8 +324,21 @@ The filters on /koleksi (`src/features/catalog/components/`), shaped after the s
     - the aroma families, plus "· N varian" if a product ever holds more than one scent (since 20 Nov 2026 every perfume is its own product)
     - "Mulai" with the lowest price, or just the price when there is one
     - "Stok habis" in label style when nothing can be bought
+  - **Perfume poster** (`public/products/poster/<slug>.jpg`, made by `scripts/product-photos/make.py`): the owner's bottles on the tray, with the perfume's own name where the poster's title was.
+    - The name in Fraunces capitals (weight 430, SOFT 100, letter spacing 0.14em): on one line at 58 to 70px of the 800px photo, or balanced over two lines at 44 to 60px.
+    - Under it, between two short rules, "STATION PARFUME" in label type (14px, letter spacing 0.32em). It is label text, not a logo. An Exclusive perfume adds a small diamond and "Exclusive" in italic Fraunces.
+    - One ink per poster: a dark ink multiplied onto a light wall (olive, tan, pink), so the wall's colour and light show through, and cream on the blue wall. No gold: it turns muddy on these walls.
+    - The lettering is centred 122px from the top and ends above the bottles, so it never meets the "Inspired by" plate at the bottom left.
+    - On a card the small line is too small to read and works as a fine rule under the name. It reads on the product page and in a link preview.
+  - **"Inspired by" plate** (the experiment of 7 Dec 2026, only for a perfume with `inspired_by`): a Night Ink plate at the bottom left of the photo, as wide as its content, like the corner of the owner's posters.
+    - "Inspired by" in Lamp Gold, then the name in cream, in caption text: 13px, or 11px when the photo is narrower than 200px (a container query). At most three lines.
+    - When `public/products/inspired` has a photo of that perfume (`getInspiredPhoto`), the plate shows its bottle too:
+      - from 200px the photo stands at the left of the plate, 48px wide and as tall as the plate (72px at least), with "Inspired by" on its own line above the name (four lines at most);
+      - below 200px it stands on top of the text instead, 32px wide and 2:3 in a thin Night Ink frame, so the name keeps the full width of the photo.
+    - It sits above both photos, so it stays when the photo cross-fades on hover.
+  - **General product:** its own photo from `public/products/general`, cut square. It has no close-up.
   - **No photo yet:** the photo is replaced by a cream tile with the category name in italic over a measuring-tick ruler.
-  - **Hover and keyboard focus:** the photo cross-fades to the close-up of the bottles, the mat lifts, and the name turns gold. Keyboard focus also draws a ring around the whole card.
+  - **Hover and keyboard focus:** the photo cross-fades to the close-up of the bottles (a perfume only), the mat lifts, and the name turns gold. Keyboard focus also draws a ring around the whole card.
   - **No add-to-bag button:** a perfume needs its scent, size, and blend chosen first, so the whole card links to the product page.
 - **Shadow strategy:** see Elevation & Depth.
 - **Border:** thin lines only. Never a thick colored border on one side.
@@ -337,10 +350,12 @@ The page of one product (`src/app/produk/[slug]/page.tsx`, parts in `src/feature
 - **Breadcrumb** (caption): Koleksi / the main aroma family (or "Mobil & souvenir") / the product name, which truncates.
 - **Gallery** (`product-gallery.tsx`):
   - The photo matted like on the card (white in Gading, cream in Noir, a deeper bottom margin).
-  - Up to three photos: the bottles, the close-up of the bottles, and the ingredient photo of the main aroma (or the second when the main has none). The atelier photo is left out, because it repeats the posters.
+  - Up to three photos: the perfume's poster (the bottles under its name), the close-up of the bottles, and the ingredient photo of the main aroma (or the second when the main has none). The atelier photo is left out, because it repeats the posters. The poster's `alt` starts with "Poster" and the perfume's name.
+  - A general product has one photo, its own from `public/products/general`, so no thumbnails. Its `alt` is "Foto" and the product name.
   - Thumbnails sit in a column on the left from 980px and in a row of four below the photo on phones. They are buttons with `aria-pressed` and a name such as "Foto 2 dari 3: Close-up botol".
   - With a mouse, hovering the photo zooms it about 1.9× and follows the pointer. There is no zoom on touch.
   - No photo yet: the cream tile with the name in italic over a measuring-tick ruler, like the card.
+  - **"Inspired by" plate** (the experiment of 7 Dec 2026): the card's plate, larger. "Inspired by" in Lamp Gold above the name in semibold cream (caption, 15px from 980px). When `public/products/inspired` has a photo of that perfume (`getInspiredPhoto`), it stands at the left of the plate, 56px wide (72px from 980px) and 2:3. The plate fades out while the photo is zoomed.
 - **Name** (headline, `h1`), then one row: "Exclusive" (accent, 15px, with the Aged Gold diamond), "No. 162" (label, gold) and the aroma families (label, muted).
 - **Buy panel, perfume** (`product-purchase.tsx`):
   - **Price** (`price-lg`, gold, announced politely when it changes) and under it the formula in caption: "Rp2.000,00 per ml × 30 ml + botol Rp5.000,00".
@@ -357,7 +372,7 @@ The page of one product (`src/app/produk/[slug]/page.tsx`, parts in `src/feature
   - **Bag button:** the primary button filling the rest of the row, "Masukkan ke tas · Rp…" with the total for the quantity. Signed in, it puts the item in the bag ("Memasukkan…" while it sends), and a line under the row says "Sudah masuk tas. Lihat tas" or, in Danger, what went wrong in plain words. A guest goes to sign in first, carrying the chosen variant and quantity (`/login?next=…&add=…&qty=…`), and comes back with the item already in the bag. Sold out or not available, it is a switched-off button that says so ("Stok habis").
   - **WhatsApp link** under the row, with the message already typed: "Tanya peracik soal wangi ini di WhatsApp" for a perfume, "Tanya soal produk ini" for a general product, or "Tanya stok" when sold out ("apakah … tersedia lagi?"). Hidden when the shop number isn't set.
   - **Assurances:** three small promises with line icons above a thin rule: "Diracik" (perfume) or "Dikemas" (general product) "setelah pembayaran diterima", "Dikirim dari Karawang", "Pembayaran aman lewat DOKU".
-- **Info** (`product-info.tsx`): native `<details>` rows under thin rules, the summary in label text with a + that turns into ×. "Tentang wangi ini" is open on load: the description, then a short list of terms in semibold and values beside them: Aroma (the families with their Indonesian names), Untuk (Pria, Wanita or Unisex) and Cocok untuk (harian, kantor, santai, olahraga, acara, malam, ibadah, always in that order, joined with "dan"). A row the owner has not filled in is left out; "Murni atau campur?" (perfume only) and "Pengiriman & pembayaran" are closed. The shipping text stays neutral until the ongkir scheme is decided (PRODUCT.md).
+- **Info** (`product-info.tsx`): native `<details>` rows under thin rules, the summary in label text with a + that turns into ×. "Tentang wangi ini" is open on load: the description, then a short list of terms in semibold and values beside them: Inspired by (the experiment of 7 Dec 2026), Aroma (the families with their Indonesian names), Untuk (Pria, Wanita or Unisex) and Cocok untuk (harian, kantor, santai, olahraga, acara, malam, ibadah, always in that order, joined with "dan"). A row the owner has not filled in is left out. No disclaimer follows the rows: "Inspired by" stands on its own (PRODUCT.md, Positioning); "Murni atau campur?" (perfume only) and "Pengiriman & pembayaran" are closed. The shipping text stays neutral until the ongkir scheme is decided (PRODUCT.md).
 - **Related products** (`related-product.tsx`): "Kamu mungkin juga _suka_." (headline) above a thin rule, a body line that names the aromas used, and four cards in the product grid. Perfumes come from the main aroma, topped up from the second aroma when it has fewer than four; general products show other general products. Never the product itself, never a product twice, and the section is left out when nothing is found.
 
 ### Home Page
@@ -397,30 +412,30 @@ Top to bottom:
 - **Lanes** ("Pilih _jalurmu_.", `home-lanes.tsx`):
   - Six tiles: Parfum Regular, Exclusive, parfum mobil, souvenir pernikahan, reed diffuser, and botol, bibit & kantong. Each shows its count or detail and its lowest price (`lanes()`).
   - Regular and souvenir span two columns. The whole tile links (stretched link); the souvenir tile also has a WhatsApp link for bulk orders.
-  - Tiles with a photo show it. A tile without one shows its price large on a cream band until the owner's photo arrives (`HOME_PHOTOS`, `src/features/home/photos.ts`).
+  - Tiles with a photo show it. The two perfume lanes use a photo without a name (`<poster>-scene.jpg`), because a lane stands for many perfumes. A tile without a photo shows its price large on a cream band until the owner's photo arrives (`HOME_PHOTOS`, `src/features/home/photos.ts`).
 - **Pilihan _peracik_**: the eight starters in the product grid, noting that card prices are the smallest size (20 ml campur), and "Lihat semua N wangi".
 - **Aroma panel** (`#aroma`): see Aroma Panel.
-- **FAQ** ("Yang sering _ditanyakan_.", `home-faq.tsx`): the product page's `<details>` rows (`InfoSection`) for:
+- **FAQ** ("Yang sering _ditanyakan_.", `home-faq.tsx`): the product page's `<details>` rows (`InfoSection`), with "Lihat semua pertanyaan" under the intro as an underlined link to `/faq`. The rows:
   - murni vs campur
   - how prices are worked out (with a live example)
   - when it is blended and shipped
   - finding a similar scent
   - payment and the 24-hour window
-  - shipping costs (neutral until the scheme is decided)
+  - shipping costs (the four ways to receive an order)
   - souvenirs and bulk orders (with the souvenir price)
-  - whether there is a shop to visit (online only)
+  - picking the order up at the shop
 - **Story** ("Meracik sejak _2010_.", muted band): a matted photo (the owner's blending-table photo when it arrives), one paragraph, four facts as large gold figures (2010, 13 aroma families, 3 sizes, 2 blends) and the signature.
 - **WhatsApp band** ("Cari yang mirip parfum _favoritmu_?"):
-  - The gold band with the kawung pattern and ink text, saying every scent carries the shop's own name.
+  - The gold band with the kawung pattern and ink text, saying many blends are inspired by perfumes the buyer already knows.
   - Three numbered steps: name your favourite perfume, the blender matches its character, you get the number and link.
-  - An ink button "Tanya yang mirip" with gold-light text opens WhatsApp in a new tab with "…yang mirip dengan: " already typed. The site never names another brand; the buyer names it in their own message.
+  - An ink button "Tanya yang mirip" with gold-light text opens WhatsApp in a new tab with "…yang mirip dengan: " already typed. The band names no brand; the buyer names it in their own message.
   - Left out when the shop number isn't set.
 
 ### Bag and Account
 
 - **Bag count** (`bag-count.tsx`): a small gold circle with the number of items on the header's bag icon, in ink, tabular figures, "99+" past 99. Hidden when the bag is empty or nobody is signed in.
 - **Bag page** (`/tas`, `bag-view.tsx` and `bag-line.tsx`):
-  - The page title in headline, then the lines above thin rules: an 80px poster crop (a cream tile when there is no photo), the name in subtitle linking back to the product, the variant and the price per bottle in caption, the quantity stepper of the product page, "Hapus" as an underlined link, and the subtotal in price text on the right. A line that can no longer be bought says so in Danger caption and is not counted.
+  - The page title in headline, then the lines above thin rules: an 80px crop of the product's photo (for a perfume the one without a name, since letters this small only add noise; a cream tile when there is no photo), the name in subtitle linking back to the product, the variant and the price per bottle in caption, the quantity stepper of the product page, "Hapus" as an underlined link, and the subtotal in price text on the right. A line that can no longer be bought says so in Danger caption and is not counted.
   - The total sits in a card with a thin border: "Total (n barang)" in label text and the amount in price text, a caption about shipping, and the payment button, a link to `/checkout`. From 980px it is a 22rem column on the right, sticky 112px from the top; on phones it follows the list.
   - States in muted body text, each with its way out as an underlined link: "Memuat tas…", "Masuk dulu untuk melihat tas kamu. Masuk", "Tas gagal dimuat. Coba lagi", "Tas kamu masih kosong. Lihat koleksi".
 - **Account page** (`/akun`, `account-view.tsx`): a card with a thin border, at most 36rem wide: the name in title, the email in caption, then rows under thin rules ("Tas belanja" with "n barang" or "Kosong", "Pesanan saya" with the number of orders, "Pesanan masuk" for staff with how many wait, and "Lihat koleksi"), each with an arrow that turns gold on hover, and "Keluar" as the ghost button.
@@ -433,7 +448,7 @@ Top to bottom:
   - Couriers appear only after the province and city are filled, and only those that serve them. Before that, a muted line says so.
   - J&T and JNE add the COD consent in a thin-bordered box: the checkbox, the refused-parcel policy written out under its label, and "Cek perkiraan ongkir di situs …" as an underlined link.
   - The summary repeats the bag (variant, quantity × price, subtotal), names the shipping cost in words ("Gratis", "Dibayar ke kurir saat tiba", "Gratis, ambil di toko") and the amount paid now, then the 54px primary button "Bayar sekarang". Errors are a Danger caption under it.
-  - The floating WhatsApp button is hidden here and on `/admin`: the page renders a `data-hide-whatsapp` marker, and the button hides itself with `body:has()`.
+  - The floating WhatsApp button is hidden here, on `/admin` and on `/kontak` (a page that is itself the way to WhatsApp): the page renders a `data-hide-whatsapp` marker, and the button hides itself with `body:has()`.
 - **Orders** (`/pesanan`, `order-row.tsx`): rows under thin rules: the number and date in caption, the first item in subtitle ("dan 1 lainnya"), the buyer's status in label text colored by meaning (gold: unpaid; Danger: back at the shop; muted: cancelled, expired or refunded), and the total in price text with an arrow that turns gold on hover.
 - **Order detail** (`/pesanan/[no]`, `order-detail.tsx`):
   - A status card with a thin border (gold while unpaid, Danger when the parcel is back at the shop): the status in title and what it means in body. While unpaid it adds "Bayar sebelum …" and two 54px buttons, Bayar sekarang (primary) and Batalkan pesanan (line); the cancel confirmation opens in place.
@@ -453,6 +468,27 @@ An Operate surface for the owner's phone: familiar controls, the sans for all da
   - Then Pengiriman with Salin alamat, the items, each payment attempt in a thin-bordered box, and Riwayat with the time, the event and who did it.
 - **Copy button** (`components/shared/copy-button.tsx`): a small line button that reads "Tersalin" for 2 seconds and asks to copy by hand when the browser refuses.
 
+### Info Pages
+
+Reading pages: `/tentang`, `/kontak`, `/faq`, `/pengiriman`, `/pengembalian`, `/syarat-ketentuan`, `/kebijakan-privasi`. The frame and the opener carry the atelier; the text itself stays calm, one column, no cards and no decoration.
+
+- **Opener** (`features/info/components/info-page.tsx`): the measuring ruler (`takar`), the page title as the `h1` in headline with one italic word in gold, a lede in muted body text at most 56 characters wide, and for policy pages "Diperbarui …" in caption. No eyebrow label above the title.
+- **Document** (`info-document.tsx`), for pages with several sections:
+  - From 980px, a contents rail on the left (14rem, 15.5rem from 1180px), sticky 112px from the top: "Isi halaman" in gold label text, then the section links in caption on a thin vertical line with a short gold tick per link, like marks on a measuring scale. It scrolls on its own when it is taller than the screen. Below 980px the same list sits above the text.
+  - The sections form one column, at most 48rem wide: the title in title text, the body in muted body text, a thin rule between sections. Anchor jumps stop 112px from the top, clear of the sticky header.
+  - Inside a body: links are underlined and semibold in the foreground color, gold on hover; `strong` is semibold in the foreground color; bullets are small gold squares; numbered steps have gold semibold numbers.
+  - The rail does not highlight the section being read. It is plain links, with no script.
+- **Facts** (`info-facts.tsx`): a term list for short facts (a courier's area, cost and tracking; what data is kept). Two columns from 560px, the term semibold in the foreground color on the left (7.5rem); stacked on phones.
+- **Closing row** (`info-ask.tsx`): a thin rule, "Belum ketemu _jawabannya_?" in title text with one line of body text, then the primary button "Tanya di WhatsApp" (left out when the shop number isn't set) and a line button to the next useful page. Buttons are 54px (`size="atelier"`).
+- **FAQ page** (`/faq`): the Document layout with one section per topic. Each section holds the product page's `<details>` rows (`InfoSection`) under a thin rule; the last row of a section has no rule of its own, so sections are separated by one line, not two.
+- **Contact page** (`/kontak`): two columns from 980px. Left: "WhatsApp" with the shop number in title text in gold (a link), one line of body text, then rows under thin rules, one per topic, each opening WhatsApp with a message already typed (arrow up-right, gold on hover). Right: "Lokasi" as Facts and "Jawaban cepat" as rows to the other info pages (arrow right).
+- **About page** (`/tentang`): the opener, then four blocks 86px apart (130px from 980px):
+  - a matted photo with a caption beside "Diracik per _pesanan_." and the badge logo as a signature;
+  - "Cara kami _meracik_.": four principles as rows under thin rules, the name in title text on the left and one sentence on the right;
+  - "Yang kami _racik_.": the 13 aroma families as a grid of links to `/koleksi?note=…` (the name in subtitle, its Indonesian word in the italic accent), then two buttons;
+  - a closing row like the one above, with "Tanya peracik".
+- **Policy text** is written in the brand voice: "kamu", short sentences, the labels of buttons and statuses quoted exactly as the website shows them. Numbered sections only on the terms and the privacy pages.
+
 ### Inputs / Fields
 
 - **Style:** a white background with a thin border (input token), sharp, 48px tall for comfortable tapping. The text is 16px on phones, so the browser does not zoom in on focus, and 15px from 768px.
@@ -470,6 +506,8 @@ The owner's official logo (`src/assets/brand/logo-original.webp`): a sprig, the 
 - **Badge** (the full round logo): in the footer, the about page, and other roomy spots, at 160px or wider.
 - **On black:** sprig, text, and circle in cream; the pink brush becomes a faint gold (about 30%).
 - **On light:** the original colors, black with the pink brush.
+- **Icon** (the sprig alone, cut from the top of `sprig-dark.png`): cream on Deep Ink, for the browser tab (`src/app/favicon.ico`, 16, 32 and 48px) and the home screen (`src/app/apple-icon.png`, 180px). The full logo is unreadable at these sizes. The strokes are thickened a little at 16 and 32px so the sprig survives.
+- **Link preview** (`src/app/opengraph-image.tsx`, 1200×630): the cream logo centered on Deep Ink, with the gold ruler along the bottom edge. Used for every page that has no photo of its own; a product page with a photo uses its square photo (a perfume's poster with its name, or a general product's own photo).
 - Don't put the logo on a busy photo, recolor it outside these two tones, or stretch it.
 
 ### Navigation
@@ -516,7 +554,7 @@ On the home page the panel opens with the **aroma carousel** (`aroma-carousel.ts
 
 - **Do** keep the black frame (utility bar, header, footer) in both modes, build everything else with the mode tokens so it works in Gading and Noir, and let gold be the only accent.
 - **Do** use gold-dark for gold text on light surfaces (`text-gold-accent` does this in Gading).
-- **Do** display the owner's product photos matted, as the square crops in `public/products` (made by `scripts/product-photos/make.py`). They keep the "STATION PERFUME" title and the bottles and stop above the name banner, which can carry another brand's text; the product name is set in the site's own type below the photo.
+- **Do** display the owner's product photos matted, as the square images in `public/products` (made by `scripts/product-photos/make.py`). They show the bottles and stop above the poster's name banner, which can carry another brand's text. The poster's own "STATION PERFUME" title is removed; a perfume's poster carries its name in the site's own type instead, and the name is also set below the photo.
 - **Do** keep all corners at 0px, except the functional circles listed in Shapes.
 - **Do** use slow, calm motion: reveals take about 1.1s with an ease-out curve, and every animation stops under `prefers-reduced-motion`.
 
@@ -525,7 +563,7 @@ On the home page the panel opens with the **aroma carousel** (`aroma-carousel.ts
 - **Don't** use arched frames or arch shapes. The owner rejected them in v2.
 - **Don't** copy another brand's look, logo, or copy (the owner rejected the Creed-like v3).
 - **Don't** use pastel or terracotta-and-sage palettes as the main colors. The owner said v4 was not elegant.
-- **Don't** show another perfume brand's name, logo, or bottle anywhere in the UI.
+- **Don't** show another perfume brand's name, logo, or bottle anywhere in the UI, except in the "Inspired by" plate and row of the experiment of 7 Dec 2026 (see PRODUCT.md, Brand Commitments).
 - **Don't** use plain gold (#c8a15a) for text on cream or paper.
 - **Don't** put a small uppercase label (eyebrow/kicker) above a heading. Prototype v5 had these, but the impeccable craft floor bans them: the heading carries itself.
 - **Don't** tint dark surfaces brown or use brown-grey text on black.

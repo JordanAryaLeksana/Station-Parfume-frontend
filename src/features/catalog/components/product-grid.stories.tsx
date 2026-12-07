@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import ProductGrid, { ProductGridSkeleton } from "./product-grid";
 import {
-  attarGaharu,
-  emasAlmond,
+  alRehab,
+  bacaratExclusive,
   botolSpray,
   starterPerfumes,
 } from "./product-fixtures";
@@ -13,7 +13,7 @@ const meta = {
   component: ProductGrid,
   parameters: { layout: "fullscreen" },
   args: {
-    products: [...starterPerfumes, emasAlmond, botolSpray, attarGaharu],
+    products: [...starterPerfumes, bacaratExclusive, botolSpray, alRehab],
     headingLevel: 2,
     eagerFirstRow: true,
   },

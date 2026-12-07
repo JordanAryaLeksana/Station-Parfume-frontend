@@ -6,7 +6,6 @@ import Typography from "@/components/shared/typography";
 import { Button } from "@/components/ui/button";
 import { whatsappUrl } from "@/lib/whatsapp";
 
-// Link columns. Pages that don't exist yet (Stage 5) show the 404 page.
 const FOOTER_LINKS = [
   {
     title: "Belanja",

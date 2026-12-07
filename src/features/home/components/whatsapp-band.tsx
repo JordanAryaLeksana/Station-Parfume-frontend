@@ -21,9 +21,9 @@ export default function WhatsAppBand({ href }: { href: string }) {
             Cari yang mirip parfum <em className="font-light">favoritmu</em>?
           </Typography>
           <Typography variant="body" className="mt-4 max-w-115 text-ink/80">
-            Setiap wangi di sini memakai nama racikan kami sendiri. Sebutkan
-            parfum yang kamu suka, peracik kami carikan racikan yang paling
-            mirip.
+            Banyak racikan kami terinspirasi dari parfum yang sudah kamu kenal.
+            Kalau favoritmu belum ada di koleksi, sebutkan namanya, peracik kami
+            carikan racikan yang paling mirip.
           </Typography>
         </div>
 

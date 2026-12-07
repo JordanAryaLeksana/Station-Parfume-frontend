@@ -8,7 +8,10 @@ import {
   isAromaNote,
   type AromaNote,
 } from "@/features/catalog/aroma";
-import { getProductPhotos } from "@/features/catalog/product-photos";
+import {
+  getInspiredPhoto,
+  getProductPhotos,
+} from "@/features/catalog/product-photos";
 import type { ProductCard as Product } from "@/features/catalog/types";
 import { formatRupiah } from "@/lib/format";
 
@@ -39,6 +42,7 @@ export default function ProductCard({
 }: ProductCardProps) {
   const Heading = `h${headingLevel}` as const;
   const photos = getProductPhotos(product.slug);
+  const inspiredPhoto = getInspiredPhoto(product.slug);
   const isExclusive = product.grade === "exclusive";
   const scents = product.scents ?? [];
 
@@ -70,7 +74,7 @@ export default function ProductCard({
           LIFT,
         )}
       >
-        <div className="relative aspect-square overflow-hidden bg-cream-2">
+        <div className="@container relative aspect-square overflow-hidden bg-cream-2">
           {photos ? (
             <>
               <Image
@@ -83,13 +87,15 @@ export default function ProductCard({
               />
               {/* The bottle close-up fades in on hover. It is hidden on
                   screens without hover (phones), so they never download it. */}
-              <Image
-                src={photos.detail}
-                alt=""
-                fill
-                sizes={PHOTO_SIZES}
-                className="hidden object-cover opacity-0 transition-opacity duration-700 ease-atelier group-hover:opacity-100 group-has-[a:focus-visible]:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:block"
-              />
+              {photos.detail && (
+                <Image
+                  src={photos.detail}
+                  alt=""
+                  fill
+                  sizes={PHOTO_SIZES}
+                  className="hidden object-cover opacity-0 transition-opacity duration-700 ease-atelier group-hover:opacity-100 group-has-[a:focus-visible]:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:block"
+                />
+              )}
             </>
           ) : (
             // No photo yet (general products): the category name on cream,
@@ -101,10 +107,54 @@ export default function ProductCard({
               >
                 {product.category?.name ?? product.name}
               </Typography>
-              <span
-                aria-hidden
-                className="absolute inset-x-3 bottom-3 takar h-2"
-              />
+              {!product.inspired_by && (
+                <span
+                  aria-hidden
+                  className="absolute inset-x-3 bottom-3 takar h-2"
+                />
+              )}
+            </div>
+          )}
+          {product.inspired_by && (
+            <div
+              className={cn(
+                "absolute bottom-0 left-0 flex max-w-full flex-col items-start",
+                inspiredPhoto &&
+                  "@min-[200px]:flex-row @min-[200px]:items-stretch @min-[200px]:bg-ink",
+              )}
+            >
+              {inspiredPhoto && (
+                <span className="block bg-ink p-0.5 pb-0 @min-[200px]:flex @min-[200px]:p-0">
+                  <span className="relative block aspect-2/3 w-8 @min-[200px]:aspect-auto @min-[200px]:min-h-18 @min-[200px]:w-12">
+                    <Image
+                      src={inspiredPhoto}
+                      alt=""
+                      fill
+                      sizes="48px"
+                      className="object-cover"
+                    />
+                  </span>
+                </span>
+              )}
+              <div className="flex max-w-full items-center bg-ink px-2 py-1 @min-[200px]:px-3 @min-[200px]:py-1.5">
+                <Typography
+                  variant="caption"
+                  className={cn(
+                    "line-clamp-3 text-[11px] leading-[1.3] text-cream @min-[200px]:text-[13px]",
+                    inspiredPhoto && "@min-[200px]:line-clamp-4",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "text-gold-light",
+                      inspiredPhoto && "@min-[200px]:block",
+                    )}
+                  >
+                    Inspired by
+                  </span>{" "}
+                  {product.inspired_by}
+                </Typography>
+              </div>
             </div>
           )}
         </div>

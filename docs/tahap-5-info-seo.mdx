@@ -1,0 +1,294 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Laporan/Tahap 5" />
+
+# Laporan tahap 5: halaman info dan SEO
+
+Laporan ini mencatat apa saja yang dikerjakan di tahap 5, alasan di balik keputusannya, dan cara kerja setiap bagiannya. Ditulis 7 Desember 2026.
+
+Posisi saat laporan ini ditulis:
+
+- **Semua perubahan ada di cabang `feat/pesanan` dan belum di-commit.** Masih menunggu dicek.
+- **Backend tidak diubah.** Tahap ini hanya menyentuh frontend.
+- **Tidak ada dependensi baru.**
+
+## Ringkasan
+
+- Tujuh halaman info dan legal sudah ada: `/tentang`, `/kontak`, `/faq`, `/pengiriman`, `/pengembalian`, `/syarat-ketentuan`, dan `/kebijakan-privasi`. Semua link di footer yang dulu berakhir di halaman 404 sekarang hidup.
+- Website siap dibaca mesin pencari: ada `sitemap.xml`, `robots.txt`, alamat kanonis di setiap halaman publik, dan judul, deskripsi, serta gambar pratinjau sendiri untuk setiap produk.
+- Teks ketujuh halaman itu adalah **draf**. Isinya ditulis dari cara kerja website saat ini, bukan dari keputusan tertulis pemilik toko. Pemilik perlu membacanya sebelum dianggap final.
+- Ada satu variabel lingkungan baru, `NEXT_PUBLIC_SITE_URL`, yaitu alamat publik website.
+
+## Keputusan yang dipakai
+
+- **Isi halaman mengikuti kode.** Setiap aturan dan angka diambil dari yang benar-benar dijalankan website:
+  - wilayah Wahana, J&T, JNE, dan Diantar toko sama dengan daftar di backend;
+  - batas bayar 24 jam, paling banyak 20 buah per barang, dan pembatalan hanya selama pesanan belum dibayar;
+  - nama tombol dan status dikutip persis seperti yang tampil, misalnya “Bayar sekarang”, “Batalkan pesanan”, dan “Paket kembali ke toko”.
+- **Yang belum diputuskan tidak dikarang.** Alamat toko, jam buka, email, dan lama pengerjaan belum ada. Halaman mengarahkan pembeli ke WhatsApp untuk hal-hal itu.
+- **Tidak ada merek lain** di halaman mana pun. Pembeli yang mencari wangi mirip parfum favoritnya diarahkan ke WhatsApp, sama seperti di beranda. Sejak percobaan 7 Desember 2026 butir ini berubah: nama produk lama dipakai lagi dan halaman FAQ, tentang, serta syarat menjelaskan arti “Inspired by” (lihat PRODUCT.md, Positioning).
+- **Beberapa aturan saya tulis sebagai draf** karena belum pernah diputuskan. Daftarnya ada di bagian "Yang perlu diputuskan pemilik".
+- **Halaman pribadi ditutup untuk mesin pencari** lewat `robots.txt`: akun, tas, checkout, pesanan, pembayaran, masuk, daftar, dan halaman staf.
+- **Sitemap dibuat saat diminta, bukan saat build.** Build tetap berhasil tanpa backend, seperti di CI. Kalau backend sedang mati, `/sitemap.xml` menjawab 500 dan mesin pencari akan mencoba lagi nanti.
+- **Tampilan `/koleksi` yang difilter menunjuk ke `/koleksi`** sebagai alamat kanonisnya, supaya mesin pencari tidak menganggap setiap kombinasi filter sebagai halaman berbeda.
+- **Daftar isi di halaman panjang tidak menyorot bagian yang sedang dibaca.** Daftar itu hanya link biasa, tanpa JavaScript.
+
+## Yang dikerjakan
+
+### Tujuh halaman
+
+- **`/tentang` (Cerita kami)**: siapa Station Parfume, empat prinsip meracik, 13 keluarga aroma sebagai link ke koleksi, dan ajakan bertanya ke peracik.
+- **`/kontak`**: nomor WhatsApp toko, empat topik dengan pesan yang sudah terisi, lokasi, dan link ke halaman bantuan lain.
+- **`/faq`**: 20 pertanyaan dalam lima kelompok.
+- **`/pengiriman`**: empat cara terima, ongkir yang dibayar ke kurir, kapan diracik dan dikirim, melacak pesanan, alamat, dan paket yang tidak sampai.
+- **`/pengembalian`**: membatalkan pesanan, parfum yang sudah diracik, barang rusak atau salah, paket kembali ke toko, cara dana dikembalikan, dan cara mengajukan.
+- **`/syarat-ketentuan`**: 14 bagian bernomor.
+- **`/kebijakan-privasi`**: 9 bagian bernomor.
+
+### Komponen halaman info (`src/features/info/components`)
+
+- **`InfoPage`**: pembuka halaman. Isinya penggaris takar, judul sebagai `h1`, kalimat pembuka, dan tanggal "Diperbarui …" untuk halaman kebijakan.
+- **`InfoDocument`**: daftar isi dan kolom baca. Dari lebar 980px daftar isi menempel di kiri saat halaman digulir. Di HP daftar isi ada di atas teks.
+- **`InfoFacts`**: daftar istilah dan isinya, untuk fakta pendek seperti wilayah, ongkir, dan resi tiap kurir.
+- **`InfoAsk`**: baris penutup "Belum ketemu jawabannya?" dengan tombol WhatsApp dan satu link ke halaman berikutnya.
+
+Keempatnya punya story di Storybook, di kelompok **Info**.
+
+### SEO
+
+- **`src/lib/site.ts`**: nama website, alamat website, dan pembantu untuk URL lengkap dan JSON-LD.
+- **`src/lib/env.ts` dan `.env.example`**: variabel `NEXT_PUBLIC_SITE_URL`.
+- **`src/app/layout.tsx`**: `metadataBase` dan data Open Graph dasar (nama website, bahasa, jenis).
+- **`src/app/robots.ts`** dan **`src/app/sitemap.ts`**.
+- **`src/app/opengraph-image.tsx`**: gambar pratinjau tautan bawaan, 1200×630. Isinya logo di atas hitam dengan penggaris emas di tepi bawah.
+- **`src/app/favicon.ico` dan `src/app/apple-icon.png`**: ikon tab dan ikon layar utama HP, dari tangkai di logo resmi. Sebelumnya masih ikon bawaan Next.js.
+- **Beranda**: judul baru "Station Parfume · Parfum racik per ml dari Karawang", alamat kanonis, dan data terstruktur toko.
+- **`/koleksi`**: alamat kanonis.
+- **`/produk/[slug]`**: alamat kanonis, Open Graph dengan foto produknya, dan data terstruktur produk.
+
+### Perubahan kecil lain
+
+- **FAQ di beranda** mendapat link "Lihat semua pertanyaan" ke `/faq`.
+- **`src/lib/whatsapp.ts`**: `whatsappNumber()`, nomor toko dalam bentuk yang enak dibaca (`+62 812-…`), untuk halaman kontak.
+- **Tombol WhatsApp melayang disembunyikan di `/kontak`**, karena halaman itu sendiri sudah berisi lima link WhatsApp.
+- **Footer**: satu komentar usang dihapus. Link-nya tidak berubah.
+- **Storybook**: daftar bernomor di halaman panduan dan laporan sekarang menampilkan angkanya (`.storybook/docs.css`). Sebelumnya angka itu hilang karena reset Tailwind, termasuk di laporan tahap 4.
+
+## Isi tiap halaman
+
+### `/pengiriman`
+
+1. **Pilihan cara terima.** Empat pilihan dengan wilayah, ongkir, dan resinya:
+   - Wahana: Jabodetabek, Jawa Tengah, dan Jawa Timur. Gratis, ada resi.
+   - J&T Express atau JNE: seluruh Indonesia. Ongkir dibayar tunai ke kurir saat paket tiba, ada resi.
+   - Diantar toko: Kabupaten Karawang. Gratis, tanpa resi.
+   - Ambil di toko: siapa saja. Gratis. Alamat dan jam ambil dikirim lewat WhatsApp.
+2. **Ongkir yang dibayar ke kurir.** Website hanya menagih harga barang. Bagian ini menjelaskan persetujuan yang dicentang di checkout dan memberi link cek ongkir ke situs kurir.
+3. **Kapan diracik dan dikirim.** Diracik setelah pembayaran diterima. Lama pengerjaan ditanyakan lewat WhatsApp, karena belum ada angkanya.
+4. **Melacak pesanan.** Urutan status yang dilihat pembeli, dan di mana nomor resi muncul.
+5. **Alamat dan penerima.** Kalau ada yang keliru, pembeli mengabari toko lewat WhatsApp sebelum paket dikirim.
+6. **Kalau paket tidak sampai.** Paket kembali ke toko, lalu toko menghubungi pembeli.
+
+### `/pengembalian`
+
+1. **Membatalkan pesanan.** Sebelum dibayar: pembeli membatalkan sendiri. Tidak dibayar dalam 24 jam: batal otomatis. Setelah dibayar: hanya toko yang bisa membatalkan, selama parfum belum diracik.
+2. **Parfum yang sudah diracik.** Tidak bisa ditukar atau dikembalikan karena berubah pikiran. Ada tiga saran supaya tidak salah pilih.
+3. **Barang rusak atau tidak sesuai pesanan.** Pembeli mengabari toko lewat WhatsApp dengan nomor pesanan dan foto atau video. Toko mengirim ulang atau mengembalikan dana.
+4. **Paket kembali ke toko.** Dikirim ulang setelah ongkirnya dibayar, atau dana dikembalikan setelah dipotong ongkir pergi-pulang. Ini aturan yang sama dengan persetujuan di checkout.
+5. **Cara dana dikembalikan.** Transfer dari toko ke rekening atau e-wallet pembeli, tidak otomatis lewat DOKU.
+6. **Cara mengajukan.** Empat langkah, mulai dari tombol “Tanya soal pesanan ini lewat WhatsApp” di halaman pesanan.
+
+### `/faq`
+
+- **Wangi dan racikan** (5): murni dan campur, ukuran, Regular dan Exclusive, mencari yang mirip, dan nomor atelier.
+- **Harga dan pembayaran** (5): cara harga dihitung, cara bayar, batas waktu 24 jam, status yang belum berubah setelah bayar, dan akun.
+- **Pengiriman** (4): ongkir, kapan diracik, melacak pesanan, dan ambil di toko.
+- **Pembatalan dan pengembalian** (4): membatalkan, wangi kurang cocok, paket rusak, dan paket kembali.
+- **Souvenir dan jumlah banyak** (2).
+
+FAQ di beranda tetap ada dengan delapan pertanyaannya. Halaman `/faq` adalah versi lengkapnya.
+
+### `/syarat-ketentuan`
+
+Empat belas bagian: tentang ketentuan ini, akun, produk dan racikan, harga, pemesanan dan pembayaran, pengiriman, pembatalan dan pengembalian, pemakaian produk, pemakaian website, nama dan logo, kesalahan dan gangguan, perubahan ketentuan, hukum dan penyelesaian masalah, dan kontak.
+
+Halaman ini menyebut `/pengiriman`, `/pengembalian`, dan `/kebijakan-privasi` sebagai bagian dari ketentuan, jadi rinciannya tidak ditulis dua kali.
+
+### `/kebijakan-privasi`
+
+1. **Data yang kami simpan**: akun, pesanan, pembayaran, tas, dan alamat IP di log server.
+2. **Untuk apa data dipakai.** Tidak dijual, dan tidak dipakai untuk iklan atau pelacakan.
+3. **Dengan siapa data dibagikan**: DOKU, kurir, Google (hanya kalau masuk dengan Google), WhatsApp, dan penyedia server.
+4. **Cookie dan penyimpanan di perangkat**: satu cookie sesi, pilihan mode terang atau gelap, dan catatan sementara saat masuk. Tidak ada cookie iklan atau alat analitik.
+5. **Berapa lama data disimpan.**
+6. **Keamanan.**
+7. **Hakmu atas datamu**, dengan rujukan ke UU Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.
+8. **Perubahan kebijakan.**
+9. **Kontak.**
+
+Setiap butir di halaman ini sudah dicocokkan dengan kode: data yang dikirim ke DOKU, isi cookie sesi dan umurnya (24 jam), apa yang disimpan browser, dan apa yang diterima dari Google.
+
+### `/kontak`
+
+- **WhatsApp**: nomor toko sebagai link, lalu empat topik. Setiap topik membuka WhatsApp dengan pesan yang sudah terisi: tanya soal wangi, cari yang mirip parfum favorit, tanya soal pesanan, dan souvenir atau jumlah banyak.
+- **Lokasi**: Karawang, Jawa Barat. Alamat lengkap belum ditulis.
+- **Jawaban cepat**: link ke FAQ, pengiriman, pengembalian, dan pesanan.
+- Kalau `NEXT_PUBLIC_WHATSAPP_NUMBER` kosong, bagian WhatsApp diganti satu kalimat yang mengatakan nomornya belum dipasang.
+
+### `/tentang`
+
+- **Diracik per pesanan**: foto meja racik, dua paragraf, dan logo sebagai tanda tangan.
+- **Cara kami meracik**: diracik setelah dipesan, harga dihitung terbuka, kamu yang memilih, dan terbuka soal acuan wangi (sebelum percobaan 7 Desember 2026: nama racikan sendiri).
+- **Yang kami racik**: 13 keluarga aroma. Setiap nama membuka `/koleksi` dengan filter aromanya.
+- **Penutup**: "Tanya peracik" lewat WhatsApp dan link ke halaman kontak.
+
+Tidak ada cerita pendiri, testimoni, atau angka penjualan, karena bahannya belum ada.
+
+## Cara kerja SEO
+
+### Alamat website
+
+1. `NEXT_PUBLIC_SITE_URL` diisi alamat publik website, tanpa garis miring di akhir. Contoh: `https://www.example.com`.
+2. `src/lib/env.ts` memeriksa bentuknya. Nilai yang salah menghentikan build dengan pesan yang menyebut nama variabelnya.
+3. `src/lib/site.ts` membacanya sebagai `SITE_URL`. Kalau kosong, nilainya `http://localhost:3000`.
+4. `src/app/layout.tsx` memakainya sebagai `metadataBase`. Semua alamat kanonis dan gambar pratinjau dibangun dari sana.
+
+Di dev server, alamat gambar pratinjau selalu memakai `localhost`. Itu perilaku Next.js. Di build production alamatnya sudah mengikuti `NEXT_PUBLIC_SITE_URL`.
+
+### Judul, deskripsi, dan alamat kanonis
+
+- Setiap halaman publik punya judul dan deskripsi sendiri. Judulnya mengikuti pola "Nama halaman · Station Parfume".
+- Setiap halaman publik menulis alamat kanonisnya sendiri lewat `alternates.canonical`.
+- Halaman produk membuat deskripsinya dari data produk: nama, keluarga aroma, ukuran, dan harga terendah.
+
+### Gambar pratinjau tautan
+
+- **Bawaan**: `/opengraph-image`, dipakai semua halaman yang tidak punya foto sendiri.
+- **Parfum**: poster perseginya sendiri, dengan nama parfum itu (`public/products/poster/<slug>.jpg`).
+- **Produk umum yang punya foto**: foto perseginya sendiri (`public/products/general/<slug>.jpg`).
+- **Produk tanpa foto**: gambar bawaan.
+
+Halaman yang mengisi `openGraph` sendiri tidak mewarisi gambar dari layout. Karena itu halaman produk selalu menulis gambarnya, dan memakai gambar bawaan kalau tidak ada foto.
+
+### Data terstruktur (JSON-LD)
+
+- **Beranda**: `WebSite` dan `OnlineStore`, berisi nama, logo, slogan, tahun berdiri, dan kota.
+- **Halaman produk**: `Product`, berisi nama, deskripsi, foto, merek "Station Parfume", harga terendah dan tertinggi dalam Rupiah, jumlah varian, dan tersedia atau tidak.
+
+### `robots.txt`
+
+- Semua halaman boleh dibaca, kecuali `/admin`, `/akun`, `/api/`, `/checkout`, `/daftar`, `/login`, `/oauth-success`, `/pembayaran`, `/pesanan`, dan `/tas`.
+- Baris terakhirnya menunjuk ke `sitemap.xml`.
+- Halaman pribadi yang baru perlu ditambahkan di sini, selain di `src/proxy.ts`.
+
+### `sitemap.xml`
+
+1. Mesin pencari meminta `/sitemap.xml`.
+2. `src/app/sitemap.ts` mengambil daftar produk dari backend. Daftarnya disimpan sebentar, sama seperti halaman katalog.
+3. Jawabannya berisi sembilan halaman tetap dan satu baris untuk setiap produk yang tampil di website.
+4. Halaman publik yang baru perlu ditambahkan ke daftar `PAGES` di file itu.
+
+### Produk yang tidak ada
+
+Alamat produk yang tidak ada, misalnya `/produk/tidak-ada`, menampilkan halaman "tidak ditemukan" dengan tanda `noindex`, tetapi kode jawabannya 200, bukan 404. Ini perilaku Next.js untuk halaman yang dikirim bertahap, bukan akibat perubahan di tahap ini. Mesin pencari tetap tidak mengindeksnya karena ada `noindex`.
+
+## Peta file
+
+- **Halaman**: `src/app/tentang`, `src/app/kontak`, `src/app/faq`, `src/app/pengiriman`, `src/app/pengembalian`, `src/app/syarat-ketentuan`, dan `src/app/kebijakan-privasi`. Teks setiap halaman ada di `page.tsx` miliknya.
+- **`src/features/info/components`**: `info-page.tsx`, `info-document.tsx`, `info-facts.tsx`, `info-ask.tsx`, dan story masing-masing.
+- **SEO**:
+  - `src/lib/site.ts`;
+  - `src/app/robots.ts`, `src/app/sitemap.ts`, dan `src/app/opengraph-image.tsx`;
+  - `src/app/favicon.ico` dan `src/app/apple-icon.png`;
+  - `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/koleksi/page.tsx`, dan `src/app/produk/[slug]/page.tsx`.
+- **Lain-lain**:
+  - `src/lib/env.ts` dan `.env.example`: `NEXT_PUBLIC_SITE_URL`;
+  - `src/lib/whatsapp.ts`: `whatsappNumber`;
+  - `src/features/home/components/home-faq.tsx`: link ke `/faq`;
+  - `src/components/shared/site-footer.tsx`: komentar usang dihapus;
+  - `.storybook/docs.css` dan `.storybook/preview.ts`: angka pada daftar bernomor di halaman panduan.
+- **Dokumen**: `README.md`, `PRODUCT.md`, `DESIGN.md`, dan laporan ini.
+
+Story yang bisa dicek di Storybook, di kelompok **Info**: Page, Document, Facts, dan Ask.
+
+## Pemeriksaan yang sudah dijalankan
+
+- **Pemeriksaan proyek**: lulus `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`, dan `npm run build-storybook`.
+- **`npm run test:auth`**: 61 dari 61 pemeriksaan lulus. Ini juga menutup pemeriksaan yang tertunda di tahap 4.
+- **Build production dengan backend sementara.** Lingkungannya punya database dan Redis sendiri (container `sp-e2e-*`) dan backend sendiri, dengan `NEXT_PUBLIC_SITE_URL` contoh. Yang dicek:
+  - `robots.txt` berisi daftar yang benar dan menunjuk ke sitemap;
+  - `sitemap.xml` sah sebagai XML dan berisi 9 halaman tetap serta 97 produk dari data seed, tanpa alamat ganda;
+  - judul, deskripsi, alamat kanonis, dan tag Open Graph di beranda, `/koleksi`, `/koleksi` dengan filter, tiga halaman produk (dengan foto, Exclusive, dan produk umum tanpa foto), dan ketujuh halaman info;
+  - alamat gambar pratinjau memakai alamat website, bukan `localhost`;
+  - JSON-LD beranda dan produk bisa dibaca sebagai JSON, dan isinya sesuai data produk;
+  - gambar pratinjau (PNG 1200×630), favicon (16, 32, dan 48px), dan ikon Apple (180px) terkirim;
+  - saat backend dimatikan, `sitemap.xml` menjawab 500, sedangkan `robots.txt` dan halaman info tetap 200.
+- **Tampilan di Chrome headless**, pada build production: ketujuh halaman di lebar 1440px dan 390px (dan 820px untuk `/pengiriman`), dalam mode Gading dan Noir. Tidak ada yang melebar ke samping, setiap halaman punya satu `h1`, tidak ada gambar rusak, dan tidak ada error di konsol. Satu-satunya jawaban 401 adalah cek sesi untuk pengunjung yang belum masuk, dan itu memang yang diharapkan.
+- **Dev server Next.js**: pemeriksaan error dari dev server (`/_next/mcp`) bersih untuk ketujuh halaman info, beranda, `/koleksi`, dan dua halaman produk.
+- **Story**: keenam story Info dan halaman laporan ini dibuka di build Storybook, dan tidak ada yang error.
+
+Lingkungan sementara itu sudah dihapus. Data dev-mu, container-mu, dan `.env`-mu tidak disentuh.
+
+**Belum dicek**, karena butuh alamat publik:
+
+- pratinjau tautan di WhatsApp, Facebook, dan X yang asli;
+- uji data terstruktur dari Google (Rich Results Test);
+- pendaftaran sitemap di Google Search Console.
+
+## Yang perlu dilakukan
+
+1. **Cek ketujuh halaman di browser**, di HP dan desktop, dalam mode terang dan gelap. Semua link-nya ada di footer.
+2. **Baca teksnya bersama pemilik toko.** Yang paling penting: `/pengembalian`, `/syarat-ketentuan`, dan `/kebijakan-privasi`. Daftar pertanyaannya ada di bagian berikut.
+3. **Lihat ikon baru di tab browser.** Kalau tidak cocok, kembalikan dengan `git checkout src/app/favicon.ico` dan hapus `src/app/apple-icon.png`.
+4. **Commit dan push.**
+5. **Sebelum production**: isi `NEXT_PUBLIC_SITE_URL` dengan alamat website yang sebenarnya. Tanpa itu, alamat kanonis, sitemap, dan gambar pratinjau menunjuk ke `http://localhost:3000`.
+6. **Setelah website punya alamat publik**:
+   - daftarkan `sitemap.xml` di Google Search Console;
+   - kirim satu link produk ke WhatsApp untuk melihat pratinjaunya.
+
+## Yang perlu diputuskan pemilik
+
+Aturan berikut sudah tertulis di halaman sebagai draf. Pemilik cukup menjawab setuju atau minta diubah:
+
+- **Parfum yang sudah diracik tidak bisa ditukar atau dikembalikan** karena berubah pikiran atau wanginya kurang cocok.
+- **Setelah dibayar, pesanan hanya bisa dibatalkan oleh toko**, dan hanya selama parfumnya belum diracik.
+- **Barang rusak atau salah**: dikirim ulang atau dananya dikembalikan. Halaman hanya menulis "secepatnya setelah paket diterima". Perlu diputuskan batasnya, misalnya 2×24 jam, dan apakah video saat membuka paket diwajibkan.
+- **Dana kembali penuh** kalau toko tidak bisa memenuhi pesanan atau pembayaran terjadi dua kali, dan **dipotong ongkir pergi-pulang** kalau paket kembali ke toko.
+- **Pembeli di bawah 18 tahun** memesan dengan izin orang tua atau wali.
+- **Catatan pemakaian produk**: hanya untuk pemakaian luar, jauhkan dari api, mata, dan anak-anak, dan coba sedikit dulu kalau kulit sensitif.
+- **Penyelesaian masalah**: mengikuti hukum Republik Indonesia, dan diutamakan musyawarah lewat WhatsApp.
+- **Hapus akun dan data atas permintaan.** Halaman privasi menjanjikannya, dengan permintaan lewat WhatsApp. Di backend, akun baru bisa dinonaktifkan, belum dihapus. Lihat "Belum termasuk".
+
+Yang belum ada sama sekali dan perlu diisi pemilik:
+
+- alamat toko dan jam buka, untuk `/kontak` dan untuk pesanan yang diambil;
+- email toko, kalau mau ditampilkan;
+- nama usaha atau pemilik yang mau ditampilkan sebagai pengelola website;
+- lama pengerjaan setelah pembayaran diterima;
+- jumlah minimal dan lama pengerjaan souvenir.
+
+## Belum termasuk, dan tindak lanjut
+
+- **Menghapus akun.** Belum ada tombolnya di website, dan backend hanya menonaktifkan pengguna. Kalau janji di halaman privasi dipertahankan, perlu endpoint dan langkah kerja untuk menghapus data akun.
+- **Nama produk yang masih memuat merek lain.** Setelah tahap ini, setiap produk tercantum di sitemap dan punya pratinjau tautan, jadi namanya lebih mudah ditemukan. Selesaikan penggantian nama sebelum sitemap didaftarkan ke Google.
+- **Deskripsi wangi masih kosong.** Deskripsi untuk mesin pencari dibuat dari keluarga aromanya. Hasilnya akan lebih baik setelah setiap wangi punya deskripsi dari peracik.
+- **Produk umum belum punya foto**, jadi pratinjaunya memakai gambar bawaan.
+- **J&T dan JNE ke luar pulau.** `/pengiriman` menulis "seluruh Indonesia" dengan ongkir dibayar ke kurir, sesuai backend. Masih perlu dipastikan dengan pemilik, seperti dicatat di laporan tahap 4.
+- **Di luar tahap ini**:
+  - analitik dan verifikasi Google Search Console;
+  - tanggal perubahan per produk di sitemap;
+  - cerita pendiri dan foto atelier asli di `/tentang`;
+  - tahap 6, yaitu botol 3D di beranda.
+
+## Yang berbeda dari rencana
+
+- **Data terstruktur (JSON-LD) ditambahkan**, walau rencana hanya menyebut metadata dan Open Graph. Tanpa itu Google tidak bisa menampilkan harga di hasil pencarian.
+- **Judul beranda diganti** dari "Station Parfume" menjadi "Station Parfume · Parfum racik per ml dari Karawang", supaya hasil pencarian langsung menjelaskan tokonya.
+- **Ikon tab diganti.** Ikon bawaan Next.js masih terpasang, jadi diganti dengan tangkai dari logo resmi. Logo lengkap tidak terbaca di ukuran 16px.
+- **Tombol WhatsApp melayang disembunyikan di `/kontak`.**
+- **Satu perbaikan di luar tahap ini**: angka pada daftar bernomor di Storybook. Saya menemukannya saat membuka laporan ini, dan langkah-langkah di laporan tidak terbaca urutannya tanpa angka. Isinya satu aturan CSS, dan pratinjau komponen tidak ikut berubah.
+- **`src/lib/env.ts`**: komentar di file itu sudah kamu hapus sendiri saat tahap ini dikerjakan. Saya hanya merapikan satu baris kosong ganda yang tersisa, supaya `npm run format:check` lulus.
+- **Story hanya untuk komponen yang tampil dari props**, sesuai `AGENTS.md`. Halamannya sendiri dicek di build production.
+- **Dua hal sengaja tidak dijalankan**:
+  - **Peluncur skill desain `impeccable`**, karena mengunduh program. Sebagai gantinya dipakai jalur cadangannya: membaca `PRODUCT.md`, `DESIGN.md`, dan panduannya.
+  - **Laporan umpan balik Next.js di `AGENTS.md`**, karena mengirim data ke luar dan tidak diminta.

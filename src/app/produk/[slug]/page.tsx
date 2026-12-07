@@ -12,9 +12,20 @@ import RelatedProduct from "@/features/catalog/components/related-product";
 import { KIND_LABELS } from "@/features/catalog/filters";
 import { galleryPhotos } from "@/features/catalog/gallery";
 import { defaultSelection } from "@/features/catalog/pricing";
+import {
+  getInspiredPhoto,
+  getProductPhotos,
+} from "@/features/catalog/product-photos";
 import { findProduct } from "@/features/catalog/server";
 import type { ProductDetail } from "@/features/catalog/types";
 import { formatRupiah } from "@/lib/format";
+import {
+  absoluteUrl,
+  DEFAULT_OG_IMAGE,
+  jsonLd,
+  OPEN_GRAPH,
+  SITE_NAME,
+} from "@/lib/site";
 
 const CRUMB_LINK =
   "underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -42,28 +53,58 @@ function orList(items: readonly (string | number)[]): string {
   return `${items.slice(0, -1).join(", ")}, atau ${items.at(-1)}`;
 }
 
-export async function generateMetadata({
-  params,
-}: PageProps<"/produk/[slug]">): Promise<Metadata> {
-  const product = await loadProduct(params);
+function describe(product: ProductDetail): string {
   const price = `${product.price_min !== product.price_max ? "mulai " : ""}${formatRupiah(product.price_min)}`;
 
   if (product.kind === "general") {
-    return { title: product.name, description: `${product.name}, ${price}.` };
+    return `${product.name}, ${price}.`;
   }
 
   const aromas = aromasOf(product).map((aroma) => aroma.label);
   const sizes = product.size_options.map((size) => size.volume_ml);
 
+  return [
+    `${fullName(product)}: `,
+    product.inspired_by
+      ? `racikan Station Parfume yang terinspirasi dari ${product.inspired_by}, `
+      : "",
+    aromas.length > 0 ? `wangi ${aromas.join(" dan ")}, ` : "",
+    "diracik per ml setelah kamu memesan. ",
+    sizes.length > 0 ? `Ukuran ${orList(sizes)} ml, ` : "",
+    `${price}.`,
+  ].join("");
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/produk/[slug]">): Promise<Metadata> {
+  const product = await loadProduct(params);
+  const title = fullName(product);
+  const description = describe(product);
+  const url = `/produk/${product.slug}`;
+  const photos = getProductPhotos(product.slug);
+
   return {
-    title: fullName(product),
-    description: [
-      `${fullName(product)}: `,
-      aromas.length > 0 ? `wangi ${aromas.join(" dan ")}, ` : "",
-      "diracik per ml setelah kamu memesan. ",
-      sizes.length > 0 ? `Ukuran ${orList(sizes)} ml, ` : "",
-      `${price}.`,
-    ].join(""),
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      ...OPEN_GRAPH,
+      title,
+      description,
+      url,
+      images: photos
+        ? {
+            url: photos.card,
+            width: 800,
+            height: 800,
+            alt: photos.detail
+              ? `Poster ${title}: botol-botol Station Parfume di atas nampan kayu`
+              : `Foto ${title}`,
+          }
+        : DEFAULT_OG_IMAGE,
+    },
+    twitter: { card: photos ? "summary" : "summary_large_image" },
   };
 }
 
@@ -78,9 +119,37 @@ export default async function ProductPage({
   // products (no size or blend) and for a perfume with nothing to sell.
   const selection =
     product.kind === "perfume" ? defaultSelection(product) : null;
+  const photos = getProductPhotos(product.slug);
 
   return (
     <div className="mx-auto w-full max-w-330 px-5 pt-8 pb-24 min-[980px]:px-10 min-[980px]:pt-12 min-[980px]:pb-32">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd({
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: fullName(product),
+          description: describe(product),
+          url: absoluteUrl(`/produk/${product.slug}`),
+          sku: String(product.id),
+          brand: { "@type": "Brand", name: SITE_NAME },
+          image: photos
+            ? [photos.card, ...(photos.detail ? [photos.detail] : [])].map(
+                (photo) => absoluteUrl(photo),
+              )
+            : undefined,
+          offers: {
+            "@type": "AggregateOffer",
+            priceCurrency: "IDR",
+            lowPrice: product.price_min,
+            highPrice: product.price_max,
+            offerCount: product.variants.length,
+            availability: product.in_stock
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
+          },
+        })}
+      />
       <nav aria-label="Breadcrumb">
         <Typography
           as="ol"
@@ -122,6 +191,8 @@ export default async function ProductPage({
           <ProductGallery
             photos={galleryPhotos(product)}
             fallback={product.category?.name ?? product.name}
+            inspiredBy={product.inspired_by}
+            inspiredPhoto={getInspiredPhoto(product.slug)}
           />
         </div>
 

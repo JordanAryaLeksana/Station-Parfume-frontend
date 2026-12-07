@@ -63,7 +63,7 @@ A link to `/login` (or `/daftar`) can say where to go afterwards, and what to pu
 | `next`       | The page to return to. Only a path on this site is used, never `/login` or `/daftar`; anything else goes to `/akun` (`safeNext` in `src/features/auth/return-to.ts`). |
 | `add`, `qty` | A variant id and a quantity (1 to 20) to add to the bag once signed in.                                                                                               |
 
-The "Masukkan ke tas" link a guest sees on a product page is built this way: `/login?next=/produk/abu-pinus&add=603&qty=2`.
+The "Masukkan ke tas" link a guest sees on a product page is built this way: `/login?next=/produk/aigner-black&add=603&qty=2`.
 
 `useFinishLogin` does the rest: it adds the item, then goes to `next`.
 

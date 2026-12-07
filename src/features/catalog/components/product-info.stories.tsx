@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import {
-  emasAlmondDetail,
+  bacaratExclusiveDetail,
   kasturiKijangDetail,
   parfumMobilDetail,
 } from "./product-detail-fixtures";
@@ -36,8 +36,9 @@ type Story = StoryObj<typeof meta>;
 export const Perfume: Story = { args: { product: kasturiKijangDetail } };
 
 /** Sweet and Fresh, without Untuk and Cocok untuk: those rows are left out
- * when the owner has not filled them in. */
-export const Exclusive: Story = { args: { product: emasAlmondDetail } };
+ * when the owner has not filled them in. It has `inspired_by`, so the first
+ * row names that perfume. */
+export const Exclusive: Story = { args: { product: bacaratExclusiveDetail } };
 
 /** A general product: shipping only, and "dikemas" instead of "diracik". */
 export const General: Story = { args: { product: parfumMobilDetail } };

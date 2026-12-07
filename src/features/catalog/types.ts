@@ -33,6 +33,7 @@ export type ProductCard = {
   name: string;
   slug: string;
   grade?: Grade;
+  inspired_by?: string;
   audience?: Audience;
   occasions?: Occasion[];
   note_primary?: string;

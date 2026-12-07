@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   title: "Koleksi",
   description:
     "Semua wangi Station Parfume, diracik per ml setelah kamu memesan: pilih dari aromanya, grade Regular atau Exclusive, atau cari namanya.",
+  alternates: { canonical: "/koleksi" },
 };
 
 export default async function KoleksiPage({
@@ -101,7 +102,7 @@ export default async function KoleksiPage({
               className="mt-3 max-w-[46ch] text-muted-foreground"
             >
               {filters.q
-                ? `Setiap wangi di sini memakai nama racikan kami sendiri. Kalau “${filters.q}” parfum favoritmu, tanya peracik kami, kami carikan yang paling mirip.`
+                ? `Kalau “${filters.q}” parfum favoritmu, coba ejaan lain, atau tanya peracik kami: kami carikan racikan yang paling mirip.`
                 : filterCount > 0
                   ? "Coba lepas beberapa filter di atas, atau mulai lagi dari semua koleksi."
                   : "Coba kata lain, atau lihat semua wangi di koleksi."}
