@@ -66,8 +66,9 @@ export default function HomeFaq({
       question: "Bisa cari yang mirip dengan parfum favoritku?",
       answer: (
         <p>
-          Bisa. Setiap wangi di sini memakai nama racikan kami sendiri. Sebutkan
-          parfum favoritmu, peracik kami carikan yang paling mirip lalu mengirim
+          Bisa. Banyak wangi kami memakai nama parfum yang menginspirasinya,
+          dengan tulisan “Inspired by” di fotonya. Kalau favoritmu belum ada,
+          sebutkan ke peracik kami, kami carikan yang paling mirip lalu mengirim
           nomor dan link-nya.{" "}
           {similarHref && (
             <a

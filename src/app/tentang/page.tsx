@@ -32,8 +32,8 @@ const PRINCIPLES = [
     body: "Ada tiga ukuran, yaitu 20, 30, dan 50 ml, dan dua racikan: murni (bibit) yang pekat, atau campur (parfum) yang siap disemprot.",
   },
   {
-    title: "Nama racikan sendiri",
-    body: "Setiap wangi punya nama dan nomor atelier sendiri. Kalau kamu mencari yang mirip parfum favoritmu, sebutkan ke peracik lewat WhatsApp.",
+    title: "Terbuka soal acuan wangi",
+    body: "Banyak wangi kami terinspirasi dari parfum yang sudah dikenal, dan itu kami tulis terang-terangan: “Inspired by”. Isinya kami racik sendiri setelah kamu memesan.",
   },
 ];
 

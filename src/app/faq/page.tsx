@@ -77,12 +77,24 @@ const GROUPS: { id: string; title: string; questions: Question[] }[] = [
         ),
       },
       {
+        question: "Apa arti “Inspired by” di foto wangi?",
+        answer: (
+          <p>
+            Itu parfum yang menjadi acuan wanginya. Wanginya kami racik sendiri
+            setelah kamu memesan, dan kamu menerimanya dalam botol Station
+            Parfume.
+          </p>
+        ),
+      },
+      {
         question: "Bisa cari yang mirip dengan parfum favoritku?",
         answer: (
           <p>
-            Bisa. Setiap wangi di sini memakai nama racikan kami sendiri.
-            Sebutkan parfum favoritmu, peracik kami carikan yang paling mirip
-            lalu mengirim nomor dan link-nya.{" "}
+            Bisa. Ketik nama parfum favoritmu di kotak cari{" "}
+            <Link href="/koleksi">koleksi</Link>: banyak wangi kami memakai nama
+            parfum yang menginspirasinya. Kalau belum ketemu, sebutkan ke
+            peracik kami, kami carikan yang paling mirip lalu mengirim nomor dan
+            link-nya.{" "}
             <WhatsAppLink href={similarHref}>Tanya di WhatsApp</WhatsAppLink>
           </p>
         ),

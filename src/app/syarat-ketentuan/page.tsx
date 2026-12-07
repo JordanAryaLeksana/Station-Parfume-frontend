@@ -67,14 +67,21 @@ const SECTIONS = [
           pilihanmu saat memesan.
         </p>
         <ul>
-          <li>Nama setiap wangi adalah nama racikan kami sendiri.</li>
+          <li>
+            Semua wangi di website ini racikan Station Parfume sendiri. Nama
+            parfum atau merek lain pada sebuah wangi, termasuk tulisan “Inspired
+            by”, menunjukkan acuan wanginya. Station Parfume tidak berafiliasi
+            dengan pemilik merek tersebut.
+          </li>
           <li>
             Keterangan aroma membantu menggambarkan wanginya. Kesan wangi di
             kulit tiap orang bisa berbeda.
           </li>
           <li>
-            Foto menunjukkan botol Station Parfume. Warna di layar bisa sedikit
-            berbeda dari aslinya.
+            Foto menunjukkan botol Station Parfume, dan botol itulah yang kamu
+            terima. Warna di layar bisa sedikit berbeda dari aslinya. Foto botol
+            parfum lain di samping tulisan “Inspired by” menunjukkan acuan
+            wanginya.
           </li>
         </ul>
       </>
