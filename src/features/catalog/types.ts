@@ -66,6 +66,7 @@ export type Scent = {
   price_per_ml_campur: number | null;
   sort_order: number;
   is_active: boolean;
+  out_of_stock: boolean;
   created_at: string;
   updated_at: string;
 };

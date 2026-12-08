@@ -6,6 +6,7 @@ import type { ProductDetail } from "@/features/catalog/types";
 import {
   bacaratExclusiveDetail,
   kasturiKijangDetail,
+  kasturiKijangSoldOutDetail,
 } from "./product-detail-fixtures";
 import ProductPurchase from "./product-purchase";
 
@@ -57,6 +58,16 @@ export const Exclusive: Story = {
   args: {
     product: bacaratExclusiveDetail,
     initialSelection: opening(bacaratExclusiveDetail),
+  },
+};
+
+/** The bibit ran out and the staff marked it on /admin/produk. The page
+ * stays: the sizes, the blends and the nota still show the price, the bag
+ * button reads "Stok habis" and the WhatsApp link asks when it is back. */
+export const OutOfStock: Story = {
+  args: {
+    product: kasturiKijangSoldOutDetail,
+    initialSelection: opening(kasturiKijangSoldOutDetail),
   },
 };
 

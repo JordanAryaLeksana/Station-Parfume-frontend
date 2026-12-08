@@ -72,28 +72,43 @@ export default function ProductPurchase({
     addToBag.mutate({ variantId: variant.id, quantity });
   }
 
-  const total = variant ? variant.price * quantity : null;
-  const bagHref = variant
-    ? `/login?${new URLSearchParams({
-        next: `/produk/${product.slug}`,
-        add: String(variant.id),
-        qty: String(quantity),
-      })}`
-    : null;
+  const inStock = Boolean(variant?.in_stock);
+  const price = variant ? variant.price * quantity : null;
+  const total = inStock ? price : null;
+  const bagHref =
+    variant && inStock
+      ? `/login?${new URLSearchParams({
+          next: `/produk/${product.slug}`,
+          add: String(variant.id),
+          qty: String(quantity),
+        })}`
+      : null;
 
-  const waMessage = `Halo, saya mau tanya tentang ${product.name} ${chosenSize?.label}, ${BLENDS[selection.concentration].name}, ${quantity} botol.`;
+  const waMessage =
+    variant && !inStock
+      ? `Halo, apakah ${product.name} tersedia lagi?`
+      : `Halo, saya mau tanya tentang ${product.name} ${chosenSize?.label}, ${BLENDS[selection.concentration].name}, ${quantity} botol.`;
   const waUrl = whatsappUrl(waMessage);
 
   return (
     <div className="mt-8">
-      <Typography
-        variant="price-lg"
-        aria-live="polite"
-        aria-atomic
-        className="text-gold-accent"
-      >
-        {variant ? formatRupiah(variant.price) : "—"}
-      </Typography>
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+        <Typography
+          variant="price-lg"
+          aria-live="polite"
+          aria-atomic
+          className={
+            variant && !inStock ? "text-foreground" : "text-gold-accent"
+          }
+        >
+          {variant ? formatRupiah(variant.price) : "—"}
+        </Typography>
+        {variant && !inStock && (
+          <Typography as="span" variant="label">
+            Stok habis
+          </Typography>
+        )}
+      </div>
       {breakdown && (
         <Typography
           variant="caption"
@@ -195,7 +210,7 @@ export default function ProductPurchase({
         concentration={selection.concentration}
         breakdown={breakdown}
         quantity={quantity}
-        total={total}
+        total={price}
       />
 
       {/* The quantity and the bag button share one row. */}
@@ -203,12 +218,14 @@ export default function ProductPurchase({
         <QuantityStepper
           quantity={quantity}
           max={MAX_QUANTITY}
+          disabled={!inStock}
           onDecrease={decrease}
           onIncrease={increase}
         />
         <BagButton
           href={bagHref}
           total={total}
+          unavailable={variant ? "Stok habis" : undefined}
           onAdd={session.data ? add : undefined}
           pending={addToBag.isPending}
         />
@@ -216,7 +233,9 @@ export default function ProductPurchase({
       <BagStatus added={addToBag.isSuccess} error={addToBag.error} />
 
       <WhatsAppLink href={waUrl}>
-        Tanya peracik soal wangi ini di WhatsApp
+        {variant && !inStock
+          ? "Tanya stok di WhatsApp"
+          : "Tanya peracik soal wangi ini di WhatsApp"}
       </WhatsAppLink>
 
       <Assurances prepared="Diracik" />
