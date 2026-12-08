@@ -379,6 +379,9 @@ export async function checkEndpoints({ app, backend, check }) {
     response.status === 200,
   );
 
+  response = await page("/admin/stok", "session=x");
+  check("/admin/stok with a session cookie is served", response.status === 200);
+
   response = await page("/pembayaran?order=SP26113020D94C86");
   check(
     "/pembayaran without a session redirects to /login and keeps the order",
@@ -390,6 +393,12 @@ export async function checkEndpoints({ app, backend, check }) {
   check(
     "/admin/pesanan without a session redirects to /login",
     redirectsTo(response, "/login") && nextOf(response) === "/admin/pesanan",
+  );
+
+  response = await page("/admin/stok");
+  check(
+    "/admin/stok without a session redirects to /login",
+    redirectsTo(response, "/login") && nextOf(response) === "/admin/stok",
   );
 
   response = await page("/login", "session=x");
