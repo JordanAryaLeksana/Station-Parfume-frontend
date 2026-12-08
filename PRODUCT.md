@@ -58,7 +58,10 @@ Success means:
   - **Ambil di toko:** free, for anyone.
   - **A refused COD parcel** comes back to the shop. It is re-sent once the buyer pays the shipping over WhatsApp, or the money is refunded minus the round-trip shipping.
 - **WhatsApp** is the main channel for questions to the blender, and the shop's WhatsApp Business number carries the order messages (payment confirmation, tracking number, ready for pickup) as prefilled wa.me links. Automatic messages through the WhatsApp Cloud API come later.
-- **Staff pages.** `/admin/pesanan` ("Pesanan masuk") is where the owner and staff handle orders from a phone. The catalog is still managed through the backend.
+- **Staff pages.** The shop uses two staff roles, owner and admin. They do the same work; only the owner manages admin accounts. (The backend also knows `warehouse` and `cs`; the website never offers them.)
+  - `/admin/pesanan` ("Pesanan masuk") is where they handle orders from a phone.
+  - `/admin/stok` ("Stok") is where they record the stock of the general products: goods in, goods out, or a recount, each kept in a history with who did it. Perfume has no stock number, because it is blended after the order.
+  - Prices, product texts and accounts are still managed through the backend until their admin pages exist.
 - **Info and legal pages (drafts, 7 Dec 2026).** `/tentang`, `/kontak`, `/faq`, `/pengiriman`, `/pengembalian`, `/syarat-ketentuan` and `/kebijakan-privasi` exist and describe what the website does today. The owner has not reviewed them yet. The rules they state:
   - **Cancelling.** The buyer can cancel only while the order is unpaid. After payment only the shop can cancel, and only while the perfume has not been blended.
   - **Blended perfume.** No exchange or return for a change of mind or a scent that doesn't suit the buyer, because every bottle is blended for one order.

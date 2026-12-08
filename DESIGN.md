@@ -467,6 +467,24 @@ An Operate surface for the owner's phone: familiar controls, the sans for all da
   - WhatsApp links with the message prefilled: "Kirim resi via WA", "Kabari siap diambil via WA", "Chat pembeli".
   - Then Pengiriman with Salin alamat, the items, each payment attempt in a thin-bordered box, and Riwayat with the time, the event and who did it.
 - **Copy button** (`components/shared/copy-button.tsx`): a small line button that reads "Tersalin" for 2 seconds and asks to copy by hand when the browser refuses.
+- **Form box** (`components/shared/form-box.tsx`): the box every staff form opens in, shared by the order actions and the stock form. A thin border on the card surface with 20px padding, the title in body semibold, one muted caption line that says what saving does, then the form. `FormButtons` is its closing row: the 54px submit button (it reads "Menyimpan…" while saving) and a ghost "Tutup"; stacked on phones, side by side from 560px.
+
+### Staff Menu and Stock (Stok)
+
+The same Operate rules as the staff orders: the sans for all data, rows under thin rules, forms in place.
+
+- **Staff menu** (`features/auth/staff-nav.tsx`, placed by `app/admin/layout.tsx`): one link per area the account may open, above the page title on every `/admin` page.
+  - Label text (uppercase, 11px) under a thin rule, 44px tall. The current area is in the foreground color with a 2px gold underline; the others are muted.
+  - It speaks in the header's uppercase voice so it reads as navigation, apart from the status tabs of the orders page (sentence case, primary underline, counts).
+  - The areas and the roles that may open each are listed in `features/auth/roles.ts`. An account with a single area gets no menu.
+- **Stock** (`/admin/stok`, `features/staff-stock`): the items whose stock is counted (general products), in one column at most 48rem wide.
+  - **Filter:** a 48px search field that filters while typing, and a "Hanya yang habis" checkbox. Under them a caption with the totals and "Muat ulang". Changing the search or the checkbox closes an open form.
+  - **List** (`stock-list.tsx`): the column titles "Barang" and "Stok di toko" in muted label text, then one block per product under a full-width rule. A product with one unnamed choice is a single row with its name in body semibold. A product with several choices has its name as a heading with "n pilihan" in caption, and one row per choice, inset 16px so its rules are shorter than the product's.
+  - **Row:** a button that opens and closes. The name, then the number on the shelf in price text, or "Habis" in gold label text when it is 0, then a chevron that turns when open. A muted caption under the name says how much is held by unpaid orders and how much can still be bought, or why the item is not sold on the website (draft, no price, switched off).
+  - **Form** (`stock-adjust-form.tsx`): opens in the form box under the row, with the cursor already in the quantity field. Three choice boxes in one row ("Barang masuk", "Barang keluar", "Hitung ulang"; their labels take two lines below 560px), one muted line that explains the chosen one, the quantity (160px wide) with a live line under it ("Stok tercatat 12, jadi 17."), an optional one-line note, then "Simpan stok" and "Tutup".
+  - **After saving:** the form closes, focus returns to the row, and a caption with a small gold check under the row says what the stock is now. Under "Hanya yang habis" that row stays in view until the next row is opened.
+  - **Riwayat** (`stock-history.tsx`), under the form: the last 20 changes. The time in muted caption (a 10rem column from 560px), what happened in body with the signed amount in price text on the right, then "Stok jadi n", who did it ("oleh kamu" or "oleh staf lain") and the note in muted caption.
+  - **States:** loading shows five pulsing bars; a failed load says so with "Coba lagi"; a failed reload turns the totals caption into a Danger line; a search without a result repeats what was searched.
 
 ### Info Pages
 

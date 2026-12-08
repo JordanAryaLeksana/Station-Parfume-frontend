@@ -52,7 +52,7 @@ const { data: session, isPending } = useSession();
 
 `src/features/auth/account-view.tsx` (the `/akun` page) is the example.
 
-The proxy does not look at roles. Hiding a page from a role is done in the page with `session.user.role`, and the backend must still refuse the request.
+The proxy does not look at roles. Hiding a page from a role is done in the page with `session.user.role`, and the backend must still refuse the request. The role checks of the staff pages (`isStaff`, `isManager`) and the list of areas behind the menu of `/admin` are in `src/features/auth/roles.ts`.
 
 ## Signing in
 
