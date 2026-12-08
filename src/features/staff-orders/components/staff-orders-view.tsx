@@ -9,14 +9,10 @@ import Typography from "@/components/shared/typography";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useSession } from "@/features/auth/api";
+import { isStaff } from "@/features/auth/roles";
 import { getHttpErrorDetails } from "@/lib/axios";
 
-import {
-  isStaff,
-  STAFF_PAGE_SIZE,
-  useStaffOrderCounts,
-  useStaffOrders,
-} from "../api";
+import { STAFF_PAGE_SIZE, useStaffOrderCounts, useStaffOrders } from "../api";
 import { EMPTY_TAB_TEXT, STAFF_TABS } from "../labels";
 import StaffOrderCard from "./staff-order-card";
 

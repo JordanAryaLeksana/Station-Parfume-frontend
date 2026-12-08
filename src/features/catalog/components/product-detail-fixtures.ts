@@ -40,6 +40,7 @@ export const kasturiKijangDetail: ProductDetail = {
       price_per_ml_campur: 1500,
       sort_order: 0,
       is_active: true,
+      out_of_stock: false,
       created_at: "2026-11-21T19:16:15.609211+07:00",
       updated_at: "2026-11-21T19:16:15.609211+07:00",
     },
@@ -188,6 +189,7 @@ export const bacaratExclusiveDetail: ProductDetail = {
       price_per_ml_campur: 3000,
       sort_order: 0,
       is_active: true,
+      out_of_stock: false,
       created_at: "2026-11-21T19:16:15.573046+07:00",
       updated_at: "2026-11-21T19:16:15.573046+07:00",
     },
@@ -469,4 +471,17 @@ export const botolSprayDetail: ProductDetail = {
       available: 0,
     },
   ],
+};
+
+export const kasturiKijangSoldOutDetail: ProductDetail = {
+  ...kasturiKijangDetail,
+  in_stock: false,
+  scent_options: kasturiKijangDetail.scent_options.map((scent) => ({
+    ...scent,
+    out_of_stock: true,
+  })),
+  variants: kasturiKijangDetail.variants.map((variant) => ({
+    ...variant,
+    in_stock: false,
+  })),
 };

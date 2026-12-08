@@ -1,4 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import axios from "axios";
 
 import { apiClient } from "@/lib/axios";
 import type { QueryConfig } from "@/lib/query-client";
@@ -110,4 +111,15 @@ export function useCategories({ queryConfig }: UseCategoriesOptions = {}) {
     ...getCategoriesQueryOptions(),
     ...queryConfig,
   });
+}
+
+// Refresh Storefront Cache
+export async function refreshCatalog(): Promise<boolean> {
+  try {
+    await axios.post("/api/catalog/refresh", null, { timeout: 10_000 });
+
+    return true;
+  } catch {
+    return false;
+  }
 }

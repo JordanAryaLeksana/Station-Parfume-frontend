@@ -7,9 +7,10 @@ import { ArrowRightIcon } from "lucide-react";
 import Typography from "@/components/shared/typography";
 import { Button } from "@/components/ui/button";
 import { useLogout, useSession } from "@/features/auth/api";
+import { isStaff } from "@/features/auth/roles";
 import { useCart } from "@/features/cart/api";
 import { useOrders } from "@/features/order/api";
-import { isStaff, useStaffOrderCounts } from "@/features/staff-orders/api";
+import { useStaffOrderCounts } from "@/features/staff-orders/api";
 
 const ROW =
   "group flex items-center justify-between gap-4 border-b border-border py-4 transition-colors hover:text-gold-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";

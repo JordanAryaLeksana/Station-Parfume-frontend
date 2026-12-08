@@ -1,0 +1,157 @@
+import { BLEND_ORDER } from "@/features/catalog/blends";
+import type { Grade, Scent, Size } from "@/features/catalog/types";
+
+import {
+  commonPriceLines,
+  formulaPrice,
+  perfumePriceLines,
+  perfumeRows,
+  rateOf,
+  rateTiers,
+  type PriceLine,
+} from "../labels";
+import type { PerfumeRow, StaffProduct, StaffProductDetail } from "../types";
+
+const STAMP = "2026-11-21T19:16:15.552335+07:00";
+
+function size(id: number, volume: number): Size {
+  return {
+    id,
+    label: `${volume} ml`,
+    volume_ml: volume,
+    bottle_price: 5000,
+    weight_gram: 0,
+    is_default: true,
+    sort_order: id,
+    is_active: true,
+    created_at: STAMP,
+    updated_at: STAMP,
+  };
+}
+
+function perfume(
+  id: number,
+  name: string,
+  murni: number | null,
+  campur: number | null,
+  scent: Partial<Scent> = {},
+  grade: Grade = "regular",
+): StaffProduct {
+  const code = name.toLowerCase().replaceAll(" ", "-");
+
+  return {
+    id,
+    kind: "perfume",
+    code,
+    name,
+    slug: code,
+    grade,
+    status: "active",
+    sort_order: id,
+    scents: [
+      {
+        id: id + 100,
+        product_id: id,
+        code,
+        name,
+        price_per_ml_murni: murni,
+        price_per_ml_campur: campur,
+        sort_order: 0,
+        is_active: true,
+        out_of_stock: false,
+        created_at: STAMP,
+        updated_at: STAMP,
+        ...scent,
+      },
+    ],
+  };
+}
+
+function detail({ product, scent }: PerfumeRow): StaffProductDetail {
+  return {
+    ...product,
+    sizes: [],
+    variants: staffSizes.flatMap((bottle) =>
+      BLEND_ORDER.map((concentration, index) => {
+        const rate = rateOf(scent, concentration);
+
+        return {
+          id: bottle.id * 10 + index,
+          scent_id: scent.id,
+          size_id: bottle.id,
+          size: bottle,
+          concentration,
+          code: `${scent.code}-${bottle.volume_ml}-${concentration}`,
+          price: null,
+          list_price: rate === null ? null : formulaPrice(rate, bottle),
+          is_active: true,
+          sort_order: bottle.id * 10 + index,
+        };
+      }),
+    ),
+  };
+}
+
+export const staffSizes: Size[] = [size(4, 20), size(5, 30), size(6, 50)];
+
+export const staffPerfumes: StaffProduct[] = [
+  perfume(201, "1000 Bunga", 4000, 1500),
+  perfume(202, "Aquakiss", 5000, 3000, {}, "exclusive"),
+  perfume(203, "Cuddle", 3000, 1500),
+  { ...perfume(204, "Greentea", null, null), status: "draft" },
+  perfume(205, "Kasturi Kijang", 4000, 1500),
+  perfume(206, "Lavender", 3000, 1500, { out_of_stock: true }),
+  perfume(207, "Strawberry", 3000, 1500),
+  perfume(208, "Vanilla Ice", 3000, 1500),
+];
+
+export const staffPerfumeRows = perfumeRows(staffPerfumes);
+
+export const staffRateTiers = rateTiers(staffPerfumeRows);
+
+export const kasturiRow = staffPerfumeRows[4];
+
+export const kasturiDetail = detail(kasturiRow);
+
+export const lavenderRow = staffPerfumeRows[5];
+
+export const lavenderDetail = detail(lavenderRow);
+
+export const greenteaRow = staffPerfumeRows[3];
+
+export const greenteaDetail = detail(greenteaRow);
+
+export const kasturiPriceLines = perfumePriceLines(
+  kasturiDetail,
+  kasturiRow.scent.id,
+  {},
+);
+
+export const kasturiRaisedPriceLines = perfumePriceLines(
+  kasturiDetail,
+  kasturiRow.scent.id,
+  { murni: 4500, campur: 2000 },
+);
+
+export const specialPriceLines: PriceLine[] = [
+  {
+    size: staffSizes[0],
+    cells: { campur: { now: 35000, next: 45000, special: false } },
+  },
+  {
+    size: staffSizes[1],
+    cells: {
+      campur: { now: 45000, next: 45000, special: true },
+      murni: { now: 125000, next: 140000, special: false },
+    },
+  },
+  {
+    size: staffSizes[2],
+    cells: {
+      campur: { now: 80000, next: 105000, special: false },
+      murni: { now: 205000, next: 230000, special: false },
+    },
+  },
+];
+
+export const bulkPriceLines = commonPriceLines(staffSizes, { campur: 2000 });

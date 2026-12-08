@@ -52,7 +52,7 @@ const { data: session, isPending } = useSession();
 
 `src/features/auth/account-view.tsx` (the `/akun` page) is the example.
 
-The proxy does not look at roles. Hiding a page from a role is done in the page with `session.user.role`, and the backend must still refuse the request.
+The proxy does not look at roles. Hiding a page from a role is done in the page with `session.user.role`, and the backend must still refuse the request. The role checks of the staff pages (`isStaff`, `isManager`) and the list of areas behind the menu of `/admin` are in `src/features/auth/roles.ts`.
 
 ## Signing in
 
@@ -110,6 +110,28 @@ return (
 ```
 
 `useLogout` revokes the tokens, tells the other tabs, and ends with a full page load to `/login`. Do not replace that with `router.push`: the full load is what clears the token, the cached responses, and the stores from memory.
+
+## The session in a route of this app
+
+A route handler that must know who is calling does not trust the cookie. The cookie is not signed, so the role in it can be edited. The route reads the stored access token and lets the backend judge it:
+
+```ts
+import { getStoredAccessToken } from "@/features/auth/session";
+
+const accessToken = await getStoredAccessToken();
+
+if (!accessToken) {
+  return Response.json({ message: "No session" }, { status: 401 });
+}
+
+await apiClient.get("/admin/sizes", {
+  headers: { Authorization: `Bearer ${accessToken}` },
+});
+```
+
+`getStoredAccessToken` never renews the session. A refresh token works once, and the browser already renews it under a lock; a second renewal from the server would sign the visitor out. When the backend answers 401 or 403, pass that answer on.
+
+`src/app/api/catalog/refresh/route.ts` is the example: it clears the storefront's catalog cache, for staff only.
 
 ## Another backend
 

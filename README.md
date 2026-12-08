@@ -83,7 +83,7 @@ CI runs every check and both builds on every push to `main` and on pull requests
 
 ```
 src/app                 routes, layouts, and page composition
-src/features/<feature>  feature logic and components (auth, cart, catalog, home, info, order, staff-orders)
+src/features/<feature>  feature logic and components (auth, cart, catalog, home, info, order, staff-orders, staff-products, staff-stock)
 src/components/ui       UI primitives (shadcn/ui), each with its stories
 src/components/shared   shared UI compositions, each with its stories
 src/lib                 shared infrastructure (Axios, query client, env, fonts, WhatsApp link, site address)
@@ -189,6 +189,24 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
 - `/pembayaran?order=SP…`: where DOKU sends the buyer back (the backend's `CHECKOUT_SUCCESS_URL`). It calls `POST /orders/:id/pay/check` once, then reloads the order every 3 seconds for 2 minutes. Paid orders get "Konfirmasi ke WhatsApp toko".
 - `/admin/pesanan`: the staff orders ("Pesanan masuk") with tabs, search and the actions the server allows for the role (process, ship with tracking number, fix it, parcel returned, complete, cancel, refund, switch to pickup).
 - Order code lives in `src/features/order` (buyer) and `src/features/staff-orders` (staff). The report of stage 4, with every flow explained, is the "Laporan/Tahap 4" page in Storybook (`docs/tahap-4-pesanan.mdx`).
+
+## Staff pages
+
+- Every page under `/admin` shows the staff menu (`src/features/auth/staff-nav.tsx`). The areas and the roles that may open each are listed in `src/features/auth/roles.ts`: a new staff page is added there and then appears in the menu. The menu only hides; the backend decides what an account may do.
+- `/admin/pesanan`: see "Checkout and orders" above.
+- `/admin/stok`: the stock of the general products (the ones with `track_stock`), for owner and admin. Code: `src/features/staff-stock`.
+  - It reads `GET /admin/products`, then `GET /admin/products/:id` for each counted product, because only the detail carries the stock. With the 16 general products of the seed that is 17 requests per load.
+  - A change is saved with `POST /admin/inventory/adjustments`: "Barang masuk" and "Barang keluar" send `mode: "add"` (the server counts from its own latest number), "Hitung ulang" sends `mode: "set"`.
+  - The open item shows the last 20 entries of `GET /admin/inventory/movements`.
+- `/admin/produk`: the perfumes, for owner and admin. Code: `src/features/staff-products`.
+  - It reads `GET /admin/products` for the list, and `GET /admin/products/:id` for the open perfume, to show the price of every size.
+  - "Tandai bibit habis" and "Bibit sudah ada lagi" send `PATCH /admin/scents/:id` with `out_of_stock`. The perfume stays in the catalog and on its page with "Stok habis", and the backend refuses it in the bag and at checkout.
+  - The rates send the same request with `price_per_ml_murni` and `price_per_ml_campur`. "Ubah tarif banyak sekaligus" sends one request per ticked perfume, four at a time, and names the ones that failed so they can be saved again.
+  - A perfume that is a draft (`aktif = tidak` in the backend's `wangian.csv`) is not on the website, and filling in its rates does not publish it. Publishing is still done through the backend's seed file, not on this page.
+- After a change on `/admin/produk` the page calls `POST /api/catalog/refresh` (`src/app/api/catalog/refresh/route.ts`), which clears the storefront's catalog cache at once (`expireCatalog` in `src/features/catalog/server.ts`).
+  - The route works for staff only. It reads the access token from the session cookie and asks the backend (`GET /admin/sizes`) before it clears anything, because the cookie is not signed and its role cannot be trusted.
+  - It never renews the session, and refuses a request from another site.
+- Without that call the storefront keeps catalog data for a few minutes (`cacheLife("minutes")`), so a stock change from `/admin/stok` shows there a little later. The bag and the checkout always ask the backend.
 
 ## Info pages and SEO
 

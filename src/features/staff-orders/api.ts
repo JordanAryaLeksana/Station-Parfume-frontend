@@ -8,6 +8,7 @@ import {
 import { z } from "zod";
 
 import { useSession } from "@/features/auth/api";
+import { isStaff } from "@/features/auth/roles";
 import type { Envelope } from "@/features/catalog/types";
 import type { ShippingOption, ShippingPayment } from "@/features/order/types";
 import { apiClient, getHttpErrorDetails } from "@/lib/axios";
@@ -15,12 +16,6 @@ import { formatRupiah } from "@/lib/format";
 import type { MutationConfig, QueryConfig } from "@/lib/query-client";
 
 import type { OrderCounts, StaffOrder, StaffOrderPage } from "./types";
-
-export const STAFF_ROLES = ["owner", "admin", "warehouse", "cs"];
-
-export function isStaff(role?: string | null): boolean {
-  return Boolean(role && STAFF_ROLES.includes(role));
-}
 
 export const STAFF_PAGE_SIZE = 50;
 const REFRESH_EVERY_MS = 60_000;

@@ -363,6 +363,7 @@ The page of one product (`src/app/produk/[slug]/page.tsx`, parts in `src/feature
   - **Racikan:** two cards, each with the blend name and its alias in subtitle (Campur _parfum_, Murni _bibit_), a one-line description, and the rate per ml at the bottom.
   - Each group starts with its label on the left and the chosen value in gold italic subtitle on the right ("UKURAN ··· 30 ml"). The visible line is `aria-hidden`; a hidden legend names the group.
   - **Nota racik**, then the action row.
+  - **Bibit habis** (the shop marked the perfume's oil as run out, so no variant is `in_stock`): the price turns to the text color with "Stok habis" in label text beside it, as in the general panel. Size and blend can still be chosen and the nota keeps the price, so the buyer still sees what a bottle costs. The stepper and the bag button are switched off, and the WhatsApp link asks whether the perfume is available again.
 - **Buy panel, general product** (`general-purchase.tsx`): no size, blend or nota.
   - **Price** (`price-lg`, gold; in the text color with "Stok habis" in label text beside it when sold out, as on the card).
   - **Pilihan** (only when there is more than one variant and each has a label, e.g. the twelve car perfume scents): wrapping choice boxes, 40px tall, with the label in semibold caption. A box shows its own price only when the prices differ, and "habis" in italic only when some labels are in stock and others are not; when everything is sold out a hidden "(stok habis)" is read out instead.
@@ -467,6 +468,47 @@ An Operate surface for the owner's phone: familiar controls, the sans for all da
   - WhatsApp links with the message prefilled: "Kirim resi via WA", "Kabari siap diambil via WA", "Chat pembeli".
   - Then Pengiriman with Salin alamat, the items, each payment attempt in a thin-bordered box, and Riwayat with the time, the event and who did it.
 - **Copy button** (`components/shared/copy-button.tsx`): a small line button that reads "Tersalin" for 2 seconds and asks to copy by hand when the browser refuses.
+- **Form box** (`components/shared/form-box.tsx`): the box every staff form opens in, shared by the order actions, the stock form and the rate forms of the product page. A thin border on the card surface with 20px padding, the title in body semibold, one muted caption line that says what saving does, then the form. `FormButtons` is its closing row: the 54px submit button (it reads "Menyimpan…" while saving) and a ghost "Tutup"; stacked on phones, side by side from 560px.
+
+### Staff Menu and Stock (Stok)
+
+The same Operate rules as the staff orders: the sans for all data, rows under thin rules, forms in place.
+
+- **Staff menu** (`features/auth/staff-nav.tsx`, placed by `app/admin/layout.tsx`): one link per area the account may open, above the page title on every `/admin` page.
+  - Label text (uppercase, 11px) under a thin rule, 44px tall. The current area is in the foreground color with a 2px gold underline; the others are muted.
+  - It speaks in the header's uppercase voice so it reads as navigation, apart from the status tabs of the orders page (sentence case, primary underline, counts).
+  - The areas and the roles that may open each are listed in `features/auth/roles.ts`. An account with a single area gets no menu.
+- **Stock** (`/admin/stok`, `features/staff-stock`): the items whose stock is counted (general products), in one column at most 48rem wide.
+  - **Filter:** a 48px search field that filters while typing, and a "Hanya yang habis" checkbox. Under them a caption with the totals and "Muat ulang". Changing the search or the checkbox closes an open form.
+  - **List** (`stock-list.tsx`): the column titles "Barang" and "Stok di toko" in muted label text, then one block per product under a full-width rule. A product with one unnamed choice is a single row with its name in body semibold. A product with several choices has its name as a heading with "n pilihan" in caption, and one row per choice, inset 16px so its rules are shorter than the product's.
+  - **Row:** a button that opens and closes. The name, then the number on the shelf in price text, or "Habis" in gold label text when it is 0, then a chevron that turns when open. A muted caption under the name says how much is held by unpaid orders and how much can still be bought, or why the item is not sold on the website (draft, no price, switched off).
+  - **Form** (`stock-adjust-form.tsx`): opens in the form box under the row, with the cursor already in the quantity field. Three choice boxes in one row ("Barang masuk", "Barang keluar", "Hitung ulang"; their labels take two lines below 560px), one muted line that explains the chosen one, the quantity (160px wide) with a live line under it ("Stok tercatat 12, jadi 17."), an optional one-line note, then "Simpan stok" and "Tutup".
+  - **After saving:** the form closes, focus returns to the row, and a caption with a small gold check under the row says what the stock is now. Under "Hanya yang habis" that row stays in view until the next row is opened.
+  - **Riwayat** (`stock-history.tsx`), under the form: the last 20 changes. The time in muted caption (a 10rem column from 560px), what happened in body with the signed amount in price text on the right, then "Stok jadi n", who did it ("oleh kamu" or "oleh staf lain") and the note in muted caption.
+  - **States:** loading shows five pulsing bars; a failed load says so with "Coba lagi"; a failed reload turns the totals caption into a Danger line; a search without a result repeats what was searched.
+
+### Staff Products (Produk)
+
+`/admin/produk` (`features/staff-products`), for owner and admin: every perfume in one column at most 48rem wide, under the same Operate rules as the stock page.
+
+- **Filter:** a 48px search field that filters while typing, and a "Hanya yang bibitnya habis" checkbox. Under them a caption with the totals ("92 parfum · 2 bibit habis") and "Muat ulang". Changing either closes an open row.
+- **List** (`product-list.tsx`): one row per perfume under a thin rule.
+  - The name in body semibold, with "Exclusive" added for that grade, and "Bibit habis" in gold label text at the end of that line. Beside the name it leaves the caption its full width, so the rates stay on one line on a phone.
+  - The two rates in a muted caption ("Campur Rp1.500,00 · Murni Rp3.000,00 per ml", or "Belum ada tarif"), and a second muted caption when the perfume is not on the website: a draft, hidden, or no rates yet.
+  - A chevron on the right that turns when open.
+- **Panel** (`perfume-panel.tsx`), opens in place under the row:
+  - **Bibit:** the label, one body line that says what the website shows now ("Tersedia. Parfum ini bisa dibeli di website." or "Habis. Parfum ini tetap tampil di website dengan tanda “Stok habis” dan tidak bisa dibeli."), and one 54px line button, "Tandai bibit habis" or "Bibit sudah ada lagi". It saves at once, with no confirmation, because the same button undoes it.
+  - **Tarif per ml:** the form box with two number fields, side by side from 560px, Campur first (the order of the product page), then the price table, "Simpan tarif" and "Tutup". A rate is a whole number of rupiah from 1 to 100.000, and both are required.
+- **Price table** (`price-preview.tsx`): one row per bottle size and one right-aligned column per blend, titled in label text.
+  - It shows what a buyer pays and follows the fields as they are typed: a price that will change is in caption semibold with the present price struck through under it, and the title turns from "Harga di website" to "Harga di website setelah disimpan".
+  - A size with a special price says "harga khusus" and does not move with the rate. A blend that is not sold in a size shows a dash.
+- **Ubah tarif banyak sekaligus** (`bulk-rate-form.tsx`): a 54px line button above the list. It turns the rows into checkboxes and opens the form box above them.
+  - **Quick picks:** one box per group of perfumes that have the same rates now ("Campur Rp1.500,00 · Murni Rp3.000,00 per ml", "60 parfum"), solid in the primary color when all of its perfumes are ticked. They are buttons with `aria-pressed`.
+  - Then the count of ticked perfumes with up to six names and "Hapus semua centang", one optional field per blend ("Kosongkan kalau tidak diubah."), and "Simpan untuk n parfum". Once a rate is typed, the price table shows the sizes every perfume has, with "tidak berubah" under the blend that is left empty.
+  - A bar between thin rules stays at the bottom of the screen while the list scrolls. It repeats the count and has "Isi tarif baru", which brings the first rate field back into view with the cursor in it.
+  - While saving it counts ("Menyimpan 12 dari 60…"). When some fail, only those stay ticked and a Danger line says how many were saved, which failed and why.
+- **After saving:** the panel closes, focus returns to the row, and a caption with a small gold check under it says what was saved and whether the website has followed ("Website sudah mengikuti.", or "Website mengikuti dalam beberapa menit." when the storefront cache could not be cleared). Under "Hanya yang bibitnya habis" that row stays in view until another row is opened. After a change for many perfumes the caption sits under the "Ubah tarif banyak sekaligus" button, where the focus returns.
+- **States:** loading shows five pulsing bars; a failed load says so with "Coba lagi"; a failed reload turns the totals caption into a Danger line; a search without a result repeats what was searched.
 
 ### Info Pages
 
