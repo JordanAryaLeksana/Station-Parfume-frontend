@@ -1,12 +1,10 @@
 "use client";
 
-import type * as React from "react";
 import { useMemo } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch, type UseFormRegisterReturn } from "react-hook-form";
 
-import Typography from "@/components/shared/typography";
-import { Button } from "@/components/ui/button";
+import { FormBox, FormButtons } from "@/components/shared/form-box";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Field,
@@ -384,28 +382,6 @@ export function RefundForm({ order, pending, onSubmit, onClose }: FormProps) {
   );
 }
 
-function FormBox({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="mt-4 border border-border bg-card p-5">
-      <Typography variant="body" className="font-semibold">
-        {title}
-      </Typography>
-      <Typography variant="caption" className="mt-1 mb-5 text-muted-foreground">
-        {description}
-      </Typography>
-      {children}
-    </div>
-  );
-}
-
 function NoteField({
   register,
   error,
@@ -426,32 +402,5 @@ function NoteField({
       />
       {error && <FieldError>{error}</FieldError>}
     </Field>
-  );
-}
-
-function FormButtons({
-  pending,
-  submitLabel,
-  onClose,
-}: {
-  pending: boolean;
-  submitLabel: string;
-  onClose: () => void;
-}) {
-  return (
-    <div className="flex flex-col gap-3 min-[560px]:flex-row">
-      <Button type="submit" size="atelier" disabled={pending}>
-        {pending ? "Menyimpan…" : submitLabel}
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="atelier"
-        disabled={pending}
-        onClick={onClose}
-      >
-        Tutup
-      </Button>
-    </div>
   );
 }

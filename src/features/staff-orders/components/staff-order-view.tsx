@@ -6,12 +6,12 @@ import Link from "next/link";
 
 import Typography from "@/components/shared/typography";
 import { useSession } from "@/features/auth/api";
+import { isStaff } from "@/features/auth/roles";
 import { useShippingOptions } from "@/features/order/api";
 import { staffStatusLabel } from "@/features/order/status";
 import { getHttpErrorDetails } from "@/lib/axios";
 
 import {
-  isStaff,
   staffErrorMessage,
   useStaffAction,
   useStaffOrder,
