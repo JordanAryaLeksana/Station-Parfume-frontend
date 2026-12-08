@@ -1,4 +1,5 @@
-// A stand-in for the backend's auth endpoints, used by `npm run test:auth`.
+// A stand-in for the backend's auth endpoints and one staff-only endpoint,
+// used by `npm run test:auth`.
 // It mirrors the "Backend Contract" section of src/features/auth/session.ts:
 // keep the two in step when the contract changes.
 import { randomUUID } from "node:crypto";
@@ -8,6 +9,8 @@ export const credentials = {
   email: "jordan@example.com",
   password: "password123",
 };
+
+export const staffEmail = "staff@example.com";
 
 // Signing in with this email is answered with 429 and a Retry-After header.
 export const rateLimitedEmail = "limited@example.com";
@@ -23,13 +26,13 @@ const decode = (token) => {
   }
 };
 
-const sign = (type, lifetimeSeconds) =>
+const sign = (type, lifetimeSeconds, role = "user") =>
   [
     encode({ alg: "HS256", typ: "JWT" }),
     encode({
       sub: 7,
       email: credentials.email,
-      role: "user",
+      role,
       token_type: type,
       jti: randomUUID(),
       exp: Math.floor(Date.now() / 1000) + lifetimeSeconds,
@@ -106,18 +109,20 @@ export function startMockBackend() {
           return fail(401, "Email atau password salah");
         }
 
+        const role = body.email === staffEmail ? "admin" : "user";
+
         return send(200, {
           message: "User Logged In",
           data: {
             id: 7,
             name: "Jordan",
             email: body.email,
-            role: "user",
+            role,
             picture: "",
             provider: "local",
             sub: null,
-            access_token: sign("access", 900),
-            refresh_token: sign("refresh", 86400),
+            access_token: sign("access", 900, role),
+            refresh_token: sign("refresh", 86400, role),
           },
         });
       }
@@ -139,8 +144,8 @@ export function startMockBackend() {
         return send(200, {
           message: "Token Refreshed",
           data: {
-            access_token: sign("access", 900),
-            refresh_token: sign("refresh", 86400),
+            access_token: sign("access", 900, claims.role),
+            refresh_token: sign("refresh", 86400, claims.role),
           },
         });
       }
@@ -178,6 +183,20 @@ export function startMockBackend() {
         }
 
         return send(200, { message: "OK", data: { email: claims.email } });
+      }
+
+      if (request.method === "GET" && path === "/admin/sizes") {
+        const claims = decode(bearer(request));
+
+        if (claims?.token_type !== "access") {
+          return fail(401, "Invalid token");
+        }
+
+        if (claims.role === "user") {
+          return fail(403, "Forbidden");
+        }
+
+        return send(200, { message: "OK", data: [] });
       }
 
       return fail(404, "Not found");

@@ -1,11 +1,15 @@
 import axios from "axios";
-import { cacheLife, cacheTag } from "next/cache";
+import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 
 import { getProductDetail, getProducts, type ProductQuery } from "./api";
 import type { ProductCard, ProductDetail } from "./types";
 
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const MAX_SLUG_LENGTH = 100;
+
+export function expireCatalog() {
+  revalidateTag("catalog", { expire: 0 });
+}
 
 export async function listProducts(
   query: ProductQuery = {},

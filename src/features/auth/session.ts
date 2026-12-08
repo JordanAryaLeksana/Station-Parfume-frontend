@@ -4,7 +4,8 @@ import { apiClient, getHttpErrorDetails } from "@/lib/axios";
 
 import type { Session, User } from "./api";
 
-// Server only: used by src/app/api/auth/[action]/route.ts and src/proxy.ts.
+// Server only: used by src/app/api/auth/[action]/route.ts,
+// src/app/api/catalog/refresh/route.ts and src/proxy.ts.
 
 // Session Cookie
 // Holds both tokens and a snapshot of the user. It is httpOnly, so JavaScript
@@ -241,6 +242,10 @@ export async function refresh(): Promise<Session | null> {
   const stored = await readSession();
 
   return stored ? renewSession(stored) : null;
+}
+
+export async function getStoredAccessToken(): Promise<string | null> {
+  return (await readSession())?.accessToken || null;
 }
 
 async function renewSession(stored: StoredSession): Promise<Session> {

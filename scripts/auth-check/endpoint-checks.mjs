@@ -1,6 +1,7 @@
-// Checks for the session endpoints (src/app/api/auth/[action]/route.ts) and
-// the route protection in src/proxy.ts, run against the mock backend.
-import { credentials, rateLimitedEmail } from "./mock-backend.mjs";
+// Checks for the session endpoints (src/app/api/auth/[action]/route.ts), the
+// storefront cache refresh (src/app/api/catalog/refresh/route.ts) and the
+// route protection in src/proxy.ts, run against the mock backend.
+import { credentials, rateLimitedEmail, staffEmail } from "./mock-backend.mjs";
 
 export async function checkEndpoints({ app, backend, check }) {
   const sessionCookie = (response) =>
@@ -319,6 +320,76 @@ export async function checkEndpoints({ app, backend, check }) {
       .every((entry) => entry.forwardedFor),
   );
 
+  // Storefront cache refresh
+  const refreshCatalog = ({ cookie, headers } = {}) =>
+    fetch(`${app}/api/catalog/refresh`, {
+      method: "POST",
+      redirect: "manual",
+      headers: { ...(cookie ? { cookie } : {}), ...headers },
+    });
+
+  mark = backend.log.length;
+  response = await refreshCatalog();
+  check(
+    "catalog refresh without a session is a 401 and asks the backend nothing",
+    response.status === 401 && backend.log.length === mark,
+  );
+
+  response = await post("login", { body: credentials });
+
+  const buyerCookie = cookiePair(sessionCookie(response));
+
+  mark = backend.log.length;
+  response = await refreshCatalog({ cookie: buyerCookie });
+  check(
+    "catalog refresh by a buyer returns the backend's 403 and keeps the session as it is",
+    response.status === 403 &&
+      sessionCookie(response) === null &&
+      backendCallsSince(mark) === "/admin/sizes:403",
+  );
+
+  response = await post("login", {
+    body: { ...credentials, email: staffEmail },
+  });
+
+  const staffCookie = cookiePair(sessionCookie(response));
+
+  mark = backend.log.length;
+  response = await refreshCatalog({ cookie: staffCookie });
+  check(
+    "catalog refresh by staff is a 204 after one check at the backend",
+    response.status === 204 &&
+      sessionCookie(response) === null &&
+      backendCallsSince(mark) === "/admin/sizes:200",
+  );
+
+  mark = backend.log.length;
+  response = await refreshCatalog({
+    cookie: writeCookie({
+      ...readCookie(staffCookie),
+      accessToken: "expired",
+    }),
+  });
+  check(
+    "catalog refresh with a stale access token returns the backend's 401 without renewing the session",
+    response.status === 401 &&
+      sessionCookie(response) === null &&
+      backendCallsSince(mark) === "/admin/sizes:401",
+  );
+
+  mark = backend.log.length;
+  response = await refreshCatalog({
+    cookie: staffCookie,
+    headers: { "sec-fetch-site": "cross-site" },
+  });
+  check(
+    "a cross-site catalog refresh is a 403 and asks the backend nothing",
+    response.status === 403 && backend.log.length === mark,
+  );
+
+  response = await fetch(`${app}/api/catalog/refresh`);
+  check("GET on the catalog refresh is a 405", response.status === 405);
+
   // Route protection
   const page = (path, cookie) =>
     fetch(`${app}${path}`, {
@@ -382,6 +453,12 @@ export async function checkEndpoints({ app, backend, check }) {
   response = await page("/admin/stok", "session=x");
   check("/admin/stok with a session cookie is served", response.status === 200);
 
+  response = await page("/admin/produk", "session=x");
+  check(
+    "/admin/produk with a session cookie is served",
+    response.status === 200,
+  );
+
   response = await page("/pembayaran?order=SP26113020D94C86");
   check(
     "/pembayaran without a session redirects to /login and keeps the order",
@@ -399,6 +476,12 @@ export async function checkEndpoints({ app, backend, check }) {
   check(
     "/admin/stok without a session redirects to /login",
     redirectsTo(response, "/login") && nextOf(response) === "/admin/stok",
+  );
+
+  response = await page("/admin/produk");
+  check(
+    "/admin/produk without a session redirects to /login",
+    redirectsTo(response, "/login") && nextOf(response) === "/admin/produk",
   );
 
   response = await page("/login", "session=x");
