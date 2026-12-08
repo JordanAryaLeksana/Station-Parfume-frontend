@@ -61,7 +61,8 @@ Success means:
 - **Staff pages.** The shop uses two staff roles, owner and admin. They do the same work; only the owner manages admin accounts. (The backend also knows `warehouse` and `cs`; the website never offers them.)
   - `/admin/pesanan` ("Pesanan masuk") is where they handle orders from a phone.
   - `/admin/stok` ("Stok") is where they record the stock of the general products: goods in, goods out, or a recount, each kept in a history with who did it. Perfume has no stock number, because it is blended after the order.
-  - Prices, product texts and accounts are still managed through the backend until their admin pages exist.
+  - `/admin/produk` ("Produk") is where they mark a perfume whose oil (bibit) has run out and set the rates per ml, for one perfume or for many at once. A perfume whose oil has run out stays on the website marked "Stok habis" and cannot be bought, so buyers still find it and can ask over WhatsApp (decided with the owner, 8 Dec 2026).
+  - Special prices, bottle prices, product texts and accounts are still managed through the backend until their admin pages exist.
 - **Info and legal pages (drafts, 7 Dec 2026).** `/tentang`, `/kontak`, `/faq`, `/pengiriman`, `/pengembalian`, `/syarat-ketentuan` and `/kebijakan-privasi` exist and describe what the website does today. The owner has not reviewed them yet. The rules they state:
   - **Cancelling.** The buyer can cancel only while the order is unpaid. After payment only the shop can cancel, and only while the perfume has not been blended.
   - **Blended perfume.** No exchange or return for a change of mind or a scent that doesn't suit the buyer, because every bottle is blended for one order.

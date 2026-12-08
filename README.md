@@ -83,7 +83,7 @@ CI runs every check and both builds on every push to `main` and on pull requests
 
 ```
 src/app                 routes, layouts, and page composition
-src/features/<feature>  feature logic and components (auth, cart, catalog, home, info, order, staff-orders, staff-stock)
+src/features/<feature>  feature logic and components (auth, cart, catalog, home, info, order, staff-orders, staff-products, staff-stock)
 src/components/ui       UI primitives (shadcn/ui), each with its stories
 src/components/shared   shared UI compositions, each with its stories
 src/lib                 shared infrastructure (Axios, query client, env, fonts, WhatsApp link, site address)
@@ -198,7 +198,15 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
   - It reads `GET /admin/products`, then `GET /admin/products/:id` for each counted product, because only the detail carries the stock. With the 16 general products of the seed that is 17 requests per load.
   - A change is saved with `POST /admin/inventory/adjustments`: "Barang masuk" and "Barang keluar" send `mode: "add"` (the server counts from its own latest number), "Hitung ulang" sends `mode: "set"`.
   - The open item shows the last 20 entries of `GET /admin/inventory/movements`.
-- The storefront keeps catalog data for a few minutes (`cacheLife("minutes")` in `src/features/catalog/server.ts`), so a stock change shows there a little later. The bag and the checkout always ask the backend.
+- `/admin/produk`: the perfumes, for owner and admin. Code: `src/features/staff-products`.
+  - It reads `GET /admin/products` for the list, and `GET /admin/products/:id` for the open perfume, to show the price of every size.
+  - "Tandai bibit habis" and "Bibit sudah ada lagi" send `PATCH /admin/scents/:id` with `out_of_stock`. The perfume stays in the catalog and on its page with "Stok habis", and the backend refuses it in the bag and at checkout.
+  - The rates send the same request with `price_per_ml_murni` and `price_per_ml_campur`. "Ubah tarif banyak sekaligus" sends one request per ticked perfume, four at a time, and names the ones that failed so they can be saved again.
+  - A perfume that is a draft (`aktif = tidak` in the backend's `wangian.csv`) is not on the website, and filling in its rates does not publish it. Publishing is still done through the backend's seed file, not on this page.
+- After a change on `/admin/produk` the page calls `POST /api/catalog/refresh` (`src/app/api/catalog/refresh/route.ts`), which clears the storefront's catalog cache at once (`expireCatalog` in `src/features/catalog/server.ts`).
+  - The route works for staff only. It reads the access token from the session cookie and asks the backend (`GET /admin/sizes`) before it clears anything, because the cookie is not signed and its role cannot be trusted.
+  - It never renews the session, and refuses a request from another site.
+- Without that call the storefront keeps catalog data for a few minutes (`cacheLife("minutes")`), so a stock change from `/admin/stok` shows there a little later. The bag and the checkout always ask the backend.
 
 ## Info pages and SEO
 
