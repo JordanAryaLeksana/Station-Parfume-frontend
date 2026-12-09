@@ -453,7 +453,9 @@ function DeliverySection({ order }: { order: StaffOrder }) {
           <Row term="Catatan pembeli">{order.buyer_note}</Row>
         )}
         <Row term="Akun pembeli">
-          {order.buyer.name} · {order.buyer.email}
+          {order.buyer.email
+            ? `${order.buyer.name} · ${order.buyer.email}`
+            : order.buyer.name}
         </Row>
       </dl>
     </section>

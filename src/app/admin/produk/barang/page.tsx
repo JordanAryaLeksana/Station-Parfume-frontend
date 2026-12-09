@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 
+import PageTabs from "@/components/shared/page-tabs";
 import Typography from "@/components/shared/typography";
 import GoodsView from "@/features/staff-products/components/goods-view";
-import ProductTabs from "@/features/staff-products/components/product-tabs";
+import { PRODUCT_TABS } from "@/features/staff-products/tabs";
 
 export const metadata: Metadata = {
   title: "Barang jadi",
@@ -15,7 +16,11 @@ export default function BarangPage() {
       <Typography as="h1" variant="headline">
         Produk
       </Typography>
-      <ProductTabs current="barang" />
+      <PageTabs
+        label="Jenis produk"
+        tabs={PRODUCT_TABS}
+        current="/admin/produk/barang"
+      />
       <Typography variant="body" className="mt-6 text-muted-foreground">
         Ubah nama dan harga barang jadi, seperti botol dan parfum mobil, dan
         atur pilihan mana yang dijual. Stoknya dicatat di halaman Stok.

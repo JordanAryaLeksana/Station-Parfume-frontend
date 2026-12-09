@@ -1,22 +1,32 @@
 import Link from "next/link";
 import { cn } from "cn";
 
-const TABS = [
-  { key: "parfum", href: "/admin/produk", label: "Parfum" },
-  { key: "barang", href: "/admin/produk/barang", label: "Barang jadi" },
-] as const;
+export type PageTab = {
+  href: string;
+  label: string;
+};
 
-export type ProductTab = (typeof TABS)[number]["key"];
+type PageTabsProps = {
+  label: string;
+  tabs: PageTab[];
+  current: string;
+  className?: string;
+};
 
-export default function ProductTabs({ current }: { current: ProductTab }) {
+export default function PageTabs({
+  label,
+  tabs,
+  current,
+  className,
+}: PageTabsProps) {
   return (
-    <nav aria-label="Jenis produk" className="mt-6">
+    <nav aria-label={label} className={cn("mt-6", className)}>
       <ul className="flex gap-2 border-b border-border">
-        {TABS.map((tab) => {
-          const active = tab.key === current;
+        {tabs.map((tab) => {
+          const active = tab.href === current;
 
           return (
-            <li key={tab.key}>
+            <li key={tab.href}>
               <Link
                 href={tab.href}
                 aria-current={active ? "page" : undefined}

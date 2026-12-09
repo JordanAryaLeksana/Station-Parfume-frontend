@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 
+import PageTabs from "@/components/shared/page-tabs";
 import Typography from "@/components/shared/typography";
-import ProductTabs from "@/features/staff-products/components/product-tabs";
 import ProductView from "@/features/staff-products/components/product-view";
+import { PRODUCT_TABS } from "@/features/staff-products/tabs";
 
 export const metadata: Metadata = {
   title: "Produk",
@@ -15,7 +16,11 @@ export default function ProdukPage() {
       <Typography as="h1" variant="headline">
         Produk
       </Typography>
-      <ProductTabs current="parfum" />
+      <PageTabs
+        label="Jenis produk"
+        tabs={PRODUCT_TABS}
+        current="/admin/produk"
+      />
       <Typography variant="body" className="mt-6 text-muted-foreground">
         Tandai parfum yang bibitnya sedang habis, atur harganya, dan ubah
         keterangannya. Parfum yang bibitnya habis tetap tampil di website, hanya
