@@ -198,13 +198,20 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
   - It reads `GET /admin/products`, then `GET /admin/products/:id` for each counted product, because only the detail carries the stock. With the 16 general products of the seed that is 17 requests per load.
   - A change is saved with `POST /admin/inventory/adjustments`: "Barang masuk" and "Barang keluar" send `mode: "add"` (the server counts from its own latest number), "Hitung ulang" sends `mode: "set"`.
   - The open item shows the last 20 entries of `GET /admin/inventory/movements`.
-- `/admin/produk`: the perfumes, for owner and admin. Code: `src/features/staff-products`.
+- `/admin/produk`: the perfumes, for owner and admin. Code: `src/features/staff-products`. Its second tab, `/admin/produk/barang`, is described after it.
   - It reads `GET /admin/products` for the list, and `GET /admin/products/:id` for the open perfume, to show the price of every size.
   - "Tandai bibit habis" and "Bibit sudah ada lagi" send `PATCH /admin/scents/:id` with `out_of_stock`. The perfume stays in the catalog and on its page with "Stok habis", and the backend refuses it in the bag and at checkout.
   - The rates send the same request with `price_per_ml_murni` and `price_per_ml_campur`. "Ubah tarif banyak sekaligus" sends one request per ticked perfume, four at a time, and names the ones that failed so they can be saved again.
   - "Atur harga khusus" sends one `PATCH /admin/variants` with the sizes that changed. An emptied field sends `price: 0`, which removes the special price, so that size follows the rate again.
   - "Ubah harga botol" sends `PATCH /admin/sizes/:id` with `bottle_price`, one request per changed size, and reads the sizes from `GET /admin/sizes`.
+  - "Ubah keterangan" sends `PATCH /admin/products/:id` with only the fields that changed: `name`, `description`, `inspired_by`, `note_primary`, `note_secondary`, `audience`, `occasions`. An emptied "Inspired by" or "Untuk" sends an empty string, which clears it.
+    - The backend marks the product (`texts_edited_at`). From then on its seeder leaves those texts alone, unless it runs with `-timpa-teks`.
+    - The slug stays, so the address of the page, its photos and its poster do not change with the name.
   - A perfume that is a draft (`aktif = tidak` in the backend's `wangian.csv`) is not on the website, and filling in its rates does not publish it. Publishing is still done through the backend's seed file, not on this page.
+- `/admin/produk/barang`: the general products, for owner and admin. Same code folder.
+  - It reads `GET /admin/products`, then `GET /admin/products/:id` for each general product that is not archived, because only the detail carries the choices and their prices. With the 16 general products of the seed that is 17 requests per load.
+  - "Simpan barang" sends one `PATCH /admin/variants` with the choices that changed: `price`, and `is_active` for "Dijual di website". An emptied price sends `price: 0`, which removes it. Then, when the name changed, `PATCH /admin/products/:id`.
+  - The choices go first. When the name then fails, the form stays open and says that the prices were saved and the name was not.
 - After a change on `/admin/produk` or `/admin/stok` the page calls `POST /api/catalog/refresh` (`src/app/api/catalog/refresh/route.ts`), which clears the storefront's catalog cache at once (`expireCatalog` in `src/features/catalog/server.ts`).
   - The route works for staff only. It reads the access token from the session cookie and asks the backend (`GET /admin/sizes`) before it clears anything, because the cookie is not signed and its role cannot be trusted.
   - It never renews the session, and refuses a request from another site.

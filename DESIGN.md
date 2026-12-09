@@ -489,9 +489,10 @@ The same Operate rules as the staff orders: the sans for all data, rows under th
 
 ### Staff Products (Produk)
 
-`/admin/produk` (`features/staff-products`), for owner and admin: every perfume in one column at most 48rem wide, under the same Operate rules as the stock page.
+`/admin/produk` and `/admin/produk/barang` (`features/staff-products`), for owner and admin: the perfumes and the ready-made items, each in one column at most 48rem wide, under the same Operate rules as the stock page.
 
-- **Filter:** a 48px search field that filters while typing, and a "Hanya yang bibitnya habis" checkbox. Under them a caption with the totals ("92 parfum · 2 bibit habis") and "Muat ulang". Changing either closes an open row.
+- **Tabs** (`product-tabs.tsx`): two links under the page title, "Parfum" and "Barang jadi", in the style of the status tabs of the orders page (sentence case, 2px primary underline), without counts. The staff menu keeps "Produk" marked on both.
+- **Filter** (Parfum): a 48px search field that filters while typing, and a "Hanya yang bibitnya habis" checkbox. Under them a caption with the totals ("92 parfum · 2 bibit habis") and "Muat ulang". Changing either closes an open row.
 - **List** (`product-list.tsx`): one row per perfume under a thin rule.
   - The name in body semibold, with "Exclusive" added for that grade, and "Bibit habis" in gold label text at the end of that line. Beside the name it leaves the caption its full width, so the rates stay on one line on a phone.
   - The two rates in a muted caption ("Campur Rp1.500,00 · Murni Rp3.000,00 per ml", or "Belum ada tarif"), and a second muted caption when the perfume is not on the website: a draft, hidden, or no rates yet.
@@ -501,6 +502,13 @@ The same Operate rules as the staff orders: the sans for all data, rows under th
   - **Tarif per ml:** the form box with two number fields, side by side from 560px, Campur first (the order of the product page), then the price table, "Simpan tarif" and "Tutup". A rate is a whole number of rupiah from 1 to 100.000, and both are required.
   - **Harga khusus:** under the form box, the label, one body line that says where a special price is used ("Belum ada. Semua ukuran memakai harga normal." or "Dipakai di 30 ml Campur dan 50 ml Murni."), and a 54px line button, "Atur harga khusus". A perfume without a size on sale does not get this block.
   - **Harga khusus form** (`special-price-form.tsx`): takes the place of the rate form box. One group per bottle size, with the size in label text as its legend, and one number field per blend in two columns, Campur first. A filled field is what a buyer pays for that size; an empty one goes back to the normal price, which stands under each field ("Normal Rp50.000,00"). A special price is a whole number of rupiah from 1 to 100.000.000. "Simpan harga khusus" sends only the sizes that changed; "Tutup" brings the rate form back.
+  - **Nama dan keterangan:** under Harga khusus, the label, one body line with the facts the website shows ("Floral dan Fresh · Unisex · Inspired by …"), and a 54px line button, "Ubah keterangan".
+  - **Keterangan form** (`texts-form.tsx`): takes the place of the rate form box, like the Harga khusus form.
+    - The name, at most 100 characters, with a note that the address of the page does not change and that the poster keeps the old name until it is made again.
+    - The description in a textarea ("Kosongkan untuk memakai keterangan dari dua aromanya."), then Inspired by.
+    - The two aroma families as native selects, side by side from 560px, each option with its Indonesian word ("Floral (bunga)"). They must differ.
+    - "Untuk" as a native select that starts with "Belum diisi", and "Cocok untuk" as checkboxes in two columns, four from 560px.
+    - "Simpan keterangan" sends only the fields that changed; "Tutup" brings the rate form back.
   - The panel is a `<fieldset>`, switched off as a whole while it saves, and its content sits in one element inside it. Chrome (seen in version 154) stops drawing the fields of a `FieldGroup`, which is a size container, when a new direct child of the fieldset appears in the same update as a change inside the group.
 - **Price table** (`price-preview.tsx`): one row per bottle size and one right-aligned column per blend, titled in label text.
   - It shows what a buyer pays and follows the fields as they are typed: a price that will change is in caption semibold with the present price struck through under it, and the title turns from "Harga di website" to "Harga di website setelah disimpan".
@@ -514,6 +522,17 @@ The same Operate rules as the staff orders: the sans for all data, rows under th
   - One number field per bottle size, in three columns from 560px, with "Hanya dijual untuk parfum tertentu." under a size that is not one of the default sizes. A bottle price is a whole number of rupiah from 0 to 1.000.000.
   - Then the price table as an example: the prices of the largest group of perfumes with the same rates, which the note under it names ("Untuk parfum bertarif Campur Rp1.500,00 · Murni Rp3.000,00 per ml, kelompok tarif terbanyak (60 parfum)."). It follows the fields like the table of one perfume.
   - "Simpan harga botol" saves only the sizes that changed. When one fails, a Danger line says which were saved and which was not, and why.
+- **Barang jadi** (`/admin/produk/barang`, `goods-view.tsx`): the general products that are not archived.
+  - **Filter:** a 48px search field that filters while typing, by the name of an item or of one of its choices. Under it a caption with the total ("16 barang") and "Muat ulang".
+  - **List** (`goods-list.tsx`): one row per item under a thin rule, with a chevron that turns when open.
+    - The name in body semibold.
+    - A muted caption with the price ("Rp5.000,00"), or the number of choices and their price range ("12 pilihan · Rp10.000,00 sampai Rp12.000,00"), or "Belum ada harga".
+    - A second muted caption when the item, or some of its choices, is not on the website: "Tidak dijual di website", "Harga belum diisi, jadi belum dijual di website", or "1 pilihan tidak dijual di website".
+  - **Form** (`goods-form.tsx`), opens in place under the row: the name, then one row per choice.
+    - A choice has a number field labelled with its name ("Lemon, Rp", or "Harga, Rp" for an item without named choices) and a "Dijual di website" checkbox, beside the field from 560px.
+    - A price is a whole number of rupiah from 1 to 100.000.000. A ticked choice needs a price ("Isi harganya dulu supaya bisa dijual."); the message sits under the whole row, so the checkbox stays level with its field.
+    - A caption under the choices points to the Stok page, where the stock of these items is recorded.
+    - "Simpan barang" sends only what changed. When the prices were saved and the name was not, the form stays open and a Danger line says which part was saved.
 - **After saving:** the panel closes, focus returns to the row, and a caption with a small gold check under it says what was saved and whether the website has followed ("Website sudah mengikuti.", or "Website mengikuti dalam beberapa menit." when the storefront cache could not be cleared). Under "Hanya yang bibitnya habis" that row stays in view until another row is opened. After a change for many perfumes or of the bottle prices the caption sits under the two buttons above the list, and the focus returns to the button that opened the form.
 - **States:** loading shows five pulsing bars; a failed load says so with "Coba lagi"; a failed reload turns the totals caption into a Danger line; a search without a result repeats what was searched.
 
