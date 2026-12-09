@@ -202,6 +202,8 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
   - It reads `GET /admin/products` for the list, and `GET /admin/products/:id` for the open perfume, to show the price of every size.
   - "Tandai bibit habis" and "Bibit sudah ada lagi" send `PATCH /admin/scents/:id` with `out_of_stock`. The perfume stays in the catalog and on its page with "Stok habis", and the backend refuses it in the bag and at checkout.
   - The rates send the same request with `price_per_ml_murni` and `price_per_ml_campur`. "Ubah tarif banyak sekaligus" sends one request per ticked perfume, four at a time, and names the ones that failed so they can be saved again.
+  - "Atur harga khusus" sends one `PATCH /admin/variants` with the sizes that changed. An emptied field sends `price: 0`, which removes the special price, so that size follows the rate again.
+  - "Ubah harga botol" sends `PATCH /admin/sizes/:id` with `bottle_price`, one request per changed size, and reads the sizes from `GET /admin/sizes`.
   - A perfume that is a draft (`aktif = tidak` in the backend's `wangian.csv`) is not on the website, and filling in its rates does not publish it. Publishing is still done through the backend's seed file, not on this page.
 - After a change on `/admin/produk` or `/admin/stok` the page calls `POST /api/catalog/refresh` (`src/app/api/catalog/refresh/route.ts`), which clears the storefront's catalog cache at once (`expireCatalog` in `src/features/catalog/server.ts`).
   - The route works for staff only. It reads the access token from the session cookie and asks the backend (`GET /admin/sizes`) before it clears anything, because the cookie is not signed and its role cannot be trusted.
