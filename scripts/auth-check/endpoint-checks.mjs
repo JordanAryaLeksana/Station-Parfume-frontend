@@ -1,6 +1,7 @@
 // Checks for the session endpoints (src/app/api/auth/[action]/route.ts), the
-// storefront cache refresh (src/app/api/catalog/refresh/route.ts) and the
-// route protection in src/proxy.ts, run against the mock backend.
+// storefront cache refresh (src/app/api/catalog/refresh/route.ts), the
+// route protection in src/proxy.ts and the sign-in and sign-up forms as the
+// server sends them, run against the mock backend.
 import { credentials, rateLimitedEmail, staffEmail } from "./mock-backend.mjs";
 
 export async function checkEndpoints({ app, backend, check }) {
@@ -510,11 +511,27 @@ export async function checkEndpoints({ app, backend, check }) {
     redirectsTo(response, "/akun"),
   );
 
+  // Forms before hydration
+  const cannotBeSentEarly = (html) => {
+    const form = html.match(/<form[^>]*>/)?.[0] ?? "";
+    const submit = html.match(/<button[^>]*type="submit"[^>]*>/)?.[0] ?? "";
+
+    return /\smethod="post"/.test(form) && /\sdisabled=""/.test(submit);
+  };
+
   response = await page("/login");
   check("/login without a session is served", response.status === 200);
+  check(
+    "the sign-in form in the server's HTML cannot be sent by the browser",
+    cannotBeSentEarly(await response.text()),
+  );
 
   response = await page("/daftar");
   check("/daftar without a session is served", response.status === 200);
+  check(
+    "the sign-up form in the server's HTML cannot be sent by the browser",
+    cannotBeSentEarly(await response.text()),
+  );
 
   response = await page("/oauth-success");
   check("/oauth-success is served", response.status === 200);

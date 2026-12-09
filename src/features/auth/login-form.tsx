@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { getHttpErrorDetails } from "@/lib/axios";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import { loginSchema, startOAuthLogin, useLogin, type LoginInput } from "./api";
 import { readReturnTo, savePendingReturn } from "./return-to";
@@ -32,6 +33,7 @@ function loginErrorMessage(error: unknown): string {
 
 export function LoginForm() {
   const finishLogin = useFinishLogin();
+  const hydrated = useHydrated();
 
   const {
     register,
@@ -64,6 +66,7 @@ export function LoginForm() {
     <section className="space-y-5">
       <form
         noValidate
+        method="post"
         onSubmit={handleSubmit((values) => login.mutate(values))}
       >
         <FieldGroup>
@@ -107,7 +110,12 @@ export function LoginForm() {
             )}
           </Field>
 
-          <Button type="submit" size="atelier" disabled={login.isPending}>
+          <Button
+            type="submit"
+            size="atelier"
+            disabled={!hydrated || login.isPending}
+            className={hydrated ? undefined : "disabled:opacity-100"}
+          >
             {login.isPending ? "Memproses…" : "Masuk"}
           </Button>
 
