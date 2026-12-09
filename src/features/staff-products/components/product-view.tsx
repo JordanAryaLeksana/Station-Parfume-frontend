@@ -23,10 +23,12 @@ import {
   useStaffProduct,
   useStaffSizes,
   useUpdateBottlePrices,
+  useUpdateProductTexts,
   useUpdateRates,
   useUpdateScent,
   useUpdateSpecialPrices,
   type BottlePriceChange,
+  type ProductTextsPatch,
   type ScentPatch,
   type ScentSaved,
   type SpecialPriceChange,
@@ -42,6 +44,7 @@ import {
   rateTiers,
   rowButtonId,
   specialSavedText,
+  textsSavedText,
   type SpecialPriceLine,
 } from "../labels";
 import type { PerfumeRow, Rates, RateTier } from "../types";
@@ -71,6 +74,7 @@ export default function ProductView() {
   const updateScent = useUpdateScent();
   const updateRates = useUpdateRates();
   const updateSpecial = useUpdateSpecialPrices();
+  const updateTexts = useUpdateProductTexts();
   const updateBottles = useUpdateBottlePrices();
   const [search, setSearch] = useState("");
   const [onlyOut, setOnlyOut] = useState(false);
@@ -128,11 +132,13 @@ export default function ProductView() {
   const openRow = rows.find(({ scent }) => scent.id === openId);
   const saving: PanelAction | null = updateSpecial.isPending
     ? "special"
-    : !updateScent.isPending
-      ? null
-      : updateScent.variables.patch.out_of_stock === undefined
-        ? "rates"
-        : "availability";
+    : updateTexts.isPending
+      ? "texts"
+      : !updateScent.isPending
+        ? null
+        : updateScent.variables.patch.out_of_stock === undefined
+          ? "rates"
+          : "availability";
   const exampleTier =
     rateTiers(rows).find(
       (tier) => tier.murni !== null || tier.campur !== null,
@@ -148,6 +154,7 @@ export default function ProductView() {
     if (
       updateScent.isPending ||
       updateSpecial.isPending ||
+      updateTexts.isPending ||
       updateBottles.isPending
     ) {
       return;
@@ -267,6 +274,47 @@ export default function ProductView() {
             message: productErrorMessage(
               error,
               "Harga khusus gagal disimpan. Coba lagi.",
+            ),
+          });
+          if (getHttpErrorDetails(error).status === 404) {
+            void perfumes.refetch();
+          }
+        },
+      },
+    );
+  };
+
+  const setTexts = (row: PerfumeRow, patch: ProductTextsPatch) => {
+    const name = perfumeName(row);
+
+    if (Object.keys(patch).length === 0) {
+      finish(row.scent.id, `Keterangan ${name} tidak berubah.`);
+      return;
+    }
+
+    setPanelError(null);
+    setDone(null);
+    updateTexts.mutate(
+      { productId: row.product.id, patch },
+      {
+        onSuccess: ({ product, refreshed }) => {
+          const text = textsSavedText(
+            name,
+            perfumeName({ product, scent: row.scent }),
+            patch,
+          );
+
+          finish(
+            row.scent.id,
+            offSaleReason(row) ? text : `${text} ${siteNote(refreshed)}`,
+          );
+        },
+        onError: (error) => {
+          setPanelError({
+            action: "texts",
+            message: productErrorMessage(
+              error,
+              "Keterangan gagal disimpan. Coba lagi.",
             ),
           });
           if (getHttpErrorDetails(error).status === 404) {
@@ -651,6 +699,7 @@ export default function ProductView() {
                 onSpecialPrices={(changes, lines) =>
                   setSpecialPrices(openRow, changes, lines)
                 }
+                onTexts={(patch) => setTexts(openRow, patch)}
                 onClose={() => {
                   closeRow();
                   document

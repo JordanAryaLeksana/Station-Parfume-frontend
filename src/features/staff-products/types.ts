@@ -1,6 +1,8 @@
 import type {
+  Audience,
   Concentration,
   Grade,
+  Occasion,
   Scent,
   Size,
 } from "@/features/catalog/types";
@@ -13,7 +15,13 @@ export type StaffProduct = {
   code: string;
   name: string;
   slug: string;
+  description: string;
   grade?: Grade;
+  inspired_by?: string;
+  audience?: Audience;
+  occasions?: Occasion[];
+  note_primary?: string;
+  note_secondary?: string;
   status: ProductStatus;
   sort_order: number;
   scents?: Scent[];
@@ -25,10 +33,12 @@ export type StaffVariant = {
   size_id?: number;
   size?: Size;
   concentration?: Concentration;
+  label?: string;
   code: string;
   price: number | null;
   list_price: number | null;
   is_active: boolean;
+  sellable: boolean;
   sort_order: number;
 };
 

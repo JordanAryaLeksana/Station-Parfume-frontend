@@ -6,7 +6,7 @@ export const AUDIENCES: Record<Audience, string> = {
   unisex: "Unisex",
 };
 
-const OCCASION_ORDER: Occasion[] = [
+export const OCCASION_ORDER: Occasion[] = [
   "harian",
   "kantor",
   "santai",

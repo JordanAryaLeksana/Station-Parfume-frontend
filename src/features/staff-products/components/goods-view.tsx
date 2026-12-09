@@ -1,0 +1,259 @@
+"use client";
+
+import type * as React from "react";
+import { useState } from "react";
+import { flushSync } from "react-dom";
+import Link from "next/link";
+import { cn } from "cn";
+
+import Typography from "@/components/shared/typography";
+import { Input } from "@/components/ui/input";
+import { useSession } from "@/features/auth/api";
+import { isManager, isStaff } from "@/features/auth/roles";
+import { siteNote } from "@/features/catalog/api";
+import { getHttpErrorDetails } from "@/lib/axios";
+
+import { productErrorMessage, useStaffGoods, useUpdateGoods } from "../api";
+import {
+  filterGoods,
+  goodsRowButtonId,
+  goodsSavedText,
+  type GoodsChanges,
+} from "../labels";
+import type { StaffProductDetail } from "../types";
+import GoodsForm, { GOODS_START_ID } from "./goods-form";
+import GoodsList, { type GoodsDone } from "./goods-list";
+
+const LINK = "underline underline-offset-4 hover:text-gold-accent";
+const MISSING = "Barang ini sudah tidak ada. Muat ulang halaman ini.";
+
+export default function GoodsView() {
+  const session = useSession();
+  const goods = useStaffGoods();
+  const updateGoods = useUpdateGoods();
+  const [search, setSearch] = useState("");
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [done, setDone] = useState<GoodsDone | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  if (session.isPending) {
+    return <ViewMessage>Memuat…</ViewMessage>;
+  }
+  if (!session.data) {
+    return (
+      <ViewMessage>
+        Masuk dulu dengan akun staf.{" "}
+        <Link href="/login?next=/admin/produk/barang" className={LINK}>
+          Masuk
+        </Link>
+      </ViewMessage>
+    );
+  }
+
+  const role = session.data.user.role;
+
+  if (!isManager(role) || getHttpErrorDetails(goods.error).status === 403) {
+    return isStaff(role) ? (
+      <ViewMessage>
+        Akun ini tidak punya akses ke halaman produk.{" "}
+        <Link href="/admin/pesanan" className={LINK}>
+          Kembali ke pesanan masuk
+        </Link>
+      </ViewMessage>
+    ) : (
+      <ViewMessage>
+        Akun ini tidak punya akses ke halaman staf.{" "}
+        <Link href="/akun" className={LINK}>
+          Kembali ke akun
+        </Link>
+      </ViewMessage>
+    );
+  }
+
+  const all = goods.data ?? [];
+  const shown = filterGoods(all, search);
+  const openProduct = all.find((product) => product.id === openId);
+
+  const closeRow = () => {
+    setOpenId(null);
+    setFormError(null);
+    setDone(null);
+  };
+
+  const toggle = (productId: number) => {
+    if (updateGoods.isPending) {
+      return;
+    }
+    flushSync(() => {
+      setOpenId(openId === productId ? null : productId);
+      setFormError(null);
+      setDone(null);
+    });
+    if (openId !== productId) {
+      document.getElementById(GOODS_START_ID)?.focus({ preventScroll: true });
+    }
+  };
+
+  const finish = (productId: number, text: string) => {
+    flushSync(() => {
+      setOpenId(null);
+      setFormError(null);
+      setDone({ productId, text });
+    });
+    document.getElementById(goodsRowButtonId(productId))?.focus();
+  };
+
+  const save = (product: StaffProductDetail, changes: GoodsChanges) => {
+    if (changes.name === undefined && changes.choices.length === 0) {
+      finish(product.id, `${product.name} tidak berubah.`);
+      return;
+    }
+
+    setFormError(null);
+    setDone(null);
+    updateGoods.mutate(
+      { productId: product.id, ...changes },
+      {
+        onSuccess: ({ nameError, refreshed }) => {
+          if (nameError) {
+            setFormError(
+              `Harga dan pilihannya tersimpan. ${siteNote(refreshed)} Namanya gagal disimpan. ${productErrorMessage(nameError, "Coba simpan lagi.", MISSING)}`,
+            );
+            return;
+          }
+          finish(
+            product.id,
+            `${goodsSavedText(product, changes)} ${siteNote(refreshed)}`,
+          );
+        },
+        onError: (error) => {
+          setFormError(
+            productErrorMessage(
+              error,
+              "Perubahan gagal disimpan. Coba lagi.",
+              MISSING,
+            ),
+          );
+          if (getHttpErrorDetails(error).status === 404) {
+            void goods.refetch();
+          }
+        },
+      },
+    );
+  };
+
+  return (
+    <div className="mt-8 max-w-3xl">
+      <Input
+        type="search"
+        value={search}
+        onChange={(event) => {
+          setSearch(event.target.value);
+          closeRow();
+        }}
+        aria-label="Cari barang"
+        placeholder="Cari nama barang atau pilihan"
+        className="min-[560px]:max-w-sm"
+      />
+
+      <div className="mt-6 flex flex-wrap items-baseline justify-between gap-3">
+        {goods.data && goods.isError ? (
+          <Typography variant="caption" className="text-destructive">
+            Gagal memuat ulang. Data di bawah mungkin sudah berubah.
+          </Typography>
+        ) : (
+          <Typography
+            variant="caption"
+            className="text-muted-foreground tabular-nums"
+          >
+            {goods.data
+              ? `${all.length} barang`
+              : goods.isError
+                ? "Barang belum termuat"
+                : "Memuat barang…"}
+          </Typography>
+        )}
+        {goods.data && (
+          <button
+            type="button"
+            disabled={goods.isFetching}
+            onClick={() => void goods.refetch()}
+            className={cn(LINK, "text-sm disabled:no-underline")}
+          >
+            {goods.isFetching ? "Memuat ulang…" : "Muat ulang"}
+          </button>
+        )}
+      </div>
+
+      <Typography role="status" className="sr-only">
+        {done?.text ?? ""}
+      </Typography>
+
+      {goods.isError && !goods.data ? (
+        <ViewMessage>
+          Barang gagal dimuat.{" "}
+          <button
+            type="button"
+            onClick={() => goods.refetch()}
+            className={LINK}
+          >
+            Coba lagi
+          </button>
+        </ViewMessage>
+      ) : !goods.data ? (
+        <ul aria-hidden className="mt-4 border-t border-border">
+          {[0, 1, 2, 3, 4].map((row) => (
+            <li
+              key={row}
+              className="flex flex-col gap-2 border-b border-border py-4"
+            >
+              <span className="block h-4 w-48 max-w-[60%] bg-muted motion-safe:animate-pulse" />
+              <span className="block h-3 w-32 max-w-[40%] bg-muted motion-safe:animate-pulse" />
+            </li>
+          ))}
+        </ul>
+      ) : all.length === 0 ? (
+        <ViewMessage>
+          Belum ada barang jadi di katalog. Barang muncul di sini setelah
+          ditambahkan ke katalog.
+        </ViewMessage>
+      ) : shown.length === 0 ? (
+        <ViewMessage>
+          Tidak ada barang yang cocok dengan “{search.trim()}”.
+        </ViewMessage>
+      ) : (
+        <GoodsList
+          goods={shown}
+          openId={openId}
+          onToggle={toggle}
+          done={done}
+          panel={
+            openProduct && (
+              <GoodsForm
+                key={openProduct.id}
+                product={openProduct}
+                pending={updateGoods.isPending}
+                errorMessage={formError}
+                onSubmit={(changes) => save(openProduct, changes)}
+                onClose={() => {
+                  closeRow();
+                  document
+                    .getElementById(goodsRowButtonId(openProduct.id))
+                    ?.focus();
+                }}
+              />
+            )
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+function ViewMessage({ children }: { children: React.ReactNode }) {
+  return (
+    <Typography role="status" className="mt-8 text-muted-foreground">
+      {children}
+    </Typography>
+  );
+}

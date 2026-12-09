@@ -17,7 +17,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { BLEND_ORDER } from "@/features/catalog/blends";
 
-import { rateSchema, type RateValues, type SpecialPriceChange } from "../api";
+import {
+  rateSchema,
+  type ProductTextsPatch,
+  type RateValues,
+  type SpecialPriceChange,
+} from "../api";
 import {
   blendLabel,
   listText,
@@ -26,16 +31,19 @@ import {
   perfumePriceLines,
   specialLines,
   specialPriceNames,
+  textsSummary,
   type SpecialPriceLine,
 } from "../labels";
 import type { PerfumeRow, Rates, StaffProductDetail } from "../types";
 import PricePreview from "./price-preview";
 import SpecialPriceForm, { SPECIAL_START_ID } from "./special-price-form";
+import TextsForm, { TEXTS_START_ID } from "./texts-form";
 
 const LINK = "underline underline-offset-4 hover:text-gold-accent";
 const SPECIAL_BUTTON_ID = "produk-khusus-buka";
+const TEXTS_BUTTON_ID = "produk-teks-buka";
 
-export type PanelAction = "availability" | "rates" | "special";
+export type PanelAction = "availability" | "rates" | "special" | "texts";
 
 type PerfumePanelProps = {
   row: PerfumeRow;
@@ -50,6 +58,7 @@ type PerfumePanelProps = {
     changes: SpecialPriceChange[],
     lines: SpecialPriceLine[],
   ) => void;
+  onTexts: (patch: ProductTextsPatch) => void;
   onClose: () => void;
 };
 
@@ -63,12 +72,14 @@ export default function PerfumePanel({
   onAvailability,
   onRates,
   onSpecialPrices,
+  onTexts,
   onClose,
 }: PerfumePanelProps) {
-  const { scent } = row;
+  const { product, scent } = row;
   const name = perfumeName(row);
   const reason = offSaleReason(row);
-  const [specialOpen, setSpecialOpen] = useState(false);
+  const [form, setForm] = useState<"rates" | "special" | "texts">("rates");
+  const facts = textsSummary(product);
   const special = detail ? specialLines(detail, scent) : [];
   const specialNames = specialPriceNames(special);
   const {
@@ -123,7 +134,7 @@ export default function PerfumePanel({
                 : "Tandai bibit habis"}
           </Button>
         </div>
-        {specialOpen ? (
+        {form === "special" ? (
           <SpecialPriceForm
             name={name}
             lines={special}
@@ -131,8 +142,20 @@ export default function PerfumePanel({
             errorMessage={error?.action === "special" ? error.message : null}
             onSubmit={(changes) => onSpecialPrices(changes, special)}
             onClose={() => {
-              flushSync(() => setSpecialOpen(false));
+              flushSync(() => setForm("rates"));
               document.getElementById(SPECIAL_BUTTON_ID)?.focus();
+            }}
+          />
+        ) : form === "texts" ? (
+          <TextsForm
+            name={name}
+            product={product}
+            pending={saving === "texts"}
+            errorMessage={error?.action === "texts" ? error.message : null}
+            onSubmit={onTexts}
+            onClose={() => {
+              flushSync(() => setForm("rates"));
+              document.getElementById(TEXTS_BUTTON_ID)?.focus();
             }}
           />
         ) : (
@@ -238,7 +261,7 @@ export default function PerfumePanel({
                   size="atelier"
                   className="shrink-0"
                   onClick={() => {
-                    flushSync(() => setSpecialOpen(true));
+                    flushSync(() => setForm("special"));
                     document.getElementById(SPECIAL_START_ID)?.focus();
                   }}
                 >
@@ -246,6 +269,27 @@ export default function PerfumePanel({
                 </Button>
               </div>
             )}
+            <div className="flex flex-col gap-3 pt-5 min-[560px]:flex-row min-[560px]:items-center min-[560px]:justify-between min-[560px]:gap-6">
+              <div className="min-w-0">
+                <Typography variant="label">Nama dan keterangan</Typography>
+                <Typography variant="body" className="mt-1">
+                  {facts || "Belum diisi."}
+                </Typography>
+              </div>
+              <Button
+                type="button"
+                id={TEXTS_BUTTON_ID}
+                variant="line"
+                size="atelier"
+                className="shrink-0"
+                onClick={() => {
+                  flushSync(() => setForm("texts"));
+                  document.getElementById(TEXTS_START_ID)?.focus();
+                }}
+              >
+                Ubah keterangan
+              </Button>
+            </div>
           </>
         )}
       </div>

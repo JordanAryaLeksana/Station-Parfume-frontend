@@ -1,14 +1,25 @@
+import { aromasOf } from "@/features/catalog/aroma";
+import { AUDIENCES } from "@/features/catalog/audience";
 import { BLEND_ORDER, BLENDS } from "@/features/catalog/blends";
 import type { Concentration, Scent, Size } from "@/features/catalog/types";
 import { formatRupiah } from "@/lib/format";
 
-import { MAX_BOTTLE_PRICE, MAX_RATE, type SpecialPriceChange } from "./api";
+import {
+  MAX_BOTTLE_PRICE,
+  MAX_RATE,
+  type GoodsChoiceChange,
+  type GoodsValues,
+  type ProductTextsPatch,
+  type SpecialPriceChange,
+  type TextsValues,
+} from "./api";
 import type {
   PerfumeRow,
   Rates,
   RateTier,
   StaffProduct,
   StaffProductDetail,
+  StaffVariant,
 } from "./types";
 
 const RATE_FIELD: Record<
@@ -355,4 +366,225 @@ export function isBottlePrice(value: unknown): value is number {
 
 export function rowButtonId(scentId: number): string {
   return `produk-baris-${scentId}`;
+}
+
+export function textsSummary(product: StaffProduct): string {
+  return [
+    aromasOf(product)
+      .map((aroma) => aroma.label)
+      .join(" dan "),
+    product.audience ? AUDIENCES[product.audience] : "",
+    product.inspired_by ? `Inspired by ${product.inspired_by}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+export function textsDefaults(product: StaffProduct): TextsValues {
+  return {
+    name: product.name,
+    description: product.description,
+    inspiredBy: product.inspired_by ?? "",
+    notePrimary: product.note_primary ?? "",
+    noteSecondary: product.note_secondary ?? "",
+    audience: product.audience ?? "",
+    occasions: product.occasions ?? [],
+  };
+}
+
+export function textsPatch(
+  product: StaffProduct,
+  values: TextsValues,
+): ProductTextsPatch {
+  const before = textsDefaults(product);
+  const patch: ProductTextsPatch = {};
+
+  if (values.name !== before.name.trim()) {
+    patch.name = values.name;
+  }
+  if (values.description !== before.description.trim()) {
+    patch.description = values.description;
+  }
+  if (values.inspiredBy !== before.inspiredBy.trim()) {
+    patch.inspired_by = values.inspiredBy;
+  }
+  if (values.notePrimary !== before.notePrimary) {
+    patch.note_primary = values.notePrimary;
+  }
+  if (values.noteSecondary !== before.noteSecondary) {
+    patch.note_secondary = values.noteSecondary;
+  }
+  if (values.audience !== before.audience) {
+    patch.audience = values.audience;
+  }
+  if (
+    [...values.occasions].sort().join() !== [...before.occasions].sort().join()
+  ) {
+    patch.occasions = values.occasions;
+  }
+
+  return patch;
+}
+
+export function textsSavedText(
+  name: string,
+  newName: string,
+  patch: ProductTextsPatch,
+): string {
+  if (patch.name === undefined) {
+    return `Tersimpan. Keterangan ${name} diperbarui.`;
+  }
+
+  return Object.keys(patch).length > 1
+    ? `Tersimpan. ${name} sekarang bernama ${newName}, dan keterangannya diperbarui.`
+    : `Tersimpan. ${name} sekarang bernama ${newName}.`;
+}
+
+export function goodsRowButtonId(productId: number): string {
+  return `barang-baris-${productId}`;
+}
+
+export function choiceKey(variant: Pick<StaffVariant, "id">): string {
+  return `c${variant.id}`;
+}
+
+export function hasChoices(product: StaffProductDetail): boolean {
+  return product.variants.length > 1 || Boolean(product.variants[0]?.label);
+}
+
+export function goodsPriceText(product: StaffProductDetail): string {
+  const prices = product.variants.flatMap((variant) =>
+    variant.price === null ? [] : [variant.price],
+  );
+
+  if (prices.length === 0) {
+    return "Belum ada harga";
+  }
+
+  const min = Math.min(...prices);
+  const max = Math.max(...prices);
+
+  return min === max
+    ? formatRupiah(min)
+    : `${formatRupiah(min)} sampai ${formatRupiah(max)}`;
+}
+
+export function goodsCaption(product: StaffProductDetail): string {
+  return hasChoices(product)
+    ? `${product.variants.length} pilihan · ${goodsPriceText(product)}`
+    : goodsPriceText(product);
+}
+
+export function goodsOffSale(product: StaffProductDetail): string | null {
+  const total = product.variants.length;
+  const sold = product.variants.filter(
+    (variant) => variant.is_active && variant.price !== null,
+  ).length;
+
+  if (product.status === "draft") {
+    return "Produknya masih draf, belum tampil di website";
+  }
+  if (total === 0) {
+    return "Belum punya pilihan, jadi belum dijual di website";
+  }
+  if (sold === 0) {
+    return product.variants.some((variant) => variant.price !== null)
+      ? "Tidak dijual di website"
+      : "Harga belum diisi, jadi belum dijual di website";
+  }
+
+  return sold < total
+    ? `${total - sold} pilihan tidak dijual di website`
+    : null;
+}
+
+export function filterGoods(
+  goods: StaffProductDetail[],
+  search: string,
+): StaffProductDetail[] {
+  const term = search.trim().toLowerCase();
+
+  return goods.filter(
+    (product) =>
+      product.name.toLowerCase().includes(term) ||
+      product.variants.some((variant) =>
+        (variant.label ?? "").toLowerCase().includes(term),
+      ),
+  );
+}
+
+export function goodsDefaults(product: StaffProductDetail): GoodsValues {
+  return {
+    name: product.name,
+    choices: Object.fromEntries(
+      product.variants.map((variant) => [
+        choiceKey(variant),
+        { price: variant.price ?? undefined, sold: variant.is_active },
+      ]),
+    ),
+  };
+}
+
+export type GoodsChanges = {
+  name?: string;
+  choices: GoodsChoiceChange[];
+};
+
+export function goodsChanges(
+  product: StaffProductDetail,
+  values: GoodsValues,
+): GoodsChanges {
+  return {
+    name: values.name === product.name.trim() ? undefined : values.name,
+    choices: product.variants.flatMap((variant) => {
+      const typed = values.choices[choiceKey(variant)];
+
+      if (!typed) {
+        return [];
+      }
+
+      const price = typed.price ?? null;
+      const change: GoodsChoiceChange = { variantId: variant.id };
+
+      if (price !== variant.price) {
+        change.price = price;
+      }
+      if (typed.sold !== variant.is_active) {
+        change.sold = typed.sold;
+      }
+
+      return change.price === undefined && change.sold === undefined
+        ? []
+        : [change];
+    }),
+  };
+}
+
+export function goodsSavedText(
+  product: StaffProductDetail,
+  changes: GoodsChanges,
+): string {
+  const name = changes.name ?? product.name;
+
+  if (changes.choices.length === 0) {
+    return `Tersimpan. ${product.name} sekarang bernama ${name}.`;
+  }
+  if (changes.choices.length === 1 && changes.name === undefined) {
+    const [change] = changes.choices;
+    const label = product.variants.find(
+      (variant) => variant.id === change.variantId,
+    )?.label;
+    const title = label ? `${name}, ${label}` : name;
+
+    if (change.sold === undefined && change.price != null) {
+      return `Tersimpan. Harga ${title} sekarang ${formatRupiah(change.price)}.`;
+    }
+    if (change.price === undefined) {
+      return change.sold
+        ? `Tersimpan. ${title} dijual lagi di website.`
+        : `Tersimpan. ${title} tidak lagi dijual di website.`;
+    }
+  }
+
+  return `Tersimpan. ${name} diperbarui.`;
 }

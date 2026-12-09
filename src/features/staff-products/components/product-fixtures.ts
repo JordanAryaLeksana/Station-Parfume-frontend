@@ -46,7 +46,11 @@ function perfume(
     code,
     name,
     slug: code,
+    description: "",
     grade,
+    occasions: [],
+    note_primary: "floral",
+    note_secondary: "fresh",
     status: "active",
     sort_order: id,
     scents: [
@@ -86,6 +90,7 @@ function detail({ product, scent }: PerfumeRow): StaffProductDetail {
           price: null,
           list_price: rate === null ? null : formulaPrice(rate, bottle),
           is_active: true,
+          sellable: rate !== null,
           sort_order: bottle.id * 10 + index,
         };
       }),
@@ -100,7 +105,15 @@ export const staffPerfumes: StaffProduct[] = [
   perfume(202, "Aquakiss", 5000, 3000, {}, "exclusive"),
   perfume(203, "Cuddle", 3000, 1500),
   { ...perfume(204, "Greentea", null, null), status: "draft" },
-  perfume(205, "Kasturi Kijang", 4000, 1500),
+  {
+    ...perfume(205, "Kasturi Kijang", 4000, 1500),
+    description:
+      "Kasturi yang hangat dan bersih, dengan dasar kayu yang lembut.",
+    audience: "unisex",
+    occasions: ["harian", "ibadah"],
+    note_primary: "musk",
+    note_secondary: "woody",
+  },
   perfume(206, "Lavender", 3000, 1500, { out_of_stock: true }),
   perfume(207, "Strawberry", 3000, 1500),
   perfume(208, "Vanilla Ice", 3000, 1500),
@@ -170,3 +183,56 @@ export const specialPriceLines: PriceLine[] = [
 ];
 
 export const bulkPriceLines = commonPriceLines(staffSizes, { campur: 2000 });
+
+function goods(
+  id: number,
+  name: string,
+  choices: { label?: string; price: number | null; sold?: boolean }[],
+): StaffProductDetail {
+  const code = name.toLowerCase().replaceAll(" ", "-");
+
+  return {
+    id,
+    kind: "general",
+    code,
+    name,
+    slug: code,
+    description: "",
+    occasions: [],
+    status: "active",
+    sort_order: id,
+    variants: choices.map((choice, index) => {
+      const sold = choice.sold ?? choice.price !== null;
+
+      return {
+        id: id * 10 + index,
+        label: choice.label,
+        code: choice.label
+          ? `${code}-${choice.label.toLowerCase().replaceAll(" ", "-")}`
+          : code,
+        price: choice.price,
+        list_price: choice.price,
+        is_active: sold,
+        sellable: sold,
+        sort_order: index,
+      };
+    }),
+  };
+}
+
+export const staffGoods: StaffProductDetail[] = [
+  goods(301, "Botol spray", [{ price: 5000 }]),
+  goods(302, "Kantong kain dacron", [{ price: 1000, sold: false }]),
+  goods(303, "Parfum mobil", [
+    { label: "Jeruk", price: 10000 },
+    { label: "Lemon", price: 10000 },
+    { label: "Mangga", price: 12000 },
+    { label: "Apel", price: 10000, sold: false },
+  ]),
+  goods(304, "Souvenir parfum", [
+    { label: "Pakai foto", price: null },
+    { label: "Tanpa foto", price: null },
+  ]),
+];
+
+export const carPerfume = staffGoods[2];
