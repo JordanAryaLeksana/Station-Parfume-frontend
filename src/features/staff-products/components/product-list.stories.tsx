@@ -6,6 +6,7 @@ import {
   greenteaRow,
   kasturiDetail,
   kasturiRow,
+  kasturiSpecialDetail,
   lavenderDetail,
   lavenderRow,
   staffPerfumeRows,
@@ -15,6 +16,7 @@ import ProductList from "./product-list";
 const panelActions = {
   onAvailability: () => {},
   onRates: () => {},
+  onSpecialPrices: () => {},
   onClose: () => {},
 };
 
@@ -26,7 +28,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The body of /admin/produk: one row per perfume under thin rules, with its two rates per ml as a caption and Bibit habis in gold when its oil has run out. A second caption says why a perfume is not on the website (hidden, a draft, or no rates yet). A row is a button: it opens the perfume's panel in place, where the oil is marked as run out or back, and the two rates are edited with the price of every size shown as it will be on the website. After saving, the panel closes and the row says what was saved. In selection mode (Ubah tarif banyak sekaligus) a row is a checkbox instead, and a bar that stays at the bottom counts the ticked perfumes.",
+          "The body of /admin/produk: one row per perfume under thin rules, with its two rates per ml as a caption and Bibit habis in gold when its oil has run out. A second caption says why a perfume is not on the website (hidden, a draft, or no rates yet). A row is a button: it opens the perfume's panel in place, where the oil is marked as run out or back, and the two rates are edited with the price of every size shown as it will be on the website. Under the rates, Atur harga khusus swaps the rate form for the special price form of that perfume. After saving, the panel closes and the row says what was saved. In selection mode (Ubah tarif banyak sekaligus) a row is a checkbox instead, and a bar that stays at the bottom counts the ticked perfumes.",
       },
     },
   },
@@ -57,6 +59,27 @@ export const RowOpen: Story = {
     panel: (
       <PerfumePanel row={kasturiRow} detail={kasturiDetail} {...panelActions} />
     ),
+  },
+};
+
+export const RowOpenSpecialPrice: Story = {
+  args: {
+    openId: kasturiRow.scent.id,
+    panel: (
+      <PerfumePanel
+        row={kasturiRow}
+        detail={kasturiSpecialDetail}
+        {...panelActions}
+      />
+    ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A perfume with a special price on one size. The price table marks that size, and the line above Atur harga khusus names it.",
+      },
+    },
   },
 };
 

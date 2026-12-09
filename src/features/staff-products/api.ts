@@ -18,6 +18,8 @@ import type { MutationConfig, QueryConfig } from "@/lib/query-client";
 import type { Rates, StaffProduct, StaffProductDetail } from "./types";
 
 export const MAX_RATE = 100_000;
+export const MAX_PRICE = 100_000_000;
+export const MAX_BOTTLE_PRICE = 1_000_000;
 const BULK_REQUESTS_AT_ONCE = 4;
 
 export async function getStaffPerfumes(
@@ -262,6 +264,124 @@ export function useUpdateRates({ mutationConfig }: UseUpdateRatesOptions = {}) {
   });
 }
 
+export type SpecialPriceChange = {
+  variantId: number;
+  price: number | null;
+};
+
+export type UpdateSpecialPricesInput = {
+  changes: SpecialPriceChange[];
+};
+
+export type SpecialPricesSaved = {
+  refreshed: boolean;
+};
+
+export async function updateSpecialPrices(
+  input: UpdateSpecialPricesInput,
+): Promise<SpecialPricesSaved> {
+  await apiClient.patch("/admin/variants", {
+    variants: input.changes.map(({ variantId, price }) => ({
+      id: variantId,
+      price: price ?? 0,
+    })),
+  });
+
+  return { refreshed: await refreshCatalog() };
+}
+
+type UseUpdateSpecialPricesOptions = {
+  mutationConfig?: MutationConfig<typeof updateSpecialPrices>;
+};
+
+export function useUpdateSpecialPrices({
+  mutationConfig,
+}: UseUpdateSpecialPricesOptions = {}) {
+  const queryClient = useQueryClient();
+  const { onSuccess, ...restConfig } = mutationConfig ?? {};
+
+  return useMutation({
+    ...restConfig,
+    mutationFn: updateSpecialPrices,
+    onSuccess: async (...args) => {
+      void queryClient.invalidateQueries({
+        queryKey: ["staff-products", "product"],
+      });
+
+      await onSuccess?.(...args);
+    },
+  });
+}
+
+export type BottlePriceChange = {
+  sizeId: number;
+  bottlePrice: number;
+};
+
+export type UpdateBottlePricesInput = {
+  changes: BottlePriceChange[];
+};
+
+export type BottlePricesSaved = {
+  saved: Size[];
+  failed: { sizeId: number; error: unknown }[];
+  refreshed: boolean;
+};
+
+export async function updateBottlePrices(
+  input: UpdateBottlePricesInput,
+): Promise<BottlePricesSaved> {
+  const saved: Size[] = [];
+  const failed: BottlePricesSaved["failed"] = [];
+
+  for (const { sizeId, bottlePrice } of input.changes) {
+    try {
+      const { data } = await apiClient.patch<Envelope<Size>>(
+        `/admin/sizes/${sizeId}`,
+        { bottle_price: bottlePrice },
+      );
+
+      saved.push(data.data);
+    } catch (error) {
+      failed.push({ sizeId, error });
+    }
+  }
+
+  return {
+    saved,
+    failed,
+    refreshed: saved.length > 0 && (await refreshCatalog()),
+  };
+}
+
+type UseUpdateBottlePricesOptions = {
+  mutationConfig?: MutationConfig<typeof updateBottlePrices>;
+};
+
+export function useUpdateBottlePrices({
+  mutationConfig,
+}: UseUpdateBottlePricesOptions = {}) {
+  const queryClient = useQueryClient();
+  const { onSuccess, ...restConfig } = mutationConfig ?? {};
+
+  return useMutation({
+    ...restConfig,
+    mutationFn: updateBottlePrices,
+    onSuccess: async (...args) => {
+      const { saved } = args[0];
+
+      queryClient.setQueryData(getStaffSizesQueryOptions().queryKey, (sizes) =>
+        sizes?.map((size) => saved.find((item) => item.id === size.id) ?? size),
+      );
+      void queryClient.invalidateQueries({
+        queryKey: ["staff-products", "product"],
+      });
+
+      await onSuccess?.(...args);
+    },
+  });
+}
+
 const rate = z
   .number({ error: "Isi tarifnya dengan angka." })
   .int("Isi angka bulat, tanpa koma.")
@@ -286,7 +406,35 @@ export const bulkRateSchema = z
 
 export type BulkRateValues = z.input<typeof bulkRateSchema>;
 
-export function productErrorMessage(error: unknown, fallback: string): string {
+const specialPrice = z
+  .number({ error: "Isi harganya dengan angka." })
+  .int("Isi angka bulat, tanpa koma.")
+  .min(1, "Harga harus lebih dari 0.")
+  .max(MAX_PRICE, `Paling besar ${formatRupiah(MAX_PRICE)}.`);
+
+export const specialPriceSchema = z.object({
+  prices: z.record(z.string(), specialPrice.optional()),
+});
+
+export type SpecialPriceValues = z.input<typeof specialPriceSchema>;
+
+const bottlePrice = z
+  .number({ error: "Isi harga botolnya dengan angka." })
+  .int("Isi angka bulat, tanpa koma.")
+  .min(0, "Harga botol tidak boleh kurang dari 0.")
+  .max(MAX_BOTTLE_PRICE, `Paling besar ${formatRupiah(MAX_BOTTLE_PRICE)}.`);
+
+export const bottlePriceSchema = z.object({
+  prices: z.record(z.string(), bottlePrice),
+});
+
+export type BottlePriceValues = z.input<typeof bottlePriceSchema>;
+
+export function productErrorMessage(
+  error: unknown,
+  fallback: string,
+  missing = "Parfum ini sudah tidak ada. Muat ulang halaman ini.",
+): string {
   const { status, data, code } = getHttpErrorDetails(error);
 
   if (status === null) {
@@ -301,7 +449,7 @@ export function productErrorMessage(error: unknown, fallback: string): string {
     return "Akun ini tidak punya akses untuk mengubah produk.";
   }
   if (status === 404) {
-    return "Parfum ini sudah tidak ada. Muat ulang halaman ini.";
+    return missing;
   }
 
   const message =

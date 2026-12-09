@@ -8,6 +8,7 @@ import {
   perfumeRows,
   rateOf,
   rateTiers,
+  specialLines,
   type PriceLine,
 } from "../labels";
 import type { PerfumeRow, StaffProduct, StaffProductDetail } from "../types";
@@ -112,6 +113,20 @@ export const staffRateTiers = rateTiers(staffPerfumeRows);
 export const kasturiRow = staffPerfumeRows[4];
 
 export const kasturiDetail = detail(kasturiRow);
+
+export const kasturiSpecialDetail: StaffProductDetail = {
+  ...kasturiDetail,
+  variants: kasturiDetail.variants.map((variant) =>
+    variant.size?.volume_ml === 30 && variant.concentration === "campur"
+      ? { ...variant, price: 45000, list_price: 45000 }
+      : variant,
+  ),
+};
+
+export const kasturiSpecialLines = specialLines(
+  kasturiSpecialDetail,
+  kasturiRow.scent,
+);
 
 export const lavenderRow = staffPerfumeRows[5];
 

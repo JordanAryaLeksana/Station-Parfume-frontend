@@ -15,28 +15,37 @@ import { useSession } from "@/features/auth/api";
 import { isManager, isStaff } from "@/features/auth/roles";
 import { siteNote } from "@/features/catalog/api";
 import { getHttpErrorDetails } from "@/lib/axios";
+import { formatRupiah } from "@/lib/format";
 
 import {
   productErrorMessage,
   useStaffPerfumes,
   useStaffProduct,
   useStaffSizes,
+  useUpdateBottlePrices,
   useUpdateRates,
   useUpdateScent,
+  useUpdateSpecialPrices,
+  type BottlePriceChange,
   type ScentPatch,
   type ScentSaved,
+  type SpecialPriceChange,
 } from "../api";
 import {
   countRows,
   filterRows,
+  listText,
   offSaleReason,
   perfumeName,
   perfumeRows,
   ratesText,
   rateTiers,
   rowButtonId,
+  specialSavedText,
+  type SpecialPriceLine,
 } from "../labels";
 import type { PerfumeRow, Rates, RateTier } from "../types";
+import BottlePriceForm, { BOTTLE_START_ID } from "./bottle-price-form";
 import BulkRateForm, {
   BULK_RATE_INPUT_ID,
   BULK_START_ID,
@@ -46,6 +55,7 @@ import ProductList, { type ProductDone } from "./product-list";
 
 const LINK = "underline underline-offset-4 hover:text-gold-accent";
 const BULK_BUTTON_ID = "produk-banyak-buka";
+const BOTTLE_BUTTON_ID = "produk-botol-buka";
 const NAMES_IN_ERROR = 3;
 
 function savedText(row: PerfumeRow, saved: ScentSaved, text: string): string {
@@ -60,6 +70,8 @@ export default function ProductView() {
   const sizes = useStaffSizes();
   const updateScent = useUpdateScent();
   const updateRates = useUpdateRates();
+  const updateSpecial = useUpdateSpecialPrices();
+  const updateBottles = useUpdateBottlePrices();
   const [search, setSearch] = useState("");
   const [onlyOut, setOnlyOut] = useState(false);
   const [openId, setOpenId] = useState<number | null>(null);
@@ -72,7 +84,9 @@ export default function ProductView() {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [bulkProgress, setBulkProgress] = useState<number | null>(null);
   const [bulkError, setBulkError] = useState<string | null>(null);
-  const [bulkDone, setBulkDone] = useState<string | null>(null);
+  const [bottleOpen, setBottleOpen] = useState(false);
+  const [bottleError, setBottleError] = useState<string | null>(null);
+  const [toolDone, setToolDone] = useState<string | null>(null);
 
   if (session.isPending) {
     return <ViewMessage>Memuat…</ViewMessage>;
@@ -112,11 +126,17 @@ export default function ProductView() {
   const totals = countRows(rows);
   const shown = filterRows(rows, { search, onlyOut, keepId: done?.scentId });
   const openRow = rows.find(({ scent }) => scent.id === openId);
-  const saving: PanelAction | null = !updateScent.isPending
-    ? null
-    : updateScent.variables.patch.out_of_stock === undefined
-      ? "rates"
-      : "availability";
+  const saving: PanelAction | null = updateSpecial.isPending
+    ? "special"
+    : !updateScent.isPending
+      ? null
+      : updateScent.variables.patch.out_of_stock === undefined
+        ? "rates"
+        : "availability";
+  const exampleTier =
+    rateTiers(rows).find(
+      (tier) => tier.murni !== null || tier.campur !== null,
+    ) ?? null;
 
   const closeRow = () => {
     setOpenId(null);
@@ -125,13 +145,19 @@ export default function ProductView() {
   };
 
   const toggle = (scentId: number) => {
-    if (updateScent.isPending) {
+    if (
+      updateScent.isPending ||
+      updateSpecial.isPending ||
+      updateBottles.isPending
+    ) {
       return;
     }
     setOpenId(openId === scentId ? null : scentId);
     setPanelError(null);
     setDone(null);
-    setBulkDone(null);
+    setToolDone(null);
+    setBottleOpen(false);
+    setBottleError(null);
   };
 
   const finish = (scentId: number, text: string) => {
@@ -210,13 +236,54 @@ export default function ProductView() {
     );
   };
 
+  const setSpecialPrices = (
+    row: PerfumeRow,
+    changes: SpecialPriceChange[],
+    lines: SpecialPriceLine[],
+  ) => {
+    const name = perfumeName(row);
+
+    if (changes.length === 0) {
+      finish(row.scent.id, `Harga khusus ${name} tidak berubah.`);
+      return;
+    }
+
+    setPanelError(null);
+    setDone(null);
+    updateSpecial.mutate(
+      { changes },
+      {
+        onSuccess: ({ refreshed }) => {
+          const text = specialSavedText(name, changes, lines);
+
+          finish(
+            row.scent.id,
+            offSaleReason(row) ? text : `${text} ${siteNote(refreshed)}`,
+          );
+        },
+        onError: (error) => {
+          setPanelError({
+            action: "special",
+            message: productErrorMessage(
+              error,
+              "Harga khusus gagal disimpan. Coba lagi.",
+            ),
+          });
+          if (getHttpErrorDetails(error).status === 404) {
+            void perfumes.refetch();
+          }
+        },
+      },
+    );
+  };
+
   const startSelecting = () => {
     flushSync(() => {
       closeRow();
       setSelecting(true);
       setSelectedIds([]);
       setBulkError(null);
-      setBulkDone(null);
+      setToolDone(null);
     });
     document.getElementById(BULK_START_ID)?.focus();
   };
@@ -226,9 +293,79 @@ export default function ProductView() {
       setSelecting(false);
       setSelectedIds([]);
       setBulkError(null);
-      setBulkDone(doneText);
+      setToolDone(doneText);
     });
     document.getElementById(BULK_BUTTON_ID)?.focus();
+  };
+
+  const startBottles = () => {
+    flushSync(() => {
+      closeRow();
+      setBottleOpen(true);
+      setBottleError(null);
+      setToolDone(null);
+    });
+    document.getElementById(BOTTLE_START_ID)?.focus();
+  };
+
+  const stopBottles = (doneText: string | null = null) => {
+    flushSync(() => {
+      setBottleOpen(false);
+      setBottleError(null);
+      setToolDone(doneText);
+    });
+    document.getElementById(BOTTLE_BUTTON_ID)?.focus();
+  };
+
+  const saveBottles = (changes: BottlePriceChange[]) => {
+    if (changes.length === 0) {
+      stopBottles("Harga botol tidak berubah.");
+      return;
+    }
+
+    setBottleError(null);
+    updateBottles.mutate(
+      { changes },
+      {
+        onSuccess: ({ saved, failed, refreshed }) => {
+          const savedText =
+            saved.length === 0
+              ? ""
+              : `Tersimpan. Harga botol ${listText(
+                  saved.map(
+                    (size) =>
+                      `${size.label} sekarang ${formatRupiah(size.bottle_price)}`,
+                  ),
+                )}. ${siteNote(refreshed)}`;
+
+          if (failed.length === 0) {
+            stopBottles(savedText);
+            return;
+          }
+
+          const failedLabels = failed.map(
+            ({ sizeId }) =>
+              sizes.data?.find((size) => size.id === sizeId)?.label ??
+              "satu ukuran",
+          );
+
+          setBottleError(
+            [
+              saved.length === 0
+                ? "Harga botol gagal disimpan."
+                : `${savedText} Harga botol ${listText(failedLabels)} gagal disimpan.`,
+              productErrorMessage(
+                failed[0].error,
+                "",
+                "Ukuran ini sudah tidak ada. Muat ulang halaman ini.",
+              ),
+            ]
+              .filter(Boolean)
+              .join(" "),
+          );
+        },
+      },
+    );
   };
 
   const toggleSelected = (scentId: number) => {
@@ -351,7 +488,7 @@ export default function ProductView() {
       </div>
 
       <Typography role="status" className="sr-only">
-        {done?.text ?? bulkDone ?? ""}
+        {done?.text ?? toolDone ?? ""}
       </Typography>
 
       {rows.length > 0 &&
@@ -371,19 +508,65 @@ export default function ProductView() {
             onSubmit={saveMany}
             onClose={() => stopSelecting()}
           />
+        ) : bottleOpen ? (
+          sizes.data ? (
+            <BottlePriceForm
+              sizes={sizes.data}
+              exampleTier={exampleTier}
+              pending={updateBottles.isPending}
+              errorMessage={bottleError}
+              onSubmit={saveBottles}
+              onClose={() => stopBottles()}
+            />
+          ) : (
+            <ViewMessage>
+              {sizes.isError
+                ? "Ukuran botol gagal dimuat. "
+                : "Memuat ukuran botol… "}
+              {sizes.isError && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => void sizes.refetch()}
+                    className={LINK}
+                  >
+                    Coba lagi
+                  </button>{" "}
+                </>
+              )}
+              <button
+                type="button"
+                id={BOTTLE_START_ID}
+                onClick={() => stopBottles()}
+                className={LINK}
+              >
+                Tutup
+              </button>
+            </ViewMessage>
+          )
         ) : (
           <>
-            <Button
-              type="button"
-              id={BULK_BUTTON_ID}
-              variant="line"
-              size="atelier"
-              onClick={startSelecting}
-              className="mt-6 w-full min-[560px]:w-auto"
-            >
-              Ubah tarif banyak sekaligus
-            </Button>
-            {bulkDone && (
+            <div className="mt-6 flex flex-col gap-3 min-[560px]:flex-row">
+              <Button
+                type="button"
+                id={BULK_BUTTON_ID}
+                variant="line"
+                size="atelier"
+                onClick={startSelecting}
+              >
+                Ubah tarif banyak sekaligus
+              </Button>
+              <Button
+                type="button"
+                id={BOTTLE_BUTTON_ID}
+                variant="line"
+                size="atelier"
+                onClick={startBottles}
+              >
+                Ubah harga botol
+              </Button>
+            </div>
+            {toolDone && (
               <Typography
                 variant="caption"
                 className="mt-3 flex items-start gap-2"
@@ -393,7 +576,7 @@ export default function ProductView() {
                   className="mt-0.5 size-3.5 shrink-0 text-gold-accent"
                   strokeWidth={2}
                 />
-                {bulkDone}
+                {toolDone}
               </Typography>
             )}
           </>
@@ -465,6 +648,9 @@ export default function ProductView() {
                   setAvailability(openRow, outOfStock)
                 }
                 onRates={(rates) => setRates(openRow, rates)}
+                onSpecialPrices={(changes, lines) =>
+                  setSpecialPrices(openRow, changes, lines)
+                }
                 onClose={() => {
                   closeRow();
                   document
