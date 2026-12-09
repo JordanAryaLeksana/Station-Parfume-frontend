@@ -127,7 +127,7 @@ The backend has no product images yet, so the site uses images made from the own
 - `<poster>-scene.jpg`: the same photo without a name, one per poster. Used where a photo stands for many perfumes or is too small to read: the perfume lanes of the home page, the bag, and the picker of the home journey.
 - `<poster>-detail.jpg`: square close-up of the bottles. Used for the card hover, in the gallery, and in the home hero.
 
-Several perfumes share one poster, which keeps the name of its old group. `src/features/catalog/product-posters.json` says which poster each perfume uses. The site (`product-photos.ts`) and the script below both read it. A product that is not listed there shows a placeholder.
+Several perfumes share one poster, which keeps the name of its old group. `src/features/catalog/product-posters.json` says which poster each perfume uses. The site (`product-photos.ts`) and the script below both read it. A perfume that is not listed there, such as one added on the admin page, shows the scene and the close-up of one poster without a name (`STAND_IN_POSTER` in `product-photos.ts`). A general product without a photo shows the name of its category on a cream tile.
 
 The cut deliberately stops above the poster's coloured name band and stays in the middle. On about half of the posters the edges and the band show another brand's bottle and an "Inspired by ..." caption, which the site writes in its own type instead (see below). The raw posters are not kept in this repository (`src/assets/gambar-parfum/` is ignored by git for the same reason).
 
@@ -150,6 +150,12 @@ python3 -I scripts/product-photos/make.py ../Station-parfume-backend/seed/intern
 ```
 
 The script needs Python 3 with Pillow, Google Chrome as `google-chrome` (it draws the letters), and a connection, because the fonts come from Google Fonts, like the site's own (`src/lib/fonts.ts`). It stops when a name does not fit above the bottles, and it lists active perfumes that have no poster yet.
+
+A perfume that was added on the admin page (`/admin/produk`) has no row in `wangian.csv`, so the script does not know its name. To give it a poster:
+
+1. Add its row to `wangian.csv`, with `group_code` and `code` equal to the address of its page (`/produk/melati-putih` is `melati-putih`).
+2. Seed the backend. The seeder takes the product over and says so; the backend's `seed/README.md` explains what that changes.
+3. Add it to `product-posters.json`, run the script, and deploy.
 
 Then check the images. Two things to know:
 
@@ -201,6 +207,10 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
   - The open item shows the last 20 entries of `GET /admin/inventory/movements`.
 - `/admin/produk`: the perfumes, for owner and admin. Code: `src/features/staff-products`. Its second tab, `/admin/produk/barang`, is described after it.
   - It reads `GET /admin/products` for the list, and `GET /admin/products/:id` for the open perfume, to show the price of every size.
+  - "Tambah parfum" sends one `POST /admin/products` with `kind: "perfume"`, the category of the perfumes already in the list, the texts, `status` (`active`, or `draft` when "Tampilkan di website sekarang" is not ticked), and `scent` with the two rates.
+    - The backend makes the product, its scent and every default size in both blends in one transaction, and builds the address from the name. A `409` means that address is taken; the form says so under the name.
+    - The new perfume is put into the list where the backend sorts it (`sort_order`, then the name), without loading the list again.
+    - Such a perfume has `seed_managed: false`. Only then does its panel offer "Sembunyikan dari website" and "Tampilkan di website", which send `PATCH /admin/products/:id` with `status` `draft` or `active`. The backend's seeder writes the status of a perfume from its CSV file again at every seed, so those perfumes do not get the buttons.
   - "Tandai bibit habis" and "Bibit sudah ada lagi" send `PATCH /admin/scents/:id` with `out_of_stock`. The perfume stays in the catalog and on its page with "Stok habis", and the backend refuses it in the bag and at checkout.
   - The rates send the same request with `price_per_ml_murni` and `price_per_ml_campur`. "Ubah tarif banyak sekaligus" sends one request per ticked perfume, four at a time, and names the ones that failed so they can be saved again.
   - "Atur harga khusus" sends one `PATCH /admin/variants` with the sizes that changed. An emptied field sends `price: 0`, which removes the special price, so that size follows the rate again.
@@ -208,11 +218,15 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
   - "Ubah keterangan" sends `PATCH /admin/products/:id` with only the fields that changed: `name`, `description`, `inspired_by`, `note_primary`, `note_secondary`, `audience`, `occasions`. An emptied "Inspired by" or "Untuk" sends an empty string, which clears it.
     - The backend marks the product (`texts_edited_at`). From then on its seeder leaves those texts alone, unless it runs with `-timpa-teks`.
     - The slug stays, so the address of the page, its photos and its poster do not change with the name.
-  - A perfume that is a draft (`aktif = tidak` in the backend's `wangian.csv`) is not on the website, and filling in its rates does not publish it. Publishing is still done through the backend's seed file, not on this page.
+  - A perfume from the backend's `wangian.csv` that is a draft there (`aktif = tidak`) is not on the website, and filling in its rates does not publish it. Publishing it is still done through that file, not on this page.
 - `/admin/produk/barang`: the general products, for owner and admin. Same code folder.
   - It reads `GET /admin/products`, then `GET /admin/products/:id` for each general product that is not archived, because only the detail carries the choices and their prices. With the 16 general products of the seed that is 17 requests per load.
   - "Simpan barang" sends one `PATCH /admin/variants` with the choices that changed: `price`, and `is_active` for "Dijual di website". An emptied price sends `price: 0`, which removes it. Then, when the name changed, `PATCH /admin/products/:id`.
   - The choices go first. When the name then fails, the form stays open and says that the prices were saved and the name was not.
+  - "Tambah barang" sends one `POST /admin/products` with `kind: "general"`, the chosen category (from `GET /categories`), `status: "active"`, and `variant` with `price`, `is_active` and `stock`.
+    - The backend records the stock as a movement of the kind `initial`, which `/admin/stok` shows as "Stok awal".
+    - The new item is added to the end of the list, and the list of `/admin/stok` is loaded again.
+    - An item with several choices cannot be made here yet. The backend has `POST /admin/products/:id/variants` for it; the page has no form for it.
 - `/admin/akun`: the buyers' accounts, for owner and admin. Code: `src/features/staff-accounts`. Its second tab, `/admin/akun/staf`, is for the owner.
   - It reads `GET /users?role=user&limit=50`, with `q` when a search was sent. The search stays in the page's state and is never written into the address.
   - "Buat kata sandi baru" sends `PUT /users/:id/password`. The backend ends every session of that account, and refuses an account that signs in with Google.
@@ -221,7 +235,7 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
     - For staff the backend only closes the account.
   - `/admin/akun/staf` reads `GET /users?role=owner,admin,warehouse,cs&limit=100`. "Tambah admin" sends `POST /users` with `role: "admin"`; a `409` means the email is in use. The backend refuses every change to the owner's account.
   - The page does not change a name or an email, and a buyer has no page to change the password yet.
-- After a change on `/admin/produk` or `/admin/stok` the page calls `POST /api/catalog/refresh` (`src/app/api/catalog/refresh/route.ts`), which clears the storefront's catalog cache at once (`expireCatalog` in `src/features/catalog/server.ts`).
+- After a change on `/admin/produk` or `/admin/stok` the page calls `POST /api/catalog/refresh` (`src/app/api/catalog/refresh/route.ts`), which clears the storefront's catalog cache at once (`expireCatalog` in `src/features/catalog/server.ts`). A perfume that is added hidden and an item that is added without "Dijual di website" do not call it, because the storefront does not show them.
   - The route works for staff only. It reads the access token from the session cookie and asks the backend (`GET /admin/sizes`) before it clears anything, because the cookie is not signed and its role cannot be trusted.
   - It never renews the session, and refuses a request from another site.
 - Without that call the storefront keeps catalog data for a few minutes (`cacheLife("minutes")`). That is the case when the call fails, and for the stock that a paid order takes. The bag and the checkout always ask the backend.

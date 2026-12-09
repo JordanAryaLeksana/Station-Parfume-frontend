@@ -62,12 +62,15 @@ Success means:
   - `/admin/pesanan` ("Pesanan masuk") is where they handle orders from a phone.
   - `/admin/stok` ("Stok") is where they record the stock of the general products: goods in, goods out, or a recount, each kept in a history with who did it. Perfume has no stock number, because it is blended after the order.
   - `/admin/produk` ("Produk") has two parts.
-    - "Parfum" is where they mark a perfume whose oil (bibit) has run out, set the rates per ml for one perfume or for many at once, give one size of one perfume a special price, set the bottle price of each size, and change what the website says about a perfume: its name, description, "Inspired by", its two aroma families, who it is for and the moments it suits.
-    - "Barang jadi" (`/admin/produk/barang`) is where they change the name of a general product, the price of each of its choices, and whether a choice is sold on the website.
+    - "Parfum" is where they add a new perfume, mark a perfume whose oil (bibit) has run out, set the rates per ml for one perfume or for many at once, give one size of one perfume a special price, set the bottle price of each size, and change what the website says about a perfume: its name, description, "Inspired by", its two aroma families, who it is for and the moments it suits.
+    - "Barang jadi" (`/admin/produk/barang`) is where they add a general product with one price and the stock the shop has, change the name of a general product, the price of each of its choices, and whether a choice is sold on the website. A product with several choices (the scents of a car perfume, for example) cannot be added there yet.
     - A new name never changes the address of a product page. The poster of a perfume keeps the old name until the posters are made again.
+    - A product added on these pages is on the website at once, unless staff save the perfume hidden or leave "Dijual di website" unticked for the item. A perfume added there can be hidden and shown again from its row; a perfume from the CSV files cannot.
+    - Photos stay in this repository (decided 8 Dec 2026). Until a poster with its name is made and the site is deployed again, a new perfume shows the photo of the Station Parfume bottles without a name. A new general product shows the name of its category until its photo is added.
   - A perfume whose oil has run out stays on the website marked "Stok habis" and cannot be bought, so buyers still find it and can ask over WhatsApp (decided with the owner, 8 Dec 2026).
-  - The admin pages own the prices. Once a rate, a bottle price, a special price or the price of a general product exists, seeding the backend again from its CSV files never overwrites it; the CSV files only fill prices that are still empty. A draft perfume is still published through those CSV files, not from the admin page (both decided 9 Dec 2026).
+  - The admin pages own the prices. Once a rate, a bottle price, a special price or the price of a general product exists, seeding the backend again from its CSV files never overwrites it; the CSV files only fill prices that are still empty. A draft perfume from the CSV files is still published through those files, not from the admin page (both decided 9 Dec 2026).
   - The admin pages win over the CSV files for texts too (decided 9 Dec 2026). A product whose name or other texts were changed on the admin page keeps them when the backend is seeded again; a product nobody changed there keeps following the CSV files. The seeder names the products it left alone, and its `-timpa-teks` flag puts the CSV texts back, which going back from the old-names experiment needs.
+  - A product added on the admin page belongs to the admin page (built 9 Dec 2026; see "Not decided yet"). Seeding the backend again does not archive it and does not touch its texts or prices. Once its code is written into the CSV file, the file takes it over: from then on the file decides whether it is shown, and the page no longer offers to hide it. Making its poster needs that row, because the poster script reads the names from the CSV file.
   - `/admin/akun` ("Akun") has two parts.
     - "Pembeli", for owner and admin, is where they find a buyer by name or email, make a new password for a buyer who forgot theirs, and delete an account when its owner asks for it.
     - "Staf" (`/admin/akun/staf`), for the owner only, is where the owner adds an admin, makes a new password for one, or deletes one. The owner's own account is not changed there.
@@ -127,9 +130,10 @@ Success means:
 - The owner's review of the info and legal pages (see Operating Context). Open points in those drafts:
   - How soon after delivery a damaged or wrong parcel has to be reported. The pages say "secepatnya", with no number of days.
   - Whether the shop wants the under-18 clause, the product safety notes, and the "hukum Republik Indonesia" clause in the terms as written.
-  - Deleting an account on request. The privacy page promises it, but the backend can only deactivate a user, and the website has no button for it; for now it is a request over WhatsApp.
+  - Deleting an account on request. The privacy page promises it. Since 9 Dec 2026 staff do it from `/admin/akun` when the buyer asks over WhatsApp; the buyer has no button of their own yet.
   - The business identity to show (the owner's or the business's legal name, address, email). The pages show only "Station Parfume, Karawang, Jawa Barat" and the WhatsApp number.
 - The public address of the website (the domain), needed for `NEXT_PUBLIC_SITE_URL`.
+- Whether a product added on the admin page stays outside the CSV files until its code is written there, as built on 9 Dec 2026. The other choice is that every new product still starts in the CSV files and the admin page adds nothing.
 
 ## Brand Commitments
 
