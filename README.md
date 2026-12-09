@@ -193,6 +193,7 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
 ## Staff pages
 
 - Every page under `/admin` shows the staff menu (`src/features/auth/staff-nav.tsx`). The areas and the roles that may open each are listed in `src/features/auth/roles.ts`: a new staff page is added there and then appears in the menu. The menu only hides; the backend decides what an account may do.
+- An area with more than one page shows them as tabs under the title (`src/components/shared/page-tabs.tsx`). The list of tabs sits in the feature (`tabs.ts`).
 - `/admin/pesanan`: see "Checkout and orders" above.
 - `/admin/stok`: the stock of the general products (the ones with `track_stock`), for owner and admin. Code: `src/features/staff-stock`.
   - It reads `GET /admin/products`, then `GET /admin/products/:id` for each counted product, because only the detail carries the stock. With the 16 general products of the seed that is 17 requests per load.
@@ -212,6 +213,14 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
   - It reads `GET /admin/products`, then `GET /admin/products/:id` for each general product that is not archived, because only the detail carries the choices and their prices. With the 16 general products of the seed that is 17 requests per load.
   - "Simpan barang" sends one `PATCH /admin/variants` with the choices that changed: `price`, and `is_active` for "Dijual di website". An emptied price sends `price: 0`, which removes it. Then, when the name changed, `PATCH /admin/products/:id`.
   - The choices go first. When the name then fails, the form stays open and says that the prices were saved and the name was not.
+- `/admin/akun`: the buyers' accounts, for owner and admin. Code: `src/features/staff-accounts`. Its second tab, `/admin/akun/staf`, is for the owner.
+  - It reads `GET /users?role=user&limit=50`, with `q` when a search was sent. The search stays in the page's state and is never written into the address.
+  - "Buat kata sandi baru" sends `PUT /users/:id/password`. The backend ends every session of that account, and refuses an account that signs in with Google.
+  - "Hapus akun" sends `DELETE /users/:id`. It cannot be undone.
+    - For a buyer the backend erases the name, email, phone number and picture from the account, deletes the bag and keeps the orders. A staff order of that buyer then shows "Akun dihapus" as its account.
+    - For staff the backend only closes the account.
+  - `/admin/akun/staf` reads `GET /users?role=owner,admin,warehouse,cs&limit=100`. "Tambah admin" sends `POST /users` with `role: "admin"`; a `409` means the email is in use. The backend refuses every change to the owner's account.
+  - The page does not change a name or an email, and a buyer has no page to change the password yet.
 - After a change on `/admin/produk` or `/admin/stok` the page calls `POST /api/catalog/refresh` (`src/app/api/catalog/refresh/route.ts`), which clears the storefront's catalog cache at once (`expireCatalog` in `src/features/catalog/server.ts`).
   - The route works for staff only. It reads the access token from the session cookie and asks the backend (`GET /admin/sizes`) before it clears anything, because the cookie is not signed and its role cannot be trusted.
   - It never renews the session, and refuses a request from another site.

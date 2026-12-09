@@ -468,7 +468,8 @@ An Operate surface for the owner's phone: familiar controls, the sans for all da
   - WhatsApp links with the message prefilled: "Kirim resi via WA", "Kabari siap diambil via WA", "Chat pembeli".
   - Then Pengiriman with Salin alamat, the items, each payment attempt in a thin-bordered box, and Riwayat with the time, the event and who did it.
 - **Copy button** (`components/shared/copy-button.tsx`): a small line button that reads "Tersalin" for 2 seconds and asks to copy by hand when the browser refuses.
-- **Form box** (`components/shared/form-box.tsx`): the box every staff form opens in, shared by the order actions, the stock form and the forms of the product page. A thin border on the card surface with 20px padding, the title in body semibold, one muted caption line that says what saving does, then the form. `FormButtons` is its closing row: the 54px submit button (it reads "Menyimpan…" while saving) and a ghost "Tutup"; stacked on phones, side by side from 560px.
+- **Page tabs** (`components/shared/page-tabs.tsx`): the parts of one staff area as links under the page title, in the style of the status tabs above (sentence case, 2px primary underline), without counts. Each tab is a page of its own, so the address says where you are. The product area and the account area use it.
+- **Form box** (`components/shared/form-box.tsx`): the box every staff form opens in, shared by the order actions, the stock form and the forms of the product and account pages. A thin border on the card surface with 20px padding, the title in body semibold, one muted caption line that says what saving does, then the form. `FormButtons` is its closing row: the 54px submit button (it reads "Menyimpan…" while saving) and a ghost "Tutup"; stacked on phones, side by side from 560px.
 
 ### Staff Menu and Stock (Stok)
 
@@ -491,7 +492,7 @@ The same Operate rules as the staff orders: the sans for all data, rows under th
 
 `/admin/produk` and `/admin/produk/barang` (`features/staff-products`), for owner and admin: the perfumes and the ready-made items, each in one column at most 48rem wide, under the same Operate rules as the stock page.
 
-- **Tabs** (`product-tabs.tsx`): two links under the page title, "Parfum" and "Barang jadi", in the style of the status tabs of the orders page (sentence case, 2px primary underline), without counts. The staff menu keeps "Produk" marked on both.
+- **Tabs:** the page tabs, "Parfum" and "Barang jadi". The staff menu keeps "Produk" marked on both.
 - **Filter** (Parfum): a 48px search field that filters while typing, and a "Hanya yang bibitnya habis" checkbox. Under them a caption with the totals ("92 parfum · 2 bibit habis") and "Muat ulang". Changing either closes an open row.
 - **List** (`product-list.tsx`): one row per perfume under a thin rule.
   - The name in body semibold, with "Exclusive" added for that grade, and "Bibit habis" in gold label text at the end of that line. Beside the name it leaves the caption its full width, so the rates stay on one line on a phone.
@@ -535,6 +536,41 @@ The same Operate rules as the staff orders: the sans for all data, rows under th
     - "Simpan barang" sends only what changed. When the prices were saved and the name was not, the form stays open and a Danger line says which part was saved.
 - **After saving:** the panel closes, focus returns to the row, and a caption with a small gold check under it says what was saved and whether the website has followed ("Website sudah mengikuti.", or "Website mengikuti dalam beberapa menit." when the storefront cache could not be cleared). Under "Hanya yang bibitnya habis" that row stays in view until another row is opened. After a change for many perfumes or of the bottle prices the caption sits under the two buttons above the list, and the focus returns to the button that opened the form.
 - **States:** loading shows five pulsing bars; a failed load says so with "Coba lagi"; a failed reload turns the totals caption into a Danger line; a search without a result repeats what was searched.
+
+### Staff Accounts (Akun)
+
+`/admin/akun` and `/admin/akun/staf` (`features/staff-accounts`): the buyers, for owner and admin, and the staff, for the owner. Each in one column at most 48rem wide, under the same Operate rules as the stock page.
+
+- **Tabs:** the page tabs, "Pembeli" and "Staf". The staff menu keeps "Akun" marked on both. An admin who opens "Staf" gets one sentence, that only the owner manages staff accounts, with a link back to the buyers.
+- **Search** (Pembeli): a 48px search field with the line button "Cari", like the one of the staff orders.
+  - It asks the server, by a part of the name or of the email.
+  - It is never written into the address, so an email does not end up in the browser's history.
+  - Under it "Hasil untuk “…”. Hapus pencarian", which also puts the cursor back in the field.
+- **Count:** a muted caption with the total ("12 pembeli") and "Muat ulang". The page shows the 50 newest accounts. With 50 on screen the caption says how to find the rest ("50 pembeli terbaru. Cari dengan nama atau email untuk menemukan yang lain.").
+- **List** (`account-list.tsx`): one row per account under a thin rule, with a chevron that turns when open.
+  - The name in body semibold and the email in a muted caption. Both wrap inside the column, however long they are.
+  - On the staff tab, the role in muted label text at the end of the name line ("Admin", "Pemilik"), and a second caption, "Akun kamu", on the row of the signed-in account.
+- **Panel** (`account-panel.tsx`), opens in place under the row:
+  - Three facts as a term list, like Pengiriman on a staff order: "Terdaftar", "Masuk dengan" ("Email dan kata sandi" or "Google") and, for a buyer, "Pesanan" ("3 pesanan, 1 belum selesai" or "Belum pernah memesan").
+  - **Kata sandi:** the label, one body line that says who it is for, and a 54px line button, "Buat kata sandi baru". An account that signs in with Google gets the line "Akun ini masuk dengan Google, jadi tidak memakai kata sandi." and no button.
+  - **Kata sandi form** (`password-form.tsx`): the form box takes the place of that block.
+    - One field that shows what is typed, because staff read the password to its owner. It is not offered to the browser's password manager.
+    - The line under the title says that every device is signed out.
+    - "Simpan kata sandi" and "Tutup".
+  - **Hapus akun:** the label, one body line, and a 54px line button, "Hapus akun".
+  - **The question before deleting** takes the place of that block, in place and without an overlay.
+    - The question in body semibold repeats the email (the name for staff) and says "Ini tidak bisa dibatalkan."
+    - A bulleted list says what is erased, what stays and that the email can register again.
+    - An account with unfinished orders gets one more semibold sentence.
+    - Then "Ya, hapus akun ini" (line) and "Tidak jadi" (ghost).
+    - Focus moves to the question, not to a button, so a second Enter deletes nothing.
+  - The owner's account shows the facts and one muted sentence: it cannot be changed or deleted here.
+- **Tambah admin** (Staf, `new-staff-form.tsx`): a 54px line button above the list, full width on phones. It opens the form box in its place: name, email and a first password in a field that shows what is typed. An email that is already in use comes back as a Danger line above the buttons.
+- **After saving:**
+  - A new password closes the panel, returns focus to the row and puts the caption with the small gold check under it.
+  - A new admin appears as the first row, with that caption and the focus.
+  - After a deletion the row is gone, so the caption sits above the list, and focus goes to the search field (to "Tambah admin" on the staff tab).
+- **States:** loading shows pulsing bars; a failed load says so with "Coba lagi"; a failed reload turns the count into a Danger line; a search without a result repeats what was searched; without any buyer the page says "Belum ada pembeli yang mendaftar."
 
 ### Info Pages
 
