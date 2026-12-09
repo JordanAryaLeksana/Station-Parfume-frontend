@@ -3,6 +3,7 @@ import type { StaticImageData } from "next/image";
 import { aromasOf } from "@/features/catalog/aroma";
 import { getAromaPhoto } from "@/features/catalog/aroma-photos";
 import { getProductPhotos } from "@/features/catalog/product-photos";
+import type { ProductKind } from "@/features/catalog/types";
 
 export type GalleryPhoto = {
   src: string | StaticImageData;
@@ -15,10 +16,11 @@ export type GalleryPhoto = {
 export function galleryPhotos(product: {
   name: string;
   slug: string;
+  kind?: ProductKind;
   note_primary?: string | null;
   note_secondary?: string | null;
 }): GalleryPhoto[] {
-  const photos = getProductPhotos(product.slug);
+  const photos = getProductPhotos(product.slug, product.kind);
   if (!photos) return [];
   if (!photos.detail) {
     return [
@@ -33,7 +35,9 @@ export function galleryPhotos(product: {
   const gallery: GalleryPhoto[] = [
     {
       src: photos.card,
-      alt: `Poster ${product.name}: botol-botol Station Parfume di atas nampan kayu`,
+      alt: photos.named
+        ? `Poster ${product.name}: botol-botol Station Parfume di atas nampan kayu`
+        : "Botol-botol Station Parfume di atas nampan kayu",
       label: "Botol",
     },
     {

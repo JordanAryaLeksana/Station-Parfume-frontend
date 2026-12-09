@@ -11,6 +11,7 @@ export type ProductStatus = "draft" | "active" | "archived";
 
 export type StaffProduct = {
   id: number;
+  category_id: number;
   kind: "perfume" | "general";
   code: string;
   name: string;
@@ -24,6 +25,7 @@ export type StaffProduct = {
   note_secondary?: string;
   status: ProductStatus;
   sort_order: number;
+  seed_managed: boolean;
   scents?: Scent[];
 };
 

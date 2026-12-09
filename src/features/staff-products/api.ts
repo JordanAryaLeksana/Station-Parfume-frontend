@@ -18,6 +18,10 @@ import type {
   Scent,
   Size,
 } from "@/features/catalog/types";
+import {
+  getStockProductsQueryOptions,
+  MAX_QUANTITY,
+} from "@/features/staff-stock/api";
 import { apiClient, getHttpErrorDetails } from "@/lib/axios";
 import { formatRupiah } from "@/lib/format";
 import type { MutationConfig, QueryConfig } from "@/lib/query-client";
@@ -449,14 +453,26 @@ export type UpdateProductTextsInput = {
   patch: ProductTextsPatch;
 };
 
-export type ProductTextsSaved = {
+export type ProductSaved = {
   product: StaffProductDetail;
   refreshed: boolean;
 };
 
+function putProduct(queryClient: QueryClient, saved: StaffProductDetail) {
+  queryClient.setQueryData(
+    getStaffPerfumesQueryOptions().queryKey,
+    (products) =>
+      products?.map((product) => (product.id === saved.id ? saved : product)),
+  );
+  queryClient.setQueryData(
+    getStaffProductQueryOptions(saved.id).queryKey,
+    saved,
+  );
+}
+
 export async function updateProductTexts(
   input: UpdateProductTextsInput,
-): Promise<ProductTextsSaved> {
+): Promise<ProductSaved> {
   const { data } = await apiClient.patch<Envelope<StaffProductDetail>>(
     `/admin/products/${input.productId}`,
     input.patch,
@@ -479,14 +495,116 @@ export function useUpdateProductTexts({
     ...restConfig,
     mutationFn: updateProductTexts,
     onSuccess: async (...args) => {
+      putProduct(queryClient, args[0].product);
+
+      await onSuccess?.(...args);
+    },
+  });
+}
+
+export type SetProductShownInput = {
+  productId: number;
+  shown: boolean;
+};
+
+export async function setProductShown(
+  input: SetProductShownInput,
+): Promise<ProductSaved> {
+  const { data } = await apiClient.patch<Envelope<StaffProductDetail>>(
+    `/admin/products/${input.productId}`,
+    { status: input.shown ? "active" : "draft" },
+  );
+
+  return { product: data.data, refreshed: await refreshCatalog() };
+}
+
+type UseSetProductShownOptions = {
+  mutationConfig?: MutationConfig<typeof setProductShown>;
+};
+
+export function useSetProductShown({
+  mutationConfig,
+}: UseSetProductShownOptions = {}) {
+  const queryClient = useQueryClient();
+  const { onSuccess, ...restConfig } = mutationConfig ?? {};
+
+  return useMutation({
+    ...restConfig,
+    mutationFn: setProductShown,
+    onSuccess: async (...args) => {
+      putProduct(queryClient, args[0].product);
+
+      await onSuccess?.(...args);
+    },
+  });
+}
+
+export type CreatePerfumeInput = {
+  categoryId: number;
+  values: NewPerfumeValues;
+};
+
+export async function createPerfume(
+  input: CreatePerfumeInput,
+): Promise<ProductSaved> {
+  const { values } = input;
+  const { data } = await apiClient.post<Envelope<StaffProductDetail>>(
+    "/admin/products",
+    {
+      kind: "perfume",
+      category_id: input.categoryId,
+      name: values.name,
+      grade: values.grade,
+      description: values.description,
+      inspired_by: values.inspiredBy,
+      audience: values.audience,
+      occasions: values.occasions,
+      note_primary: values.notePrimary,
+      note_secondary: values.noteSecondary,
+      status: values.shown ? "active" : "draft",
+      scent: {
+        price_per_ml_murni: values.murni,
+        price_per_ml_campur: values.campur,
+      },
+    },
+  );
+
+  return {
+    product: data.data,
+    refreshed: values.shown && (await refreshCatalog()),
+  };
+}
+
+function byListOrder(a: StaffProduct, b: StaffProduct): number {
+  const nameA = a.name.toLowerCase();
+  const nameB = b.name.toLowerCase();
+
+  return (
+    a.sort_order - b.sort_order ||
+    (nameA < nameB ? -1 : nameA > nameB ? 1 : 0) ||
+    a.id - b.id
+  );
+}
+
+type UseCreatePerfumeOptions = {
+  mutationConfig?: MutationConfig<typeof createPerfume>;
+};
+
+export function useCreatePerfume({
+  mutationConfig,
+}: UseCreatePerfumeOptions = {}) {
+  const queryClient = useQueryClient();
+  const { onSuccess, ...restConfig } = mutationConfig ?? {};
+
+  return useMutation({
+    ...restConfig,
+    mutationFn: createPerfume,
+    onSuccess: async (...args) => {
       const saved = args[0].product;
 
       queryClient.setQueryData(
         getStaffPerfumesQueryOptions().queryKey,
-        (products) =>
-          products?.map((product) =>
-            product.id === saved.id ? saved : product,
-          ),
+        (products) => products && [...products, saved].sort(byListOrder),
       );
       queryClient.setQueryData(
         getStaffProductQueryOptions(saved.id).queryKey,
@@ -579,6 +697,57 @@ export function useUpdateGoods({ mutationConfig }: UseUpdateGoodsOptions = {}) {
   });
 }
 
+export async function createGoods(
+  values: NewGoodsValues,
+): Promise<ProductSaved> {
+  const { data } = await apiClient.post<Envelope<StaffProductDetail>>(
+    "/admin/products",
+    {
+      kind: "general",
+      category_id: Number(values.categoryId),
+      name: values.name,
+      status: "active",
+      variant: {
+        price: values.price,
+        is_active: values.sold,
+        stock: values.stock,
+      },
+    },
+  );
+
+  return {
+    product: data.data,
+    refreshed: values.sold && (await refreshCatalog()),
+  };
+}
+
+type UseCreateGoodsOptions = {
+  mutationConfig?: MutationConfig<typeof createGoods>;
+};
+
+export function useCreateGoods({ mutationConfig }: UseCreateGoodsOptions = {}) {
+  const queryClient = useQueryClient();
+  const { onSuccess, ...restConfig } = mutationConfig ?? {};
+
+  return useMutation({
+    ...restConfig,
+    mutationFn: createGoods,
+    onSuccess: async (...args) => {
+      const saved = args[0].product;
+
+      queryClient.setQueryData(
+        getStaffGoodsQueryOptions().queryKey,
+        (goods) => goods && [...goods, saved],
+      );
+      void queryClient.invalidateQueries({
+        queryKey: getStockProductsQueryOptions().queryKey,
+      });
+
+      await onSuccess?.(...args);
+    },
+  });
+}
+
 const rate = z
   .number({ error: "Isi tarifnya dengan angka." })
   .int("Isi angka bulat, tanpa koma.")
@@ -627,47 +796,71 @@ export const bottlePriceSchema = z.object({
 
 export type BottlePriceValues = z.input<typeof bottlePriceSchema>;
 
-export const textsSchema = z
-  .object({
-    name: z
-      .string()
-      .trim()
-      .min(1, "Isi nama parfumnya.")
-      .max(MAX_PERFUME_NAME, `Paling panjang ${MAX_PERFUME_NAME} karakter.`),
-    description: z
-      .string()
-      .trim()
-      .max(MAX_DESCRIPTION, `Paling panjang ${MAX_DESCRIPTION} karakter.`),
-    inspiredBy: z
-      .string()
-      .trim()
-      .max(MAX_INSPIRED_BY, `Paling panjang ${MAX_INSPIRED_BY} karakter.`),
-    notePrimary: z.string().refine(isAromaNote, "Pilih aroma utamanya."),
-    noteSecondary: z.string().refine(isAromaNote, "Pilih aroma keduanya."),
-    audience: z.enum(["", "pria", "wanita", "unisex"]),
-    occasions: z.array(
-      z.enum([
-        "harian",
-        "kantor",
-        "malam",
-        "acara",
-        "santai",
-        "olahraga",
-        "ibadah",
-      ]),
-    ),
-  })
-  .superRefine((values, ctx) => {
-    if (values.notePrimary === values.noteSecondary) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["noteSecondary"],
-        message: "Pilih aroma yang berbeda dari aroma utama.",
-      });
-    }
-  });
+const textFields = {
+  name: z
+    .string()
+    .trim()
+    .min(1, "Isi nama parfumnya.")
+    .max(MAX_PERFUME_NAME, `Paling panjang ${MAX_PERFUME_NAME} karakter.`),
+  description: z
+    .string()
+    .trim()
+    .max(MAX_DESCRIPTION, `Paling panjang ${MAX_DESCRIPTION} karakter.`),
+  inspiredBy: z
+    .string()
+    .trim()
+    .max(MAX_INSPIRED_BY, `Paling panjang ${MAX_INSPIRED_BY} karakter.`),
+  notePrimary: z.string().refine(isAromaNote, "Pilih aroma utamanya."),
+  noteSecondary: z.string().refine(isAromaNote, "Pilih aroma keduanya."),
+  audience: z.enum(["", "pria", "wanita", "unisex"]),
+  occasions: z.array(
+    z.enum([
+      "harian",
+      "kantor",
+      "malam",
+      "acara",
+      "santai",
+      "olahraga",
+      "ibadah",
+    ]),
+  ),
+};
+
+function differentNotes(
+  values: { notePrimary: string; noteSecondary: string },
+  ctx: z.RefinementCtx,
+) {
+  if (values.notePrimary === values.noteSecondary) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["noteSecondary"],
+      message: "Pilih aroma yang berbeda dari aroma utama.",
+    });
+  }
+}
+
+function validSoFar(...fields: string[]) {
+  return ({ issues }: z.core.ParsePayload) =>
+    !issues.some((issue) => fields.includes(String(issue.path?.[0])));
+}
+
+export const textsSchema = z.object(textFields).superRefine(differentNotes);
 
 export type TextsValues = z.input<typeof textsSchema>;
+
+export const newPerfumeSchema = z
+  .object({
+    ...textFields,
+    grade: z.enum(["regular", "exclusive"]),
+    campur: rate,
+    murni: rate,
+    shown: z.boolean(),
+  })
+  .superRefine(differentNotes, {
+    when: validSoFar("notePrimary", "noteSecondary"),
+  });
+
+export type NewPerfumeValues = z.input<typeof newPerfumeSchema>;
 
 export const goodsSchema = z
   .object({
@@ -694,6 +887,40 @@ export const goodsSchema = z
   });
 
 export type GoodsValues = z.input<typeof goodsSchema>;
+
+export const newGoodsSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, "Isi nama barangnya.")
+      .max(MAX_GOODS_NAME, `Paling panjang ${MAX_GOODS_NAME} karakter.`),
+    categoryId: z.string().min(1, "Pilih kategorinya."),
+    price: price.optional(),
+    stock: z
+      .number({ error: "Isi stoknya dengan angka. Isi 0 kalau belum ada." })
+      .int("Isi angka bulat, tanpa koma.")
+      .min(0, "Stok tidak boleh minus.")
+      .max(
+        MAX_QUANTITY,
+        `Paling banyak ${MAX_QUANTITY.toLocaleString("id-ID")}.`,
+      ),
+    sold: z.boolean(),
+  })
+  .superRefine(
+    (values, ctx) => {
+      if (values.sold && values.price === undefined) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["price"],
+          message: "Isi harganya dulu supaya bisa dijual.",
+        });
+      }
+    },
+    { when: validSoFar("price", "sold") },
+  );
+
+export type NewGoodsValues = z.input<typeof newGoodsSchema>;
 
 export function productErrorMessage(
   error: unknown,

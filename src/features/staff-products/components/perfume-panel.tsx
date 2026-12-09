@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { BLEND_ORDER } from "@/features/catalog/blends";
+import { getProductPhotos } from "@/features/catalog/product-photos";
 
 import {
   rateSchema,
@@ -43,7 +44,8 @@ const LINK = "underline underline-offset-4 hover:text-gold-accent";
 const SPECIAL_BUTTON_ID = "produk-khusus-buka";
 const TEXTS_BUTTON_ID = "produk-teks-buka";
 
-export type PanelAction = "availability" | "rates" | "special" | "texts";
+export type PanelAction =
+  "availability" | "shown" | "rates" | "special" | "texts";
 
 type PerfumePanelProps = {
   row: PerfumeRow;
@@ -53,6 +55,7 @@ type PerfumePanelProps = {
   saving?: PanelAction | null;
   error?: { action: PanelAction; message: string } | null;
   onAvailability: (outOfStock: boolean) => void;
+  onShown: (shown: boolean) => void;
   onRates: (rates: Rates) => void;
   onSpecialPrices: (
     changes: SpecialPriceChange[],
@@ -70,6 +73,7 @@ export default function PerfumePanel({
   saving = null,
   error,
   onAvailability,
+  onShown,
   onRates,
   onSpecialPrices,
   onTexts,
@@ -78,6 +82,7 @@ export default function PerfumePanel({
   const { product, scent } = row;
   const name = perfumeName(row);
   const reason = offSaleReason(row);
+  const shown = product.status === "active";
   const [form, setForm] = useState<"rates" | "special" | "texts">("rates");
   const facts = textsSummary(product);
   const special = detail ? specialLines(detail, scent) : [];
@@ -134,6 +139,40 @@ export default function PerfumePanel({
                 : "Tandai bibit habis"}
           </Button>
         </div>
+        {product.seed_managed === false && (
+          <div className="flex flex-col gap-3 pb-5 min-[560px]:flex-row min-[560px]:items-center min-[560px]:justify-between min-[560px]:gap-6">
+            <div>
+              <Typography variant="label">Tampil di website</Typography>
+              <Typography variant="body" className="mt-1">
+                {shown
+                  ? "Ya. Pembeli melihat parfum ini di katalog."
+                  : "Tidak. Pembeli tidak melihat parfum ini."}
+              </Typography>
+              {error?.action === "shown" && (
+                <Typography
+                  role="alert"
+                  variant="caption"
+                  className="mt-2 text-destructive"
+                >
+                  {error.message}
+                </Typography>
+              )}
+            </div>
+            <Button
+              type="button"
+              variant="line"
+              size="atelier"
+              className="shrink-0"
+              onClick={() => onShown(!shown)}
+            >
+              {saving === "shown"
+                ? "Menyimpan…"
+                : shown
+                  ? "Sembunyikan dari website"
+                  : "Tampilkan di website"}
+            </Button>
+          </div>
+        )}
         {form === "special" ? (
           <SpecialPriceForm
             name={name}
@@ -290,6 +329,15 @@ export default function PerfumePanel({
                 Ubah keterangan
               </Button>
             </div>
+            {!getProductPhotos(product.slug) && (
+              <Typography
+                variant="caption"
+                className="pt-5 text-muted-foreground"
+              >
+                Poster dengan nama parfum ini belum dibuat, jadi fotonya di
+                website foto botol Station Parfume.
+              </Typography>
+            )}
           </>
         )}
       </div>

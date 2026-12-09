@@ -14,11 +14,14 @@ import { Input } from "@/components/ui/input";
 import { useSession } from "@/features/auth/api";
 import { isManager, isStaff } from "@/features/auth/roles";
 import { siteNote } from "@/features/catalog/api";
+import { GRADES } from "@/features/catalog/filters";
 import { getHttpErrorDetails } from "@/lib/axios";
 import { formatRupiah } from "@/lib/format";
 
 import {
   productErrorMessage,
+  useCreatePerfume,
+  useSetProductShown,
   useStaffPerfumes,
   useStaffProduct,
   useStaffSizes,
@@ -28,6 +31,7 @@ import {
   useUpdateScent,
   useUpdateSpecialPrices,
   type BottlePriceChange,
+  type NewPerfumeValues,
   type ProductTextsPatch,
   type ScentPatch,
   type ScentSaved,
@@ -37,6 +41,7 @@ import {
   countRows,
   filterRows,
   listText,
+  NAME_TAKEN,
   offSaleReason,
   perfumeName,
   perfumeRows,
@@ -45,6 +50,7 @@ import {
   rowButtonId,
   specialSavedText,
   textsSavedText,
+  tierText,
   type SpecialPriceLine,
 } from "../labels";
 import type { PerfumeRow, Rates, RateTier } from "../types";
@@ -53,12 +59,14 @@ import BulkRateForm, {
   BULK_RATE_INPUT_ID,
   BULK_START_ID,
 } from "./bulk-rate-form";
+import NewPerfumeForm, { NEW_PERFUME_START_ID } from "./new-perfume-form";
 import PerfumePanel, { type PanelAction } from "./perfume-panel";
 import ProductList, { type ProductDone } from "./product-list";
 
 const LINK = "underline underline-offset-4 hover:text-gold-accent";
 const BULK_BUTTON_ID = "produk-banyak-buka";
 const BOTTLE_BUTTON_ID = "produk-botol-buka";
+const ADD_BUTTON_ID = "produk-baru-buka";
 const NAMES_IN_ERROR = 3;
 
 function savedText(row: PerfumeRow, saved: ScentSaved, text: string): string {
@@ -76,6 +84,8 @@ export default function ProductView() {
   const updateSpecial = useUpdateSpecialPrices();
   const updateTexts = useUpdateProductTexts();
   const updateBottles = useUpdateBottlePrices();
+  const updateShown = useSetProductShown();
+  const createPerfume = useCreatePerfume();
   const [search, setSearch] = useState("");
   const [onlyOut, setOnlyOut] = useState(false);
   const [openId, setOpenId] = useState<number | null>(null);
@@ -91,6 +101,11 @@ export default function ProductView() {
   const [bottleOpen, setBottleOpen] = useState(false);
   const [bottleError, setBottleError] = useState<string | null>(null);
   const [toolDone, setToolDone] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [addError, setAddError] = useState<{
+    name?: string;
+    form?: string;
+  } | null>(null);
 
   if (session.isPending) {
     return <ViewMessage>Memuat…</ViewMessage>;
@@ -134,11 +149,13 @@ export default function ProductView() {
     ? "special"
     : updateTexts.isPending
       ? "texts"
-      : !updateScent.isPending
-        ? null
-        : updateScent.variables.patch.out_of_stock === undefined
-          ? "rates"
-          : "availability";
+      : updateShown.isPending
+        ? "shown"
+        : !updateScent.isPending
+          ? null
+          : updateScent.variables.patch.out_of_stock === undefined
+            ? "rates"
+            : "availability";
   const exampleTier =
     rateTiers(rows).find(
       (tier) => tier.murni !== null || tier.campur !== null,
@@ -155,7 +172,9 @@ export default function ProductView() {
       updateScent.isPending ||
       updateSpecial.isPending ||
       updateTexts.isPending ||
-      updateBottles.isPending
+      updateShown.isPending ||
+      updateBottles.isPending ||
+      createPerfume.isPending
     ) {
       return;
     }
@@ -165,6 +184,8 @@ export default function ProductView() {
     setToolDone(null);
     setBottleOpen(false);
     setBottleError(null);
+    setAdding(false);
+    setAddError(null);
   };
 
   const finish = (scentId: number, text: string) => {
@@ -320,6 +341,100 @@ export default function ProductView() {
           if (getHttpErrorDetails(error).status === 404) {
             void perfumes.refetch();
           }
+        },
+      },
+    );
+  };
+
+  const setShown = (row: PerfumeRow, shown: boolean) => {
+    const name = perfumeName(row);
+
+    setPanelError(null);
+    setDone(null);
+    updateShown.mutate(
+      { productId: row.product.id, shown },
+      {
+        onSuccess: ({ refreshed }) =>
+          finish(
+            row.scent.id,
+            `Tersimpan. ${name} ${shown ? "ditampilkan di" : "disembunyikan dari"} website. ${siteNote(refreshed)}`,
+          ),
+        onError: (error) => {
+          setPanelError({
+            action: "shown",
+            message: productErrorMessage(
+              error,
+              "Perubahan gagal disimpan. Coba lagi.",
+            ),
+          });
+          if (getHttpErrorDetails(error).status === 404) {
+            void perfumes.refetch();
+          }
+        },
+      },
+    );
+  };
+
+  const startAdding = () => {
+    flushSync(() => {
+      closeRow();
+      setAdding(true);
+      setAddError(null);
+      setToolDone(null);
+    });
+    document.getElementById(NEW_PERFUME_START_ID)?.focus();
+  };
+
+  const stopAdding = () => {
+    flushSync(() => {
+      setAdding(false);
+      setAddError(null);
+    });
+    document.getElementById(ADD_BUTTON_ID)?.focus();
+  };
+
+  const addPerfume = (values: NewPerfumeValues) => {
+    const categoryId = rows[0]?.product.category_id;
+
+    if (categoryId === undefined) {
+      return;
+    }
+
+    setAddError(null);
+    createPerfume.mutate(
+      { categoryId, values },
+      {
+        onSuccess: ({ product, refreshed }) => {
+          const scent = product.scents?.[0];
+          const name = scent ? perfumeName({ product, scent }) : product.name;
+          const text = values.shown
+            ? `Tersimpan. ${name} ditambahkan. ${siteNote(refreshed)}`
+            : `Tersimpan. ${name} ditambahkan, belum tampil di website.`;
+
+          flushSync(() => {
+            setAdding(false);
+            setSearch("");
+            setOpenId(null);
+            setPanelError(null);
+            setDone(scent ? { scentId: scent.id, text } : null);
+            setToolDone(scent ? null : text);
+          });
+          document
+            .getElementById(scent ? rowButtonId(scent.id) : ADD_BUTTON_ID)
+            ?.focus();
+        },
+        onError: (error) => {
+          if (getHttpErrorDetails(error).status === 409) {
+            flushSync(() => setAddError({ name: NAME_TAKEN }));
+            document.getElementById(NEW_PERFUME_START_ID)?.focus();
+            return;
+          }
+          setAddError({
+            form: productErrorMessage(
+              error,
+              "Parfum gagal ditambahkan. Coba lagi.",
+            ),
+          });
         },
       },
     );
@@ -592,9 +707,36 @@ export default function ProductView() {
               </button>
             </ViewMessage>
           )
+        ) : adding ? (
+          <NewPerfumeForm
+            sizes={sizes.data}
+            commonRates={Object.fromEntries(
+              GRADES.flatMap((grade) => {
+                const tier = rateTiers(
+                  rows.filter(({ product }) => product.grade === grade),
+                ).find((item) => item.murni !== null && item.campur !== null);
+
+                return tier ? [[grade, tierText(tier)]] : [];
+              }),
+            )}
+            pending={createPerfume.isPending}
+            nameError={addError?.name}
+            errorMessage={addError?.form}
+            onSubmit={addPerfume}
+            onClose={stopAdding}
+          />
         ) : (
           <>
-            <div className="mt-6 flex flex-col gap-3 min-[560px]:flex-row">
+            <div className="mt-6 flex flex-col gap-3 min-[560px]:flex-row min-[560px]:flex-wrap">
+              <Button
+                type="button"
+                id={ADD_BUTTON_ID}
+                variant="line"
+                size="atelier"
+                onClick={startAdding}
+              >
+                Tambah parfum
+              </Button>
               <Button
                 type="button"
                 id={BULK_BUTTON_ID}
@@ -695,6 +837,7 @@ export default function ProductView() {
                 onAvailability={(outOfStock) =>
                   setAvailability(openRow, outOfStock)
                 }
+                onShown={(shown) => setShown(openRow, shown)}
                 onRates={(rates) => setRates(openRow, rates)}
                 onSpecialPrices={(changes, lines) =>
                   setSpecialPrices(openRow, changes, lines)

@@ -42,6 +42,7 @@ function perfume(
 
   return {
     id,
+    category_id: 1,
     kind: "perfume",
     code,
     name,
@@ -53,6 +54,7 @@ function perfume(
     note_secondary: "fresh",
     status: "active",
     sort_order: id,
+    seed_managed: true,
     scents: [
       {
         id: id + 100,
@@ -115,6 +117,7 @@ export const staffPerfumes: StaffProduct[] = [
     note_secondary: "woody",
   },
   perfume(206, "Lavender", 3000, 1500, { out_of_stock: true }),
+  { ...perfume(209, "Melati Putih", 3000, 1500), seed_managed: false },
   perfume(207, "Strawberry", 3000, 1500),
   perfume(208, "Vanilla Ice", 3000, 1500),
 ];
@@ -148,6 +151,30 @@ export const lavenderDetail = detail(lavenderRow);
 export const greenteaRow = staffPerfumeRows[3];
 
 export const greenteaDetail = detail(greenteaRow);
+
+export const melatiRow = staffPerfumeRows[6];
+
+export const melatiDetail = detail(melatiRow);
+
+export const melatiHiddenRow: PerfumeRow = {
+  ...melatiRow,
+  product: { ...melatiRow.product, status: "draft" },
+};
+
+export const staffCommonRates = {
+  regular: "Campur Rp1.500,00 · Murni Rp3.000,00 per ml",
+  exclusive: "Campur Rp3.000,00 · Murni Rp5.000,00 per ml",
+};
+
+export const staffCategories = [
+  { id: 1, name: "Parfum & Wewangian" },
+  { id: 2, name: "Souvenir & Hadiah" },
+  { id: 3, name: "Kecantikan Lainnya" },
+  { id: 4, name: "Aksesoris Interior Mobil" },
+  { id: 5, name: "Perlengkapan Rumah Lainnya" },
+  { id: 6, name: "Alat Pemeliharaan Rumah" },
+  { id: 7, name: "Pengharum Ruangan & Aromaterapi" },
+];
 
 export const kasturiPriceLines = perfumePriceLines(
   kasturiDetail,
@@ -193,6 +220,7 @@ function goods(
 
   return {
     id,
+    category_id: 5,
     kind: "general",
     code,
     name,
@@ -201,6 +229,7 @@ function goods(
     occasions: [],
     status: "active",
     sort_order: id,
+    seed_managed: true,
     variants: choices.map((choice, index) => {
       const sold = choice.sold ?? choice.price !== null;
 

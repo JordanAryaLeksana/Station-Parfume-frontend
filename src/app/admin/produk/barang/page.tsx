@@ -22,8 +22,9 @@ export default function BarangPage() {
         current="/admin/produk/barang"
       />
       <Typography variant="body" className="mt-6 text-muted-foreground">
-        Ubah nama dan harga barang jadi, seperti botol dan parfum mobil, dan
-        atur pilihan mana yang dijual. Stoknya dicatat di halaman Stok.
+        Tambah barang jadi, seperti botol dan parfum mobil, ubah nama dan
+        harganya, dan atur pilihan mana yang dijual. Stoknya dicatat di halaman
+        Stok.
       </Typography>
       <GoodsView />
     </div>

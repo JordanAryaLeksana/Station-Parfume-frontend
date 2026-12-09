@@ -76,7 +76,9 @@ export function scentRatesText(scent: Scent): string {
 
 export function offSaleReason({ product, scent }: PerfumeRow): string | null {
   if (product.status === "draft") {
-    return "Produknya masih draf, belum tampil di website";
+    return product.seed_managed === false
+      ? "Disembunyikan dari website"
+      : "Produknya masih draf, belum tampil di website";
   }
   if (!scent.is_active) {
     return "Disembunyikan dari website";
@@ -363,6 +365,9 @@ export function isBottlePrice(value: unknown): value is number {
     value <= MAX_BOTTLE_PRICE
   );
 }
+
+export const NAME_TAKEN =
+  "Sudah ada produk dengan nama ini atau yang hampir sama, bisa juga produk lama yang sudah diarsipkan. Pakai nama lain.";
 
 export function rowButtonId(scentId: number): string {
   return `produk-baris-${scentId}`;

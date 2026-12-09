@@ -1,4 +1,5 @@
 import posterOf from "@/features/catalog/product-posters.json";
+import type { ProductKind } from "@/features/catalog/types";
 
 const POSTER_OF: Partial<Record<string, string>> = posterOf;
 
@@ -21,25 +22,42 @@ const GENERAL_PHOTOS = new Set([
   "souvenir-pernikahan",
 ]);
 
+const STAND_IN_POSTER = "annasui";
+
 export type ProductPhotos = {
   card: string;
 
   scene: string;
 
   detail: string | null;
+
+  named: boolean;
 };
 
-export function getProductPhotos(slug: string): ProductPhotos | null {
+export function getProductPhotos(
+  slug: string,
+  kind?: ProductKind,
+): ProductPhotos | null {
   if (GENERAL_PHOTOS.has(slug)) {
     const photo = `/products/general/${slug}.jpg`;
-    return { card: photo, scene: photo, detail: null };
+    return { card: photo, scene: photo, detail: null, named: false };
   }
   const poster = POSTER_OF[slug];
-  if (!poster) return null;
+  if (poster) {
+    return {
+      card: `/products/poster/${slug}.jpg`,
+      scene: `/products/${poster}-scene.jpg`,
+      detail: `/products/${poster}-detail.jpg`,
+      named: true,
+    };
+  }
+  if (kind !== "perfume") return null;
+  const scene = `/products/${STAND_IN_POSTER}-scene.jpg`;
   return {
-    card: `/products/poster/${slug}.jpg`,
-    scene: `/products/${poster}-scene.jpg`,
-    detail: `/products/${poster}-detail.jpg`,
+    card: scene,
+    scene,
+    detail: `/products/${STAND_IN_POSTER}-detail.jpg`,
+    named: false,
   };
 }
 

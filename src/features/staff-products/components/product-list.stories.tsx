@@ -9,12 +9,16 @@ import {
   kasturiSpecialDetail,
   lavenderDetail,
   lavenderRow,
+  melatiDetail,
+  melatiHiddenRow,
+  melatiRow,
   staffPerfumeRows,
 } from "./product-fixtures";
 import ProductList from "./product-list";
 
 const panelActions = {
   onAvailability: () => {},
+  onShown: () => {},
   onRates: () => {},
   onSpecialPrices: () => {},
   onTexts: () => {},
@@ -121,6 +125,47 @@ export const RowOpenDraft: Story = {
       description: {
         story:
           "A perfume that is still a draft and has no rates yet. The panel says so instead of saying it can be bought, and every price reads belum ada harga.",
+      },
+    },
+  },
+};
+
+export const RowOpenAddedHere: Story = {
+  args: {
+    openId: melatiRow.scent.id,
+    panel: (
+      <PerfumePanel row={melatiRow} detail={melatiDetail} {...panelActions} />
+    ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A perfume that was added on this page instead of through the catalog file. Only such a perfume has Tampil di website, with a button that hides it from the website. The caption at the end says that its poster has not been made yet.",
+      },
+    },
+  },
+};
+
+export const RowOpenHidden: Story = {
+  args: {
+    rows: staffPerfumeRows.map((row) =>
+      row.scent.id === melatiRow.scent.id ? melatiHiddenRow : row,
+    ),
+    openId: melatiHiddenRow.scent.id,
+    panel: (
+      <PerfumePanel
+        row={melatiHiddenRow}
+        detail={melatiDetail}
+        {...panelActions}
+      />
+    ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The same perfume while it is hidden. The row says Disembunyikan dari website, and the button shows it again.",
       },
     },
   },

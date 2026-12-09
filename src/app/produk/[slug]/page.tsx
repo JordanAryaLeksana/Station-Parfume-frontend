@@ -82,7 +82,7 @@ export async function generateMetadata({
   const title = fullName(product);
   const description = describe(product);
   const url = `/produk/${product.slug}`;
-  const photos = getProductPhotos(product.slug);
+  const photos = getProductPhotos(product.slug, product.kind);
 
   return {
     title,
@@ -98,9 +98,11 @@ export async function generateMetadata({
             url: photos.card,
             width: 800,
             height: 800,
-            alt: photos.detail
+            alt: photos.named
               ? `Poster ${title}: botol-botol Station Parfume di atas nampan kayu`
-              : `Foto ${title}`,
+              : photos.detail
+                ? "Botol-botol Station Parfume di atas nampan kayu"
+                : `Foto ${title}`,
           }
         : DEFAULT_OG_IMAGE,
     },
@@ -119,7 +121,7 @@ export default async function ProductPage({
   // products (no size or blend) and for a perfume with nothing to sell.
   const selection =
     product.kind === "perfume" ? defaultSelection(product) : null;
-  const photos = getProductPhotos(product.slug);
+  const photos = getProductPhotos(product.slug, product.kind);
 
   return (
     <div className="mx-auto w-full max-w-330 px-5 pt-8 pb-24 min-[980px]:px-10 min-[980px]:pt-12 min-[980px]:pb-32">

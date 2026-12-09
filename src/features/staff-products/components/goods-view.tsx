@@ -7,34 +7,51 @@ import Link from "next/link";
 import { cn } from "cn";
 
 import Typography from "@/components/shared/typography";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useSession } from "@/features/auth/api";
 import { isManager, isStaff } from "@/features/auth/roles";
-import { siteNote } from "@/features/catalog/api";
+import { siteNote, useCategories } from "@/features/catalog/api";
 import { getHttpErrorDetails } from "@/lib/axios";
 
-import { productErrorMessage, useStaffGoods, useUpdateGoods } from "../api";
+import {
+  productErrorMessage,
+  useCreateGoods,
+  useStaffGoods,
+  useUpdateGoods,
+  type NewGoodsValues,
+} from "../api";
 import {
   filterGoods,
   goodsRowButtonId,
   goodsSavedText,
+  NAME_TAKEN,
   type GoodsChanges,
 } from "../labels";
 import type { StaffProductDetail } from "../types";
 import GoodsForm, { GOODS_START_ID } from "./goods-form";
 import GoodsList, { type GoodsDone } from "./goods-list";
+import NewGoodsForm, { NEW_GOODS_START_ID } from "./new-goods-form";
 
 const LINK = "underline underline-offset-4 hover:text-gold-accent";
 const MISSING = "Barang ini sudah tidak ada. Muat ulang halaman ini.";
+const ADD_BUTTON_ID = "barang-baru-buka";
 
 export default function GoodsView() {
   const session = useSession();
   const goods = useStaffGoods();
+  const categories = useCategories();
   const updateGoods = useUpdateGoods();
+  const createGoods = useCreateGoods();
   const [search, setSearch] = useState("");
   const [openId, setOpenId] = useState<number | null>(null);
   const [done, setDone] = useState<GoodsDone | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [addError, setAddError] = useState<{
+    name?: string;
+    form?: string;
+  } | null>(null);
 
   if (session.isPending) {
     return <ViewMessage>Memuat…</ViewMessage>;
@@ -81,13 +98,15 @@ export default function GoodsView() {
   };
 
   const toggle = (productId: number) => {
-    if (updateGoods.isPending) {
+    if (updateGoods.isPending || createGoods.isPending) {
       return;
     }
     flushSync(() => {
       setOpenId(openId === productId ? null : productId);
       setFormError(null);
       setDone(null);
+      setAdding(false);
+      setAddError(null);
     });
     if (openId !== productId) {
       document.getElementById(GOODS_START_ID)?.focus({ preventScroll: true });
@@ -142,6 +161,58 @@ export default function GoodsView() {
     );
   };
 
+  const startAdding = () => {
+    flushSync(() => {
+      closeRow();
+      setAdding(true);
+      setAddError(null);
+    });
+    document.getElementById(NEW_GOODS_START_ID)?.focus();
+  };
+
+  const stopAdding = () => {
+    flushSync(() => {
+      setAdding(false);
+      setAddError(null);
+    });
+    document.getElementById(ADD_BUTTON_ID)?.focus();
+  };
+
+  const add = (values: NewGoodsValues) => {
+    setAddError(null);
+    createGoods.mutate(values, {
+      onSuccess: ({ product, refreshed }) => {
+        const text = !values.sold
+          ? `Tersimpan. ${product.name} ditambahkan, belum dijual di website.`
+          : values.stock === 0
+            ? `Tersimpan. ${product.name} ditambahkan tanpa stok, jadi tampil dengan tanda “Stok habis”. ${siteNote(refreshed)}`
+            : `Tersimpan. ${product.name} ditambahkan dengan stok ${values.stock}. ${siteNote(refreshed)}`;
+
+        flushSync(() => {
+          setAdding(false);
+          setSearch("");
+          setOpenId(null);
+          setFormError(null);
+          setDone({ productId: product.id, text });
+        });
+        document.getElementById(goodsRowButtonId(product.id))?.focus();
+      },
+      onError: (error) => {
+        if (getHttpErrorDetails(error).status === 409) {
+          flushSync(() => setAddError({ name: NAME_TAKEN }));
+          document.getElementById(NEW_GOODS_START_ID)?.focus();
+          return;
+        }
+        setAddError({
+          form: productErrorMessage(
+            error,
+            "Barang gagal ditambahkan. Coba lagi.",
+          ),
+        });
+      },
+    });
+  };
+
   return (
     <div className="mt-8 max-w-3xl">
       <Input
@@ -189,6 +260,55 @@ export default function GoodsView() {
         {done?.text ?? ""}
       </Typography>
 
+      {goods.data &&
+        (!adding ? (
+          <div className="mt-6 flex flex-col min-[560px]:flex-row">
+            <Button
+              type="button"
+              id={ADD_BUTTON_ID}
+              variant="line"
+              size="atelier"
+              onClick={startAdding}
+            >
+              Tambah barang
+            </Button>
+          </div>
+        ) : categories.data ? (
+          <NewGoodsForm
+            categories={categories.data}
+            pending={createGoods.isPending}
+            nameError={addError?.name}
+            errorMessage={addError?.form}
+            onSubmit={add}
+            onClose={stopAdding}
+          />
+        ) : (
+          <ViewMessage>
+            {categories.isError
+              ? "Kategori gagal dimuat. "
+              : "Memuat kategori… "}
+            {categories.isError && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void categories.refetch()}
+                  className={LINK}
+                >
+                  Coba lagi
+                </button>{" "}
+              </>
+            )}
+            <button
+              type="button"
+              id={NEW_GOODS_START_ID}
+              onClick={stopAdding}
+              className={LINK}
+            >
+              Tutup
+            </button>
+          </ViewMessage>
+        ))}
+
       {goods.isError && !goods.data ? (
         <ViewMessage>
           Barang gagal dimuat.{" "}
@@ -214,8 +334,8 @@ export default function GoodsView() {
         </ul>
       ) : all.length === 0 ? (
         <ViewMessage>
-          Belum ada barang jadi di katalog. Barang muncul di sini setelah
-          ditambahkan ke katalog.
+          Belum ada barang jadi di katalog. Tambahkan lewat “Tambah barang” di
+          atas.
         </ViewMessage>
       ) : shown.length === 0 ? (
         <ViewMessage>
