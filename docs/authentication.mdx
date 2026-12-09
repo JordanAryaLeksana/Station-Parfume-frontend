@@ -22,6 +22,8 @@ const { data: session, isPending } = useSession();
 
 `session` has three states: `undefined` while loading, `null` when nobody is signed in, and the session otherwise.
 
+While a part of the page hydrates, `useSession` reports loading there even when the session is already known. The server never knows the session, so this keeps the first render in the browser equal to the server's HTML. Right after hydration the hook gives the real answer.
+
 ## A page that needs a session
 
 1. Add its path to the matcher in `src/proxy.ts`. Visitors without a session cookie are sent to `/login?next=<the page>`, and come back to it after signing in.
