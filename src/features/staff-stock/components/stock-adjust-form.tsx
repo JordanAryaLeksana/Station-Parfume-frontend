@@ -61,7 +61,7 @@ export default function StockAdjustForm({
   return (
     <FormBox
       title={title}
-      description="Website mengikuti dalam beberapa menit. Setiap perubahan tercatat di riwayat di bawah."
+      description="Website mengikuti begitu disimpan. Setiap perubahan tercatat di riwayat di bawah."
       className="mt-1"
     >
       <form

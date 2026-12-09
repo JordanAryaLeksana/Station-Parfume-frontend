@@ -13,6 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { useSession } from "@/features/auth/api";
 import { isManager, isStaff } from "@/features/auth/roles";
+import { siteNote } from "@/features/catalog/api";
 import { getHttpErrorDetails } from "@/lib/axios";
 
 import {
@@ -46,12 +47,6 @@ import ProductList, { type ProductDone } from "./product-list";
 const LINK = "underline underline-offset-4 hover:text-gold-accent";
 const BULK_BUTTON_ID = "produk-banyak-buka";
 const NAMES_IN_ERROR = 3;
-
-function siteNote(refreshed: boolean): string {
-  return refreshed
-    ? "Website sudah mengikuti."
-    : "Website mengikuti dalam beberapa menit.";
-}
 
 function savedText(row: PerfumeRow, saved: ScentSaved, text: string): string {
   return offSaleReason({ product: row.product, scent: saved.scent })
