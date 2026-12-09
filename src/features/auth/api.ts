@@ -13,6 +13,7 @@ import {
   type MutationConfig,
   type QueryConfig,
 } from "@/lib/query-client";
+import { useHydrated } from "@/lib/use-hydrated";
 
 // Types
 export type User = {
@@ -82,9 +83,13 @@ type UseSessionOptions = {
 };
 
 export function useSession({ queryConfig }: UseSessionOptions = {}) {
+  const hydrated = useHydrated();
+  const options = { ...getSessionQueryOptions(), ...queryConfig };
+
   return useQuery({
-    ...getSessionQueryOptions(),
-    ...queryConfig,
+    ...options,
+    queryKey: hydrated ? options.queryKey : ["auth", "session", "hydrating"],
+    enabled: hydrated && options.enabled,
   });
 }
 
