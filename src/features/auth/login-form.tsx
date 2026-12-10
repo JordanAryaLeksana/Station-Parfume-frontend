@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
@@ -109,6 +110,15 @@ export function LoginForm() {
               </FieldError>
             )}
           </Field>
+
+          <p className="text-sm">
+            <Link
+              href="/lupa-password"
+              className="text-foreground underline underline-offset-4 hover:text-gold-accent"
+            >
+              Lupa kata sandi?
+            </Link>
+          </p>
 
           <Button
             type="submit"

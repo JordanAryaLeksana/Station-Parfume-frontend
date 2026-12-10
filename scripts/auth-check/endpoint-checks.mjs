@@ -2,7 +2,12 @@
 // storefront cache refresh (src/app/api/catalog/refresh/route.ts), the
 // route protection in src/proxy.ts and the sign-in and sign-up forms as the
 // server sends them, run against the mock backend.
-import { credentials, rateLimitedEmail, staffEmail } from "./mock-backend.mjs";
+import {
+  credentials,
+  rateLimitedEmail,
+  spentResetToken,
+  staffEmail,
+} from "./mock-backend.mjs";
 
 export async function checkEndpoints({ app, backend, check }) {
   const sessionCookie = (response) =>
@@ -307,6 +312,66 @@ export async function checkEndpoints({ app, backend, check }) {
   });
   check("register that is not JSON is a 415", response.status === 415);
 
+  mark = backend.log.length;
+  response = await post("forgot-password", {
+    body: { email: "siapa@example.com" },
+  });
+  check(
+    "forgot-password asks the backend, passes the visitor's IP on, and answers 204",
+    response.status === 204 &&
+      backendCallsSince(mark) === "/auth/forgot-password:200" &&
+      Boolean(backend.log.at(-1)?.forwardedFor),
+  );
+
+  response = await post("forgot-password", {
+    body: { email: rateLimitedEmail },
+  });
+  check(
+    "forgot-password passes the backend's 429 and its Retry-After on",
+    response.status === 429 && response.headers.get("retry-after") === "30",
+  );
+
+  response = await post("forgot-password", { body: { name: "Tanpa" } });
+  check("forgot-password without an email is a 400", response.status === 400);
+
+  response = await post("forgot-password", {
+    body: { email: "siapa@example.com" },
+    contentType: "text/plain",
+  });
+  check("forgot-password that is not JSON is a 415", response.status === 415);
+
+  mark = backend.log.length;
+  response = await post("reset-password", {
+    body: { token: "fresh-token", password: "sandi-baru-123" },
+  });
+  check(
+    "reset-password saves the new password, answers 204 and starts no session",
+    response.status === 204 &&
+      sessionCookie(response) === null &&
+      backendCallsSince(mark) === "/auth/reset-password:200" &&
+      Boolean(backend.log.at(-1)?.forwardedFor),
+  );
+
+  response = await post("reset-password", {
+    body: { token: spentResetToken, password: "sandi-baru-123" },
+  });
+  json = await response.json();
+  check(
+    "reset-password returns the backend's own 410 body for a spent link",
+    response.status === 410 &&
+      json.message ===
+        "Tautan ini sudah tidak berlaku atau sudah dipakai. Minta tautan baru.",
+  );
+
+  response = await post("reset-password", { body: { token: "fresh-token" } });
+  check("reset-password without a password is a 400", response.status === 400);
+
+  response = await post("reset-password", {
+    body: { token: "fresh-token", password: "sandi-baru-123" },
+    contentType: "text/plain",
+  });
+  check("reset-password that is not JSON is a 415", response.status === 415);
+
   // Other
   response = await post("unknown-action");
   check("an unknown action is a 404", response.status === 404);
@@ -535,4 +600,16 @@ export async function checkEndpoints({ app, backend, check }) {
 
   response = await page("/oauth-success");
   check("/oauth-success is served", response.status === 200);
+
+  response = await page("/lupa-password");
+  const forgotHtml = await response.text();
+  check(
+    "/lupa-password is served with the email form while the backend sends email",
+    response.status === 200 &&
+      forgotHtml.includes("Kirim tautan") &&
+      !forgotHtml.includes("Minta lewat WhatsApp"),
+  );
+
+  response = await page("/atur-password");
+  check("/atur-password is served", response.status === 200);
 }

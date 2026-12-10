@@ -202,6 +202,54 @@ export function useRegister({ mutationConfig }: UseRegisterOptions = {}) {
   });
 }
 
+export const forgotPasswordSchema = z.object({
+  email: z.email("Masukkan alamat email yang benar."),
+});
+
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+export async function requestPasswordReset(
+  payload: ForgotPasswordInput,
+): Promise<void> {
+  await authClient.post("/forgot-password", payload);
+}
+
+type UseRequestPasswordResetOptions = {
+  mutationConfig?: MutationConfig<typeof requestPasswordReset>;
+};
+
+export function useRequestPasswordReset({
+  mutationConfig,
+}: UseRequestPasswordResetOptions = {}) {
+  return useMutation({
+    ...mutationConfig,
+    mutationFn: requestPasswordReset,
+  });
+}
+
+export const resetPasswordSchema = registerSchema.pick({ password: true });
+
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
+export async function resetPassword(
+  payload: ResetPasswordInput & { token: string },
+): Promise<void> {
+  await authClient.post("/reset-password", payload);
+}
+
+type UseResetPasswordOptions = {
+  mutationConfig?: MutationConfig<typeof resetPassword>;
+};
+
+export function useResetPassword({
+  mutationConfig,
+}: UseResetPasswordOptions = {}) {
+  return useMutation({
+    ...mutationConfig,
+    mutationFn: resetPassword,
+  });
+}
+
 // OAuth Login
 // The backend runs the OAuth 2.0 flow itself: the browser opens its login URL,
 // and the backend sends the browser back to /oauth-success with the result in

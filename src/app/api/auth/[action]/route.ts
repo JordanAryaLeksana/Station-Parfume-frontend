@@ -7,12 +7,15 @@ import {
   logout,
   refresh,
   register,
+  requestPasswordReset,
+  resetPassword,
 } from "@/features/auth/session";
 import { getHttpErrorDetails } from "@/lib/axios";
 import { env } from "@/lib/env";
 
 // Session Endpoints
 // POST /api/auth/login | register | oauth | session | refresh | logout
+//                | forgot-password | reset-password
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ action: string }> },
@@ -33,7 +36,11 @@ export async function POST(
   // Older browsers send no such label. A cross-site form cannot post JSON, so
   // requiring it covers the actions that take a body.
   const takesBody =
-    action === "login" || action === "register" || action === "oauth";
+    action === "login" ||
+    action === "register" ||
+    action === "oauth" ||
+    action === "forgot-password" ||
+    action === "reset-password";
 
   if (
     takesBody &&
@@ -61,6 +68,7 @@ export async function POST(
     email?: unknown;
     password?: unknown;
     refreshToken?: unknown;
+    token?: unknown;
   } | null;
 
   try {
@@ -100,6 +108,35 @@ export async function POST(
             password: body.password,
           }),
         );
+      }
+
+      case "forgot-password": {
+        if (typeof body?.email !== "string") {
+          return Response.json(
+            { message: "Email is required" },
+            { status: 400 },
+          );
+        }
+
+        await requestPasswordReset(body.email);
+
+        return new Response(null, { status: 204 });
+      }
+
+      case "reset-password": {
+        if (
+          typeof body?.token !== "string" ||
+          typeof body.password !== "string"
+        ) {
+          return Response.json(
+            { message: "Token and password are required" },
+            { status: 400 },
+          );
+        }
+
+        await resetPassword({ token: body.token, password: body.password });
+
+        return new Response(null, { status: 204 });
       }
 
       case "oauth": {

@@ -15,6 +15,8 @@ export const staffEmail = "staff@example.com";
 // Signing in with this email is answered with 429 and a Retry-After header.
 export const rateLimitedEmail = "limited@example.com";
 
+export const spentResetToken = "spent-token";
+
 const encode = (value) =>
   Buffer.from(JSON.stringify(value)).toString("base64url");
 
@@ -172,6 +174,42 @@ export function startMockBackend() {
         response.writeHead(204);
 
         return response.end();
+      }
+
+      if (request.method === "GET" && path === "/auth/forgot-password") {
+        return send(200, {
+          message: "Forgot Password Status",
+          data: { enabled: true },
+        });
+      }
+
+      if (request.method === "POST" && path === "/auth/forgot-password") {
+        if (body?.email === rateLimitedEmail) {
+          return fail(429, "Terlalu banyak percobaan. Coba lagi nanti.", {
+            "retry-after": "30",
+          });
+        }
+
+        if (!body?.email) {
+          return fail(400, "validation error: email tidak valid");
+        }
+
+        return send(200, { message: "Reset Link Requested", data: null });
+      }
+
+      if (request.method === "POST" && path === "/auth/reset-password") {
+        if (!body?.token || (body.password ?? "").length < 8) {
+          return fail(400, "validation error: kata sandi 8 sampai 72 karakter");
+        }
+
+        if (body.token === spentResetToken) {
+          return fail(
+            410,
+            "Tautan ini sudah tidak berlaku atau sudah dipakai. Minta tautan baru.",
+          );
+        }
+
+        return send(200, { message: "Password Reset", data: null });
       }
 
       // Any endpoint that needs a signed-in user.
