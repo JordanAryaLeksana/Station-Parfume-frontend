@@ -219,6 +219,7 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
     - The backend marks the product (`texts_edited_at`). From then on its seeder leaves those texts alone, unless it runs with `-timpa-teks`.
     - The slug stays, so the address of the page, its photos and its poster do not change with the name.
   - A perfume from the backend's `wangian.csv` that is a draft there (`aktif = tidak`) is not on the website, and filling in its rates does not publish it. Publishing it is still done through that file, not on this page.
+  - "Hapus parfum", at the end of a panel, sends `DELETE /admin/products/:id`. The backend archives the product and marks it (`removed_at`), so the seeder does not bring it back. The row leaves the list without a reload, and the storefront cache is cleared when the perfume was on the website.
 - `/admin/produk/barang`: the general products, for owner and admin. Same code folder.
   - It reads `GET /admin/products`, then `GET /admin/products/:id` for each general product that is not archived, because only the detail carries the choices and their prices. With the 16 general products of the seed that is 17 requests per load.
   - "Simpan barang" sends one `PATCH /admin/variants` with the choices that changed: `price`, and `is_active` for "Dijual di website". An emptied price sends `price: 0`, which removes it. Then, when the name changed, `PATCH /admin/products/:id`.
@@ -230,6 +231,7 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
     - For an item whose only choice has no name, it also sends `existing_label`, the name for that choice. The backend names it in the same transaction and marks the product (`texts_edited_at`), so the seeder keeps that name.
     - A name that another choice of the item has is refused in the form; the backend answers 409 for a name whose code is taken.
     - The backend puts the new choice last and records its stock as `initial`. The item is replaced in the list, and the list of `/admin/stok` is loaded again. The storefront cache is cleared when the choice is sold or the existing choice got a name.
+  - "Hapus barang" sends the same `DELETE /admin/products/:id`, then loads the list of `/admin/stok` again.
 - `/admin/akun`: the buyers' accounts, for owner and admin. Code: `src/features/staff-accounts`. Its second tab, `/admin/akun/staf`, is for the owner.
   - It reads `GET /users?role=user&limit=50`, with `q` when a search was sent. The search stays in the page's state and is never written into the address.
   - "Buat kata sandi baru" sends `PUT /users/:id/password`. The backend ends every session of that account, and refuses an account that signs in with Google.

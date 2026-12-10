@@ -513,6 +513,11 @@ The same Operate rules as the staff orders: the sans for all data, rows under th
     - "Untuk" as a native select that starts with "Belum diisi", and "Cocok untuk" as checkboxes in two columns, four from 560px.
     - "Simpan keterangan" sends only the fields that changed; "Tutup" brings the rate form back.
   - A muted caption at the end of the panel when the perfume has no poster of its own: "Poster dengan nama parfum ini belum dibuat, jadi fotonya di website foto botol Station Parfume."
+  - **Hapus parfum:** the last block, a little further down. The label, one body line that points to the temporary way out ("Sembunyikan dari website" for a perfume added on this page, "Tandai bibit habis" for the others), and a 54px line button, "Hapus parfum".
+  - **The question before deleting** (`remove-question.tsx`) takes the place of that block, in place and without an overlay, like the one on the accounts page.
+    - The question in body semibold repeats the name and says "Ini tidak bisa dibatalkan."
+    - A bulleted list: the perfume disappears from the website and from this page, orders and payments stay, and its name cannot be used for a new perfume.
+    - Then "Ya, hapus parfum ini" (line) and "Tidak jadi" (ghost). Focus moves to the question, not to a button.
   - The panel is a `<fieldset>`, switched off as a whole while it saves, and its content sits in one element inside it. Chrome (seen in version 154) stops drawing the fields of a `FieldGroup`, which is a size container, when a new direct child of the fieldset appears in the same update as a change inside the group.
 - **Price table** (`price-preview.tsx`): one row per bottle size and one right-aligned column per blend, titled in label text.
   - It shows what a buyer pays and follows the fields as they are typed: a price that will change is in caption semibold with the present price struck through under it, and the title turns from "Harga di website" to "Harga di website setelah disimpan".
@@ -557,7 +562,9 @@ The same Operate rules as the staff orders: the sans for all data, rows under th
     - A name that another choice of the item already has is refused before sending. A name the backend still refuses (one that only differs in punctuation, for example) gets "Sudah ada pilihan dengan nama ini atau yang hampir sama. Pakai nama lain." under the field, with the focus on it.
     - An item with a single choice without a name first asks a name for that choice ("Nama pilihan yang sudah ada", with its price in the hint). The cursor starts there, and the two names must differ.
     - After saving, the panel closes and the row counts the new choice. The caption says how many are in stock, that the choice cannot be bought without stock, or that it is not sold yet, and the new name of the existing choice when it got one.
+  - **Hapus barang:** the last block of the panel, under Pilihan, with the same question before deleting. Its body line points to unticking "Dijual di website" for a pause, and the list adds that the item leaves the Stok page and that its stock history stays.
 - **After saving:** the panel closes, focus returns to the row, and a caption with a small gold check under it says what was saved and whether the website has followed ("Website sudah mengikuti.", or "Website mengikuti dalam beberapa menit." when the storefront cache could not be cleared). Under "Hanya yang bibitnya habis" that row stays in view until another row is opened. After a change for many perfumes or of the bottle prices the caption sits under the two buttons above the list, and the focus returns to the button that opened the form.
+- **After deleting:** the row is gone, so the caption sits under the buttons above the list ("Kasturi Kijang sudah dihapus. Website sudah mengikuti."), and focus goes to the search field. The same on both tabs.
 - **States:** loading shows five pulsing bars; a failed load says so with "Coba lagi"; a failed reload turns the totals caption into a Danger line; a search without a result repeats what was searched.
 
 ### Staff Accounts (Akun)
