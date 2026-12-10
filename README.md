@@ -226,7 +226,10 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
   - "Tambah barang" sends one `POST /admin/products` with `kind: "general"`, the chosen category (from `GET /categories`), `status: "active"`, and `variant` with `price`, `is_active` and `stock`.
     - The backend records the stock as a movement of the kind `initial`, which `/admin/stok` shows as "Stok awal".
     - The new item is added to the end of the list, and the list of `/admin/stok` is loaded again.
-    - An item with several choices cannot be made here yet. The backend has `POST /admin/products/:id/variants` for it; the page has no form for it.
+  - "Tambah pilihan", in the panel of an item, sends one `POST /admin/products/:id/variants` with `label`, `price`, `is_active` and `stock`.
+    - For an item whose only choice has no name, it also sends `existing_label`, the name for that choice. The backend names it in the same transaction and marks the product (`texts_edited_at`), so the seeder keeps that name.
+    - A name that another choice of the item has is refused in the form; the backend answers 409 for a name whose code is taken.
+    - The backend puts the new choice last and records its stock as `initial`. The item is replaced in the list, and the list of `/admin/stok` is loaded again. The storefront cache is cleared when the choice is sold or the existing choice got a name.
 - `/admin/akun`: the buyers' accounts, for owner and admin. Code: `src/features/staff-accounts`. Its second tab, `/admin/akun/staf`, is for the owner.
   - It reads `GET /users?role=user&limit=50`, with `q` when a search was sent. The search stays in the page's state and is never written into the address.
   - "Buat kata sandi baru" sends `PUT /users/:id/password`. The backend ends every session of that account, and refuses an account that signs in with Google.
