@@ -99,6 +99,19 @@ function continueWithGoogle() {
 
 `useRegister` creates the account and signs it in, in one request: `POST /api/auth/register` registers with the backend, then logs in and sets the same cookie as signing in. It finishes with `finishLogin` too. `src/features/auth/register-form.tsx` is the full form, at `/daftar`.
 
+## Forgotten password
+
+A buyer who signs in with an email and a password can make a new one without staff. Both pages are open with or without a session.
+
+- `/lupa-password` asks the backend, on the server, whether it sends email (`passwordResetByEmail()` in `session.ts`).
+  - When it does, the page shows the email form. `useRequestPasswordReset` sends `POST /api/auth/forgot-password`, and the answer is the same whether the email has an account or not.
+  - When it does not, the page sends the buyer to the shop's WhatsApp instead (`reset-by-whatsapp.tsx`), and staff make the password on `/admin/akun`.
+- The email holds a link to `/atur-password#token=…`. The token is in the fragment, so it never reaches a server log; the page reads it once and removes it from the address bar.
+- `useResetPassword` sends `POST /api/auth/reset-password` with the token and the new password. A link works once, for 30 minutes, and only the latest one does. A spent link is a 410, and the page offers a new one.
+- A new password signs the account out everywhere, this browser included, so the page ends with a link to `/login` rather than a session.
+
+`src/features/auth/forgot-password-form.tsx` and `src/features/auth/reset-password-form.tsx` are the full forms.
+
 ## Signing out
 
 ```tsx

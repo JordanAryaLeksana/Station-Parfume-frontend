@@ -75,7 +75,7 @@ Success means:
   - `/admin/akun` ("Akun") has two parts.
     - "Pembeli", for owner and admin, is where they find a buyer by name or email, make a new password for a buyer who forgot theirs, and delete an account when its owner asks for it.
     - "Staf" (`/admin/akun/staf`), for the owner only, is where the owner adds an admin, makes a new password for one, or deletes one. The owner's own account is not changed there.
-    - A new password is typed by staff and passed on to the account's owner, over WhatsApp for a buyer. It ends every session of that account. A buyer cannot change the password alone yet, and there is no "forgot password" by email.
+    - A new password is typed by staff and passed on to the account's owner, over WhatsApp for a buyer. It ends every session of that account. A buyer who forgot the password can also make a new one alone, with "Lupa kata sandi" (`/lupa-password`, built 10 Dec 2026): the backend emails a link that works once, for 30 minutes. That needs an email account for the backend to send from (its `SMTP_*` settings, not set yet); until then the page sends the buyer to the shop's WhatsApp, and staff make the password as above. Staff accounts and accounts that sign in with Google get no link. There is still no way to change the password from `/akun`.
     - Deleting a buyer's account closes it and erases its data (decided 9 Dec 2026). The account can no longer sign in, and its name, email, phone number and picture are erased for good, with the bag. The orders and payments stay as the shop's records, with the recipient and the address they were sent to. It cannot be undone. The same email can register again as a new account, without the old orders.
     - Deleting an admin only closes the account: it can no longer sign in, and the records of what it did stay.
 - **Info and legal pages (drafts, 7 Dec 2026).** `/tentang`, `/kontak`, `/faq`, `/pengiriman`, `/pengembalian`, `/syarat-ketentuan` and `/kebijakan-privasi` exist and describe what the website does today. The owner has not reviewed them yet. The rules they state:
@@ -135,6 +135,7 @@ Success means:
   - The business identity to show (the owner's or the business's legal name, address, email). The pages show only "Station Parfume, Karawang, Jawa Barat" and the WhatsApp number.
 - The public address of the website (the domain), needed for `NEXT_PUBLIC_SITE_URL`.
 - Whether a product added on the admin page stays outside the CSV files until its code is written there, as built on 9 Dec 2026. The other choice is that every new product still starts in the CSV files and the admin page adds nothing.
+- The email account that sends the "Lupa kata sandi" links: an SMTP provider and a sending address on the shop's domain (the backend's `SMTP_*` settings). Until it is set, buyers who forgot their password ask on WhatsApp.
 
 ## Brand Commitments
 

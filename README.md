@@ -239,7 +239,7 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
     - For a buyer the backend erases the name, email, phone number and picture from the account, deletes the bag and keeps the orders. A staff order of that buyer then shows "Akun dihapus" as its account.
     - For staff the backend only closes the account.
   - `/admin/akun/staf` reads `GET /users?role=owner,admin,warehouse,cs&limit=100`. "Tambah admin" sends `POST /users` with `role: "admin"`; a `409` means the email is in use. The backend refuses every change to the owner's account.
-  - The page does not change a name or an email, and a buyer has no page to change the password yet.
+  - The page does not change a name or an email. A buyer who forgot the password can also make a new one at `/lupa-password`, once the backend sends email (see Sign in).
 - After a change on `/admin/produk` or `/admin/stok` the page calls `POST /api/catalog/refresh` (`src/app/api/catalog/refresh/route.ts`), which clears the storefront's catalog cache at once (`expireCatalog` in `src/features/catalog/server.ts`). A perfume that is added hidden and an item that is added without "Dijual di website" do not call it, because the storefront does not show them.
   - The route works for staff only. It reads the access token from the session cookie and asks the backend (`GET /admin/sizes`) before it clears anything, because the cookie is not signed and its role cannot be trusted.
   - It never renews the session, and refuses a request from another site.
@@ -261,6 +261,7 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
 - The browser never stores tokens. Both tokens live in an httpOnly cookie managed by `src/app/api/auth/[action]/route.ts`; the browser keeps a copy of the access token in memory only.
 - `apiClient` attaches the access token and renews it once when the backend answers 401.
 - Email and password sign in, sign up at `/daftar`, and OAuth 2.0 (Google, run by the backend) are supported. After signing in, the buyer returns to the page in `next`, with the item in `add`/`qty` already in the bag (`src/features/auth/return-to.ts`).
+- A buyer who forgot the password asks for a link at `/lupa-password` and sets a new one at `/atur-password`. The backend emails the link once its `SMTP_*` settings are filled in; until then `/lupa-password` sends the buyer to the shop's WhatsApp. `src/app/api/auth/[action]/route.ts` passes both requests on as `forgot-password` and `reset-password`.
 - `src/proxy.ts` decides which pages need a session.
 
 Everything specific to the backend is in the "Backend Contract" section of `src/features/auth/session.ts`, mirrored in `scripts/auth-check/mock-backend.mjs`.
@@ -270,6 +271,7 @@ What the backend has to provide (all already supported by the Station Parfume ba
 - This app's origin allowed in CORS (`FRONTEND_URL` or `CORS_ALLOWED_ORIGINS`), with the `Authorization` and `Content-Type` headers.
 - This server trusted as a proxy (`TRUSTED_PROXIES`), so the `X-Forwarded-For` header it passes on is used for rate limits.
 - Its Google OAuth flow redirecting to `FRONTEND_URL/oauth-success`.
+- For a forgotten password by email: its `SMTP_*` settings, and `FRONTEND_URL` set to this app, because the link points to `FRONTEND_URL/atur-password`. Without them `/lupa-password` falls back to WhatsApp.
 
 Deploy this app behind a reverse proxy that sets `X-Forwarded-For`. Exposed directly, a client could send a fake address in that header.
 
