@@ -4,6 +4,7 @@ import type * as React from "react";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
+import { CheckIcon } from "lucide-react";
 import { cn } from "cn";
 
 import Typography from "@/components/shared/typography";
@@ -18,6 +19,7 @@ import {
   productErrorMessage,
   useAddGoodsChoice,
   useCreateGoods,
+  useDeleteProduct,
   useStaffGoods,
   useUpdateGoods,
   type NewChoiceValues,
@@ -34,13 +36,14 @@ import {
 import type { StaffProductDetail } from "../types";
 import { GOODS_START_ID } from "./goods-form";
 import GoodsList, { type GoodsDone } from "./goods-list";
-import GoodsPanel from "./goods-panel";
+import GoodsPanel, { type GoodsAction } from "./goods-panel";
 import { NEW_CHOICE_ID } from "./new-choice-form";
 import NewGoodsForm, { NEW_GOODS_START_ID } from "./new-goods-form";
 
 const LINK = "underline underline-offset-4 hover:text-gold-accent";
 const MISSING = "Barang ini sudah tidak ada. Muat ulang halaman ini.";
 const ADD_BUTTON_ID = "barang-baru-buka";
+const SEARCH_ID = "barang-cari";
 
 export default function GoodsView() {
   const session = useSession();
@@ -49,10 +52,15 @@ export default function GoodsView() {
   const updateGoods = useUpdateGoods();
   const createGoods = useCreateGoods();
   const addChoice = useAddGoodsChoice();
+  const deleteProduct = useDeleteProduct();
   const [search, setSearch] = useState("");
   const [openId, setOpenId] = useState<number | null>(null);
   const [done, setDone] = useState<GoodsDone | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [toolDone, setToolDone] = useState<string | null>(null);
+  const [panelError, setPanelError] = useState<{
+    action: GoodsAction;
+    message: string;
+  } | null>(null);
   const [choiceNameError, setChoiceNameError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<{
@@ -97,23 +105,29 @@ export default function GoodsView() {
   const all = goods.data ?? [];
   const shown = filterGoods(all, search);
   const openProduct = all.find((product) => product.id === openId);
+  const busy =
+    updateGoods.isPending ||
+    createGoods.isPending ||
+    addChoice.isPending ||
+    deleteProduct.isPending;
 
   const closeRow = () => {
     setOpenId(null);
-    setFormError(null);
+    setPanelError(null);
     setChoiceNameError(null);
     setDone(null);
   };
 
   const toggle = (productId: number) => {
-    if (updateGoods.isPending || createGoods.isPending || addChoice.isPending) {
+    if (busy) {
       return;
     }
     flushSync(() => {
       setOpenId(openId === productId ? null : productId);
-      setFormError(null);
+      setPanelError(null);
       setChoiceNameError(null);
       setDone(null);
+      setToolDone(null);
       setAdding(false);
       setAddError(null);
     });
@@ -125,7 +139,7 @@ export default function GoodsView() {
   const finish = (productId: number, text: string) => {
     flushSync(() => {
       setOpenId(null);
-      setFormError(null);
+      setPanelError(null);
       setChoiceNameError(null);
       setDone({ productId, text });
     });
@@ -133,21 +147,25 @@ export default function GoodsView() {
   };
 
   const save = (product: StaffProductDetail, changes: GoodsChanges) => {
+    if (busy) {
+      return;
+    }
     if (changes.name === undefined && changes.choices.length === 0) {
       finish(product.id, `${product.name} tidak berubah.`);
       return;
     }
 
-    setFormError(null);
+    setPanelError(null);
     setDone(null);
     updateGoods.mutate(
       { productId: product.id, ...changes },
       {
         onSuccess: ({ nameError, refreshed }) => {
           if (nameError) {
-            setFormError(
-              `Harga dan pilihannya tersimpan. ${siteNote(refreshed)} Namanya gagal disimpan. ${productErrorMessage(nameError, "Coba simpan lagi.", MISSING)}`,
-            );
+            setPanelError({
+              action: "goods",
+              message: `Harga dan pilihannya tersimpan. ${siteNote(refreshed)} Namanya gagal disimpan. ${productErrorMessage(nameError, "Coba simpan lagi.", MISSING)}`,
+            });
             return;
           }
           finish(
@@ -156,13 +174,14 @@ export default function GoodsView() {
           );
         },
         onError: (error) => {
-          setFormError(
-            productErrorMessage(
+          setPanelError({
+            action: "goods",
+            message: productErrorMessage(
               error,
               "Perubahan gagal disimpan. Coba lagi.",
               MISSING,
             ),
-          );
+          });
           if (getHttpErrorDetails(error).status === 404) {
             void goods.refetch();
           }
@@ -175,7 +194,10 @@ export default function GoodsView() {
     product: StaffProductDetail,
     values: NewChoiceValues,
   ) => {
-    setFormError(null);
+    if (busy) {
+      return;
+    }
+    setPanelError(null);
     setChoiceNameError(null);
     setDone(null);
     addChoice.mutate(
@@ -202,13 +224,54 @@ export default function GoodsView() {
             document.getElementById(NEW_CHOICE_ID)?.focus();
             return;
           }
-          setFormError(
-            productErrorMessage(
+          setPanelError({
+            action: "choice",
+            message: productErrorMessage(
               error,
               "Pilihan gagal ditambahkan. Coba lagi.",
               MISSING,
             ),
-          );
+          });
+          if (getHttpErrorDetails(error).status === 404) {
+            void goods.refetch();
+          }
+        },
+      },
+    );
+  };
+
+  const removeGoods = (product: StaffProductDetail) => {
+    if (busy) {
+      return;
+    }
+    const wasShown = product.status === "active";
+
+    setPanelError(null);
+    setChoiceNameError(null);
+    setDone(null);
+    deleteProduct.mutate(
+      { productId: product.id, shown: wasShown },
+      {
+        onSuccess: ({ refreshed }) => {
+          flushSync(() => {
+            setOpenId(null);
+            setToolDone(
+              wasShown
+                ? `${product.name} sudah dihapus. ${siteNote(refreshed)}`
+                : `${product.name} sudah dihapus.`,
+            );
+          });
+          document.getElementById(SEARCH_ID)?.focus();
+        },
+        onError: (error) => {
+          setPanelError({
+            action: "remove",
+            message: productErrorMessage(
+              error,
+              "Barang gagal dihapus. Coba lagi.",
+              MISSING,
+            ),
+          });
           if (getHttpErrorDetails(error).status === 404) {
             void goods.refetch();
           }
@@ -222,6 +285,7 @@ export default function GoodsView() {
       closeRow();
       setAdding(true);
       setAddError(null);
+      setToolDone(null);
     });
     document.getElementById(NEW_GOODS_START_ID)?.focus();
   };
@@ -248,7 +312,7 @@ export default function GoodsView() {
           setAdding(false);
           setSearch("");
           setOpenId(null);
-          setFormError(null);
+          setPanelError(null);
           setDone({ productId: product.id, text });
         });
         document.getElementById(goodsRowButtonId(product.id))?.focus();
@@ -272,6 +336,7 @@ export default function GoodsView() {
   return (
     <div className="mt-8 max-w-3xl">
       <Input
+        id={SEARCH_ID}
         type="search"
         value={search}
         onChange={(event) => {
@@ -313,22 +378,37 @@ export default function GoodsView() {
       </div>
 
       <Typography role="status" className="sr-only">
-        {done?.text ?? ""}
+        {done?.text ?? toolDone ?? ""}
       </Typography>
 
       {goods.data &&
         (!adding ? (
-          <div className="mt-6 flex flex-col min-[560px]:flex-row">
-            <Button
-              type="button"
-              id={ADD_BUTTON_ID}
-              variant="line"
-              size="atelier"
-              onClick={startAdding}
-            >
-              Tambah barang
-            </Button>
-          </div>
+          <>
+            <div className="mt-6 flex flex-col min-[560px]:flex-row">
+              <Button
+                type="button"
+                id={ADD_BUTTON_ID}
+                variant="line"
+                size="atelier"
+                onClick={startAdding}
+              >
+                Tambah barang
+              </Button>
+            </div>
+            {toolDone && (
+              <Typography
+                variant="caption"
+                className="mt-3 flex items-start gap-2"
+              >
+                <CheckIcon
+                  aria-hidden
+                  className="mt-0.5 size-3.5 shrink-0 text-gold-accent"
+                  strokeWidth={2}
+                />
+                {toolDone}
+              </Typography>
+            )}
+          </>
         ) : categories.data ? (
           <NewGoodsForm
             categories={categories.data}
@@ -413,14 +493,17 @@ export default function GoodsView() {
                     ? "goods"
                     : addChoice.isPending
                       ? "choice"
-                      : null
+                      : deleteProduct.isPending
+                        ? "remove"
+                        : null
                 }
-                errorMessage={formError}
+                error={panelError}
                 choiceNameError={choiceNameError}
                 onSave={(changes) => save(openProduct, changes)}
                 onAddChoice={(values) => addChoiceTo(openProduct, values)}
+                onRemove={() => removeGoods(openProduct)}
                 onFormChange={() => {
-                  setFormError(null);
+                  setPanelError(null);
                   setChoiceNameError(null);
                 }}
                 onClose={() => {

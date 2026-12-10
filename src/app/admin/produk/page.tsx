@@ -23,8 +23,9 @@ export default function ProdukPage() {
       />
       <Typography variant="body" className="mt-6 text-muted-foreground">
         Tambah parfum baru, tandai parfum yang bibitnya sedang habis, atur
-        harganya, dan ubah keterangannya. Parfum yang bibitnya habis tetap
-        tampil di website, hanya tidak bisa dibeli.
+        harganya, ubah keterangannya, atau hapus parfum yang tidak dijual lagi.
+        Parfum yang bibitnya habis tetap tampil di website, hanya tidak bisa
+        dibeli.
       </Typography>
       <ProductView />
     </div>

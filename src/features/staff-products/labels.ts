@@ -49,6 +49,14 @@ export function perfumeName({ product, scent }: PerfumeRow): string {
   return product.grade === "exclusive" ? `${name} Exclusive` : name;
 }
 
+export function productTitle(
+  product: Pick<StaffProduct, "name" | "grade">,
+): string {
+  return product.grade === "exclusive"
+    ? `${product.name} Exclusive`
+    : product.name;
+}
+
 export function ratesText(rates: Partial<Rates>): string {
   return BLEND_ORDER.filter((concentration) => rates[concentration])
     .map(
@@ -367,7 +375,7 @@ export function isBottlePrice(value: unknown): value is number {
 }
 
 export const NAME_TAKEN =
-  "Sudah ada produk dengan nama ini atau yang hampir sama, bisa juga produk lama yang sudah diarsipkan. Pakai nama lain.";
+  "Sudah ada produk dengan nama ini atau yang hampir sama, bisa juga produk lama yang sudah diarsipkan atau dihapus. Pakai nama lain.";
 
 export const CHOICE_TAKEN =
   "Sudah ada pilihan dengan nama ini atau yang hampir sama. Pakai nama lain.";

@@ -45,6 +45,7 @@ export const RowOpen: Story = {
         product={carPerfume}
         onSave={() => {}}
         onAddChoice={() => {}}
+        onRemove={() => {}}
         onClose={() => {}}
       />
     ),

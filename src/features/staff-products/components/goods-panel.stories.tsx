@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "What opens under a ready-made item at /admin/produk/barang: the form with its name and prices, then the Pilihan block. Tambah pilihan puts the form for a new choice in place of the first form; Tutup brings the first form back.",
+          "What opens under a ready-made item at /admin/produk/barang: the form with its name and prices, the Pilihan block, and Hapus barang. Tambah pilihan puts the form for a new choice in place of the first form; Tutup brings the first form back. Hapus barang puts the question before deleting in place of its block.",
       },
     },
   },
@@ -18,6 +18,7 @@ const meta = {
     product: carPerfume,
     onSave: () => {},
     onAddChoice: () => {},
+    onRemove: () => {},
     onClose: () => {},
   },
   decorators: [

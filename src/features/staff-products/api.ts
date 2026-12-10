@@ -749,6 +749,55 @@ export function useCreateGoods({ mutationConfig }: UseCreateGoodsOptions = {}) {
   });
 }
 
+export type DeleteProductInput = {
+  productId: number;
+  shown: boolean;
+};
+
+export async function deleteProduct({
+  productId,
+  shown,
+}: DeleteProductInput): Promise<{ refreshed: boolean }> {
+  await apiClient.delete(`/admin/products/${productId}`);
+
+  return { refreshed: shown && (await refreshCatalog()) };
+}
+
+type UseDeleteProductOptions = {
+  mutationConfig?: MutationConfig<typeof deleteProduct>;
+};
+
+export function useDeleteProduct({
+  mutationConfig,
+}: UseDeleteProductOptions = {}) {
+  const queryClient = useQueryClient();
+  const { onSuccess, ...restConfig } = mutationConfig ?? {};
+
+  return useMutation({
+    ...restConfig,
+    mutationFn: deleteProduct,
+    onSuccess: async (...args) => {
+      const { productId } = args[1];
+
+      queryClient.setQueryData(
+        getStaffPerfumesQueryOptions().queryKey,
+        (products) => products?.filter((product) => product.id !== productId),
+      );
+      queryClient.setQueryData(getStaffGoodsQueryOptions().queryKey, (goods) =>
+        goods?.filter((product) => product.id !== productId),
+      );
+      queryClient.removeQueries({
+        queryKey: getStaffProductQueryOptions(productId).queryKey,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: getStockProductsQueryOptions().queryKey,
+      });
+
+      await onSuccess?.(...args);
+    },
+  });
+}
+
 export type AddGoodsChoiceInput = {
   productId: number;
   values: NewChoiceValues;

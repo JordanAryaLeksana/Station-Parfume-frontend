@@ -21,6 +21,7 @@ import { formatRupiah } from "@/lib/format";
 import {
   productErrorMessage,
   useCreatePerfume,
+  useDeleteProduct,
   useSetProductShown,
   useStaffPerfumes,
   useStaffProduct,
@@ -45,6 +46,7 @@ import {
   offSaleReason,
   perfumeName,
   perfumeRows,
+  productTitle,
   ratesText,
   rateTiers,
   rowButtonId,
@@ -67,6 +69,7 @@ const LINK = "underline underline-offset-4 hover:text-gold-accent";
 const BULK_BUTTON_ID = "produk-banyak-buka";
 const BOTTLE_BUTTON_ID = "produk-botol-buka";
 const ADD_BUTTON_ID = "produk-baru-buka";
+const SEARCH_ID = "produk-cari";
 const NAMES_IN_ERROR = 3;
 
 function savedText(row: PerfumeRow, saved: ScentSaved, text: string): string {
@@ -86,6 +89,7 @@ export default function ProductView() {
   const updateBottles = useUpdateBottlePrices();
   const updateShown = useSetProductShown();
   const createPerfume = useCreatePerfume();
+  const deleteProduct = useDeleteProduct();
   const [search, setSearch] = useState("");
   const [onlyOut, setOnlyOut] = useState(false);
   const [openId, setOpenId] = useState<number | null>(null);
@@ -145,17 +149,19 @@ export default function ProductView() {
   const totals = countRows(rows);
   const shown = filterRows(rows, { search, onlyOut, keepId: done?.scentId });
   const openRow = rows.find(({ scent }) => scent.id === openId);
-  const saving: PanelAction | null = updateSpecial.isPending
-    ? "special"
-    : updateTexts.isPending
-      ? "texts"
-      : updateShown.isPending
-        ? "shown"
-        : !updateScent.isPending
-          ? null
-          : updateScent.variables.patch.out_of_stock === undefined
-            ? "rates"
-            : "availability";
+  const saving: PanelAction | null = deleteProduct.isPending
+    ? "remove"
+    : updateSpecial.isPending
+      ? "special"
+      : updateTexts.isPending
+        ? "texts"
+        : updateShown.isPending
+          ? "shown"
+          : !updateScent.isPending
+            ? null
+            : updateScent.variables.patch.out_of_stock === undefined
+              ? "rates"
+              : "availability";
   const exampleTier =
     rateTiers(rows).find(
       (tier) => tier.murni !== null || tier.campur !== null,
@@ -174,7 +180,8 @@ export default function ProductView() {
       updateTexts.isPending ||
       updateShown.isPending ||
       updateBottles.isPending ||
-      createPerfume.isPending
+      createPerfume.isPending ||
+      deleteProduct.isPending
     ) {
       return;
     }
@@ -365,6 +372,42 @@ export default function ProductView() {
             message: productErrorMessage(
               error,
               "Perubahan gagal disimpan. Coba lagi.",
+            ),
+          });
+          if (getHttpErrorDetails(error).status === 404) {
+            void perfumes.refetch();
+          }
+        },
+      },
+    );
+  };
+
+  const removePerfume = (row: PerfumeRow) => {
+    const name = productTitle(row.product);
+    const wasShown = row.product.status === "active";
+
+    setPanelError(null);
+    setDone(null);
+    deleteProduct.mutate(
+      { productId: row.product.id, shown: wasShown },
+      {
+        onSuccess: ({ refreshed }) => {
+          flushSync(() => {
+            setOpenId(null);
+            setToolDone(
+              wasShown
+                ? `${name} sudah dihapus. ${siteNote(refreshed)}`
+                : `${name} sudah dihapus.`,
+            );
+          });
+          document.getElementById(SEARCH_ID)?.focus();
+        },
+        onError: (error) => {
+          setPanelError({
+            action: "remove",
+            message: productErrorMessage(
+              error,
+              "Parfum gagal dihapus. Coba lagi.",
             ),
           });
           if (getHttpErrorDetails(error).status === 404) {
@@ -597,6 +640,7 @@ export default function ProductView() {
     <div className="mt-8 max-w-3xl">
       <div className="flex flex-col gap-3 min-[560px]:flex-row min-[560px]:items-center min-[560px]:gap-6">
         <Input
+          id={SEARCH_ID}
           type="search"
           value={search}
           onChange={(event) => {
@@ -843,6 +887,7 @@ export default function ProductView() {
                   setSpecialPrices(openRow, changes, lines)
                 }
                 onTexts={(patch) => setTexts(openRow, patch)}
+                onRemove={() => removePerfume(openRow)}
                 onClose={() => {
                   closeRow();
                   document

@@ -30,6 +30,7 @@ import {
   offSaleReason,
   perfumeName,
   perfumePriceLines,
+  productTitle,
   specialLines,
   specialPriceNames,
   textsSummary,
@@ -37,15 +38,18 @@ import {
 } from "../labels";
 import type { PerfumeRow, Rates, StaffProductDetail } from "../types";
 import PricePreview from "./price-preview";
+import RemoveQuestion from "./remove-question";
 import SpecialPriceForm, { SPECIAL_START_ID } from "./special-price-form";
 import TextsForm, { TEXTS_START_ID } from "./texts-form";
 
 const LINK = "underline underline-offset-4 hover:text-gold-accent";
 const SPECIAL_BUTTON_ID = "produk-khusus-buka";
 const TEXTS_BUTTON_ID = "produk-teks-buka";
+const REMOVE_BUTTON_ID = "produk-hapus-buka";
+const REMOVE_QUESTION_ID = "produk-hapus-tanya";
 
 export type PanelAction =
-  "availability" | "shown" | "rates" | "special" | "texts";
+  "availability" | "shown" | "rates" | "special" | "texts" | "remove";
 
 type PerfumePanelProps = {
   row: PerfumeRow;
@@ -62,6 +66,7 @@ type PerfumePanelProps = {
     lines: SpecialPriceLine[],
   ) => void;
   onTexts: (patch: ProductTextsPatch) => void;
+  onRemove: () => void;
   onClose: () => void;
 };
 
@@ -77,6 +82,7 @@ export default function PerfumePanel({
   onRates,
   onSpecialPrices,
   onTexts,
+  onRemove,
   onClose,
 }: PerfumePanelProps) {
   const { product, scent } = row;
@@ -84,6 +90,8 @@ export default function PerfumePanel({
   const reason = offSaleReason(row);
   const shown = product.status === "active";
   const [form, setForm] = useState<"rates" | "special" | "texts">("rates");
+  const [removing, setRemoving] = useState(false);
+  const scentNames = (product.scents ?? []).map((item) => item.name);
   const facts = textsSummary(product);
   const special = detail ? specialLines(detail, scent) : [];
   const specialNames = specialPriceNames(special);
@@ -338,6 +346,58 @@ export default function PerfumePanel({
                 website foto botol Station Parfume.
               </Typography>
             )}
+            <div className="pt-6">
+              {removing ? (
+                <RemoveQuestion
+                  id={REMOVE_QUESTION_ID}
+                  question={`Hapus ${productTitle(product)}? Ini tidak bisa dibatalkan.`}
+                  lines={[
+                    "Parfum ini hilang dari website dan dari halaman ini.",
+                    ...(scentNames.length > 1
+                      ? [
+                          `Semua wangiannya ikut terhapus: ${listText(scentNames)}.`,
+                        ]
+                      : []),
+                    "Pesanan yang sudah masuk tetap utuh, begitu juga pembayarannya.",
+                    "Namanya tidak bisa dipakai lagi untuk parfum baru.",
+                  ]}
+                  confirmLabel="Ya, hapus parfum ini"
+                  pending={saving === "remove"}
+                  errorMessage={
+                    error?.action === "remove" ? error.message : null
+                  }
+                  onConfirm={onRemove}
+                  onCancel={() => {
+                    flushSync(() => setRemoving(false));
+                    document.getElementById(REMOVE_BUTTON_ID)?.focus();
+                  }}
+                />
+              ) : (
+                <div className="flex flex-col gap-3 min-[560px]:flex-row min-[560px]:items-center min-[560px]:justify-between min-[560px]:gap-6">
+                  <div className="min-w-0">
+                    <Typography variant="label">Hapus parfum</Typography>
+                    <Typography variant="body" className="mt-1">
+                      {product.seed_managed === false
+                        ? "Untuk parfum yang tidak dijual lagi. Kalau hanya sementara, pakai “Sembunyikan dari website” di atas."
+                        : "Untuk parfum yang tidak dijual lagi. Kalau bibitnya hanya habis sementara, pakai “Tandai bibit habis” di atas."}
+                    </Typography>
+                  </div>
+                  <Button
+                    type="button"
+                    id={REMOVE_BUTTON_ID}
+                    variant="line"
+                    size="atelier"
+                    className="shrink-0"
+                    onClick={() => {
+                      flushSync(() => setRemoving(true));
+                      document.getElementById(REMOVE_QUESTION_ID)?.focus();
+                    }}
+                  >
+                    Hapus parfum
+                  </Button>
+                </div>
+              )}
+            </div>
           </>
         )}
       </div>

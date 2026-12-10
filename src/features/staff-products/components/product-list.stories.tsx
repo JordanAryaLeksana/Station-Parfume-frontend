@@ -22,6 +22,7 @@ const panelActions = {
   onRates: () => {},
   onSpecialPrices: () => {},
   onTexts: () => {},
+  onRemove: () => {},
   onClose: () => {},
 };
 

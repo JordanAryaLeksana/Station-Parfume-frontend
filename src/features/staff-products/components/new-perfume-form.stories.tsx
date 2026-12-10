@@ -38,7 +38,7 @@ export const Default: Story = {};
 export const NameTaken: Story = {
   args: {
     nameError:
-      "Sudah ada produk dengan nama ini atau yang hampir sama, bisa juga produk lama yang sudah diarsipkan. Pakai nama lain.",
+      "Sudah ada produk dengan nama ini atau yang hampir sama, bisa juga produk lama yang sudah diarsipkan atau dihapus. Pakai nama lain.",
   },
   parameters: {
     docs: {

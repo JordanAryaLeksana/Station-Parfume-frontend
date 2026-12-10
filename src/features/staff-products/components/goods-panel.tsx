@@ -14,16 +14,22 @@ import NewChoiceForm, {
   EXISTING_CHOICE_ID,
   NEW_CHOICE_ID,
 } from "./new-choice-form";
+import RemoveQuestion from "./remove-question";
 
 const CHOICE_BUTTON_ID = "barang-pilihan-buka";
+const REMOVE_BUTTON_ID = "barang-hapus-buka";
+const REMOVE_QUESTION_ID = "barang-hapus-tanya";
+
+export type GoodsAction = "goods" | "choice" | "remove";
 
 type GoodsPanelProps = {
   product: StaffProductDetail;
-  saving?: "goods" | "choice" | null;
-  errorMessage?: string | null;
+  saving?: GoodsAction | null;
+  error?: { action: GoodsAction; message: string } | null;
   choiceNameError?: string | null;
   onSave: (changes: GoodsChanges) => void;
   onAddChoice: (values: NewChoiceValues) => void;
+  onRemove: () => void;
   onFormChange?: () => void;
   onClose: () => void;
 };
@@ -31,14 +37,28 @@ type GoodsPanelProps = {
 export default function GoodsPanel({
   product,
   saving = null,
-  errorMessage,
+  error = null,
   choiceNameError,
   onSave,
   onAddChoice,
+  onRemove,
   onFormChange,
   onClose,
 }: GoodsPanelProps) {
   const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const errorFor = (action: GoodsAction) =>
+    error?.action === action ? error.message : null;
+  const switchTo = (change: () => void, ...focusIds: string[]) => {
+    flushSync(() => {
+      change();
+      onFormChange?.();
+    });
+    focusIds
+      .map((id) => document.getElementById(id))
+      .find(Boolean)
+      ?.focus();
+  };
 
   if (adding) {
     return (
@@ -46,15 +66,9 @@ export default function GoodsPanel({
         product={product}
         pending={saving === "choice"}
         nameError={choiceNameError}
-        errorMessage={errorMessage}
+        errorMessage={errorFor("choice")}
         onSubmit={onAddChoice}
-        onClose={() => {
-          flushSync(() => {
-            setAdding(false);
-            onFormChange?.();
-          });
-          document.getElementById(CHOICE_BUTTON_ID)?.focus();
-        }}
+        onClose={() => switchTo(() => setAdding(false), CHOICE_BUTTON_ID)}
       />
     );
   }
@@ -64,7 +78,7 @@ export default function GoodsPanel({
       <GoodsForm
         product={product}
         pending={saving === "goods"}
-        errorMessage={errorMessage}
+        errorMessage={errorFor("goods")}
         onSubmit={onSave}
         onClose={onClose}
       />
@@ -82,19 +96,62 @@ export default function GoodsPanel({
           size="atelier"
           className="shrink-0"
           disabled={saving !== null}
-          onClick={() => {
-            flushSync(() => {
-              setAdding(true);
-              onFormChange?.();
-            });
-            (
-              document.getElementById(EXISTING_CHOICE_ID) ??
-              document.getElementById(NEW_CHOICE_ID)
-            )?.focus();
-          }}
+          onClick={() =>
+            switchTo(
+              () => {
+                setAdding(true);
+                setRemoving(false);
+              },
+              EXISTING_CHOICE_ID,
+              NEW_CHOICE_ID,
+            )
+          }
         >
           Tambah pilihan
         </Button>
+      </div>
+      <div className="pt-6">
+        {removing ? (
+          <RemoveQuestion
+            id={REMOVE_QUESTION_ID}
+            question={`Hapus ${product.name}? Ini tidak bisa dibatalkan.`}
+            lines={[
+              "Barang ini hilang dari website, dari halaman ini, dan dari halaman Stok.",
+              "Pesanan yang sudah masuk tetap utuh, begitu juga pembayaran dan riwayat stoknya.",
+              "Namanya tidak bisa dipakai lagi untuk barang baru.",
+            ]}
+            confirmLabel="Ya, hapus barang ini"
+            pending={saving === "remove"}
+            errorMessage={errorFor("remove")}
+            onConfirm={onRemove}
+            onCancel={() =>
+              switchTo(() => setRemoving(false), REMOVE_BUTTON_ID)
+            }
+          />
+        ) : (
+          <div className="flex flex-col gap-3 min-[560px]:flex-row min-[560px]:items-center min-[560px]:justify-between min-[560px]:gap-6">
+            <div className="min-w-0">
+              <Typography variant="label">Hapus barang</Typography>
+              <Typography variant="body" className="mt-1">
+                Untuk barang yang tidak dijual lagi. Kalau hanya sementara,
+                hilangkan centang “Dijual di website” di atas.
+              </Typography>
+            </div>
+            <Button
+              type="button"
+              id={REMOVE_BUTTON_ID}
+              variant="line"
+              size="atelier"
+              className="shrink-0"
+              disabled={saving !== null}
+              onClick={() =>
+                switchTo(() => setRemoving(true), REMOVE_QUESTION_ID)
+              }
+            >
+              Hapus barang
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );
