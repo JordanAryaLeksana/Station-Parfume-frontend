@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import GoodsForm from "./goods-form";
 import GoodsList from "./goods-list";
+import GoodsPanel from "./goods-panel";
 import { carPerfume, staffGoods } from "./product-fixtures";
 
 const meta = {
@@ -12,7 +12,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The body of /admin/produk/barang: one row per ready-made item under thin rules, with its price as a caption (or the number of choices and their price range). A second caption says why an item, or some of its choices, is not on the website. A row is a button: it opens the item's form in place. After saving, the form closes and the row says what was saved.",
+          "The body of /admin/produk/barang: one row per ready-made item under thin rules, with its price as a caption (or the number of choices and their price range). A second caption says why an item, or some of its choices, is not on the website. A row is a button: it opens the item's form in place, with Tambah pilihan under it. After saving, the form closes and the row says what was saved.",
       },
     },
   },
@@ -41,7 +41,12 @@ export const RowOpen: Story = {
   args: {
     openId: carPerfume.id,
     panel: (
-      <GoodsForm product={carPerfume} onSubmit={() => {}} onClose={() => {}} />
+      <GoodsPanel
+        product={carPerfume}
+        onSave={() => {}}
+        onAddChoice={() => {}}
+        onClose={() => {}}
+      />
     ),
   },
 };

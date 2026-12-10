@@ -26,6 +26,7 @@ export type StaffProduct = {
   status: ProductStatus;
   sort_order: number;
   seed_managed: boolean;
+  track_stock: boolean;
   scents?: Scent[];
 };
 

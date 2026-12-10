@@ -369,6 +369,9 @@ export function isBottlePrice(value: unknown): value is number {
 export const NAME_TAKEN =
   "Sudah ada produk dengan nama ini atau yang hampir sama, bisa juga produk lama yang sudah diarsipkan. Pakai nama lain.";
 
+export const CHOICE_TAKEN =
+  "Sudah ada pilihan dengan nama ini atau yang hampir sama. Pakai nama lain.";
+
 export function rowButtonId(scentId: number): string {
   return `produk-baris-${scentId}`;
 }
@@ -455,6 +458,33 @@ export function choiceKey(variant: Pick<StaffVariant, "id">): string {
 
 export function hasChoices(product: StaffProductDetail): boolean {
   return product.variants.length > 1 || Boolean(product.variants[0]?.label);
+}
+
+export function unnamedChoice(
+  product: StaffProductDetail,
+): StaffVariant | undefined {
+  const unnamed = product.variants.filter((variant) => !variant.label?.trim());
+
+  return unnamed.length === 1 ? unnamed[0] : undefined;
+}
+
+export function choiceLabels(product: StaffProductDetail): string[] {
+  return product.variants.flatMap((variant) =>
+    variant.label?.trim() ? [variant.label] : [],
+  );
+}
+
+export function choicesNote(product: StaffProductDetail): string {
+  const total = product.variants.length;
+
+  if (total === 0) {
+    return "Belum ada pilihan.";
+  }
+  if (total === 1 && unnamedChoice(product)) {
+    return "Baru satu, tanpa nama. Saat menambah pilihan, yang sudah ada diberi nama juga supaya pembeli bisa memilih.";
+  }
+
+  return `${total} pilihan. Pilihan baru tampil paling akhir di halaman barangnya.`;
 }
 
 export function goodsPriceText(product: StaffProductDetail): string {

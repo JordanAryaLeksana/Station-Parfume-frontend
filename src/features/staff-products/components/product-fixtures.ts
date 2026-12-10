@@ -55,6 +55,7 @@ function perfume(
     status: "active",
     sort_order: id,
     seed_managed: true,
+    track_stock: false,
     scents: [
       {
         id: id + 100,
@@ -230,6 +231,7 @@ function goods(
     status: "active",
     sort_order: id,
     seed_managed: true,
+    track_stock: true,
     variants: choices.map((choice, index) => {
       const sold = choice.sold ?? choice.price !== null;
 
@@ -264,4 +266,5 @@ export const staffGoods: StaffProductDetail[] = [
   ]),
 ];
 
+export const sprayBottle = staffGoods[0];
 export const carPerfume = staffGoods[2];

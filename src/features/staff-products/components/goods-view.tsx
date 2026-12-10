@@ -16,12 +16,15 @@ import { getHttpErrorDetails } from "@/lib/axios";
 
 import {
   productErrorMessage,
+  useAddGoodsChoice,
   useCreateGoods,
   useStaffGoods,
   useUpdateGoods,
+  type NewChoiceValues,
   type NewGoodsValues,
 } from "../api";
 import {
+  CHOICE_TAKEN,
   filterGoods,
   goodsRowButtonId,
   goodsSavedText,
@@ -29,8 +32,10 @@ import {
   type GoodsChanges,
 } from "../labels";
 import type { StaffProductDetail } from "../types";
-import GoodsForm, { GOODS_START_ID } from "./goods-form";
+import { GOODS_START_ID } from "./goods-form";
 import GoodsList, { type GoodsDone } from "./goods-list";
+import GoodsPanel from "./goods-panel";
+import { NEW_CHOICE_ID } from "./new-choice-form";
 import NewGoodsForm, { NEW_GOODS_START_ID } from "./new-goods-form";
 
 const LINK = "underline underline-offset-4 hover:text-gold-accent";
@@ -43,10 +48,12 @@ export default function GoodsView() {
   const categories = useCategories();
   const updateGoods = useUpdateGoods();
   const createGoods = useCreateGoods();
+  const addChoice = useAddGoodsChoice();
   const [search, setSearch] = useState("");
   const [openId, setOpenId] = useState<number | null>(null);
   const [done, setDone] = useState<GoodsDone | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [choiceNameError, setChoiceNameError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<{
     name?: string;
@@ -94,16 +101,18 @@ export default function GoodsView() {
   const closeRow = () => {
     setOpenId(null);
     setFormError(null);
+    setChoiceNameError(null);
     setDone(null);
   };
 
   const toggle = (productId: number) => {
-    if (updateGoods.isPending || createGoods.isPending) {
+    if (updateGoods.isPending || createGoods.isPending || addChoice.isPending) {
       return;
     }
     flushSync(() => {
       setOpenId(openId === productId ? null : productId);
       setFormError(null);
+      setChoiceNameError(null);
       setDone(null);
       setAdding(false);
       setAddError(null);
@@ -117,6 +126,7 @@ export default function GoodsView() {
     flushSync(() => {
       setOpenId(null);
       setFormError(null);
+      setChoiceNameError(null);
       setDone({ productId, text });
     });
     document.getElementById(goodsRowButtonId(productId))?.focus();
@@ -150,6 +160,52 @@ export default function GoodsView() {
             productErrorMessage(
               error,
               "Perubahan gagal disimpan. Coba lagi.",
+              MISSING,
+            ),
+          );
+          if (getHttpErrorDetails(error).status === 404) {
+            void goods.refetch();
+          }
+        },
+      },
+    );
+  };
+
+  const addChoiceTo = (
+    product: StaffProductDetail,
+    values: NewChoiceValues,
+  ) => {
+    setFormError(null);
+    setChoiceNameError(null);
+    setDone(null);
+    addChoice.mutate(
+      { productId: product.id, values },
+      {
+        onSuccess: ({ refreshed }) => {
+          const added = `Tersimpan. Pilihan ${values.label} ditambahkan ke ${product.name}`;
+          const renamed = values.existingLabel
+            ? ` Pilihan yang sudah ada sekarang bernama ${values.existingLabel}.`
+            : "";
+
+          finish(
+            product.id,
+            !values.sold
+              ? `${added}, belum dijual di website.${renamed && `${renamed} ${siteNote(refreshed)}`}`
+              : values.stock === 0
+                ? `${added} tanpa stok, jadi belum bisa dibeli.${renamed} ${siteNote(refreshed)}`
+                : `${added}${values.stock === undefined ? "" : ` dengan stok ${values.stock}`}.${renamed} ${siteNote(refreshed)}`,
+          );
+        },
+        onError: (error) => {
+          if (getHttpErrorDetails(error).status === 409) {
+            flushSync(() => setChoiceNameError(CHOICE_TAKEN));
+            document.getElementById(NEW_CHOICE_ID)?.focus();
+            return;
+          }
+          setFormError(
+            productErrorMessage(
+              error,
+              "Pilihan gagal ditambahkan. Coba lagi.",
               MISSING,
             ),
           );
@@ -349,12 +405,24 @@ export default function GoodsView() {
           done={done}
           panel={
             openProduct && (
-              <GoodsForm
+              <GoodsPanel
                 key={openProduct.id}
                 product={openProduct}
-                pending={updateGoods.isPending}
+                saving={
+                  updateGoods.isPending
+                    ? "goods"
+                    : addChoice.isPending
+                      ? "choice"
+                      : null
+                }
                 errorMessage={formError}
-                onSubmit={(changes) => save(openProduct, changes)}
+                choiceNameError={choiceNameError}
+                onSave={(changes) => save(openProduct, changes)}
+                onAddChoice={(values) => addChoiceTo(openProduct, values)}
+                onFormChange={() => {
+                  setFormError(null);
+                  setChoiceNameError(null);
+                }}
                 onClose={() => {
                   closeRow();
                   document

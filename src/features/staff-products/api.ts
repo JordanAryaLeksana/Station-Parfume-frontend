@@ -33,6 +33,7 @@ export const MAX_PRICE = 100_000_000;
 export const MAX_BOTTLE_PRICE = 1_000_000;
 export const MAX_PERFUME_NAME = 100;
 export const MAX_GOODS_NAME = 255;
+export const MAX_CHOICE_LABEL = 100;
 export const MAX_DESCRIPTION = 1000;
 export const MAX_INSPIRED_BY = 255;
 const BULK_REQUESTS_AT_ONCE = 4;
@@ -748,6 +749,62 @@ export function useCreateGoods({ mutationConfig }: UseCreateGoodsOptions = {}) {
   });
 }
 
+export type AddGoodsChoiceInput = {
+  productId: number;
+  values: NewChoiceValues;
+};
+
+export async function addGoodsChoice({
+  productId,
+  values,
+}: AddGoodsChoiceInput): Promise<ProductSaved> {
+  const { data } = await apiClient.post<Envelope<StaffProductDetail>>(
+    `/admin/products/${productId}/variants`,
+    {
+      label: values.label,
+      existing_label: values.existingLabel,
+      price: values.price,
+      is_active: values.sold,
+      stock: values.stock,
+    },
+  );
+
+  return {
+    product: data.data,
+    refreshed:
+      (values.sold || values.existingLabel !== undefined) &&
+      (await refreshCatalog()),
+  };
+}
+
+type UseAddGoodsChoiceOptions = {
+  mutationConfig?: MutationConfig<typeof addGoodsChoice>;
+};
+
+export function useAddGoodsChoice({
+  mutationConfig,
+}: UseAddGoodsChoiceOptions = {}) {
+  const queryClient = useQueryClient();
+  const { onSuccess, ...restConfig } = mutationConfig ?? {};
+
+  return useMutation({
+    ...restConfig,
+    mutationFn: addGoodsChoice,
+    onSuccess: async (...args) => {
+      const saved = args[0].product;
+
+      queryClient.setQueryData(getStaffGoodsQueryOptions().queryKey, (goods) =>
+        goods?.map((product) => (product.id === saved.id ? saved : product)),
+      );
+      void queryClient.invalidateQueries({
+        queryKey: getStockProductsQueryOptions().queryKey,
+      });
+
+      await onSuccess?.(...args);
+    },
+  });
+}
+
 const rate = z
   .number({ error: "Isi tarifnya dengan angka." })
   .int("Isi angka bulat, tanpa koma.")
@@ -888,6 +945,25 @@ export const goodsSchema = z
 
 export type GoodsValues = z.input<typeof goodsSchema>;
 
+const initialStock = z
+  .number({ error: "Isi stoknya dengan angka. Isi 0 kalau belum ada." })
+  .int("Isi angka bulat, tanpa koma.")
+  .min(0, "Stok tidak boleh minus.")
+  .max(MAX_QUANTITY, `Paling banyak ${MAX_QUANTITY.toLocaleString("id-ID")}.`);
+
+function soldNeedsPrice(
+  values: { price?: number; sold: boolean },
+  ctx: z.RefinementCtx,
+) {
+  if (values.sold && values.price === undefined) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["price"],
+      message: "Isi harganya dulu supaya bisa dijual.",
+    });
+  }
+}
+
 export const newGoodsSchema = z
   .object({
     name: z
@@ -897,30 +973,51 @@ export const newGoodsSchema = z
       .max(MAX_GOODS_NAME, `Paling panjang ${MAX_GOODS_NAME} karakter.`),
     categoryId: z.string().min(1, "Pilih kategorinya."),
     price: price.optional(),
-    stock: z
-      .number({ error: "Isi stoknya dengan angka. Isi 0 kalau belum ada." })
-      .int("Isi angka bulat, tanpa koma.")
-      .min(0, "Stok tidak boleh minus.")
-      .max(
-        MAX_QUANTITY,
-        `Paling banyak ${MAX_QUANTITY.toLocaleString("id-ID")}.`,
-      ),
+    stock: initialStock,
     sold: z.boolean(),
   })
-  .superRefine(
-    (values, ctx) => {
-      if (values.sold && values.price === undefined) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["price"],
-          message: "Isi harganya dulu supaya bisa dijual.",
-        });
-      }
-    },
-    { when: validSoFar("price", "sold") },
-  );
+  .superRefine(soldNeedsPrice, { when: validSoFar("price", "sold") });
 
 export type NewGoodsValues = z.input<typeof newGoodsSchema>;
+
+export function newChoiceSchema(labels: string[]) {
+  const taken = labels.map((label) => label.trim().toLowerCase());
+  const free = (label: string) => !taken.includes(label.toLowerCase());
+  const used = "Nama ini sudah dipakai pilihan lain di barang ini.";
+  const label = (empty: string) =>
+    z
+      .string()
+      .trim()
+      .min(1, empty)
+      .max(MAX_CHOICE_LABEL, `Paling panjang ${MAX_CHOICE_LABEL} karakter.`)
+      .refine(free, used);
+
+  return z
+    .object({
+      existingLabel: label("Beri nama pilihan yang sudah ada.").optional(),
+      label: label("Isi nama pilihannya."),
+      price: price.optional(),
+      stock: initialStock.optional(),
+      sold: z.boolean(),
+    })
+    .superRefine(
+      (values, ctx) => {
+        if (
+          values.existingLabel?.toLowerCase() === values.label.toLowerCase()
+        ) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["label"],
+            message: "Pakai nama yang berbeda dari pilihan yang sudah ada.",
+          });
+        }
+      },
+      { when: validSoFar("existingLabel", "label") },
+    )
+    .superRefine(soldNeedsPrice, { when: validSoFar("price", "sold") });
+}
+
+export type NewChoiceValues = z.input<ReturnType<typeof newChoiceSchema>>;
 
 export function productErrorMessage(
   error: unknown,
