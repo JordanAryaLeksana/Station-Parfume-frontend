@@ -63,6 +63,7 @@ export function getProductPhotos(
 
 const INSPIRED_PHOTO_OF: Partial<Record<string, string>> = {
   "aigner-blue-in-motion": "aigner-blue-emotion",
+  "angelina-jolie": "angelina-jolie",
   "avril-lavigne": "avril-lavigne",
   "avril-lavigne-exclusive": "avril-lavigne",
   bacarat: "baccarat-rouge-540",
