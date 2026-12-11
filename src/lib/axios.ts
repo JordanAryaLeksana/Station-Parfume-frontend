@@ -9,7 +9,10 @@ type ApiAuth = {
 };
 
 // Without a backend URL, requests go to this app's own /api routes.
-const apiBaseURL = env.NEXT_PUBLIC_API_BASE_URL ?? "/api";
+const apiBaseURL =
+  (typeof window === "undefined" ? env.API_INTERNAL_BASE_URL : undefined) ??
+  env.NEXT_PUBLIC_API_BASE_URL ??
+  "/api";
 let apiAuth: ApiAuth | null = null;
 
 // Axios Instance

@@ -11,6 +11,7 @@ export async function checkInterceptor({ backend, check }) {
   // The module reads its base URL when it loads, and only attaches tokens in a
   // browser, so both are set up before importing it.
   process.env.NEXT_PUBLIC_API_BASE_URL = backend.url;
+  process.env.API_INTERNAL_BASE_URL = "http://127.0.0.1:9/api/v1";
   globalThis.window = {};
 
   let apiClient;
@@ -36,6 +37,12 @@ export async function checkInterceptor({ backend, check }) {
       (response) => response.status,
       (error) => error?.response?.status ?? error,
     );
+
+  check(
+    "in the browser the client ignores API_INTERNAL_BASE_URL",
+    apiClient.defaults.baseURL === backend.url,
+    apiClient.defaults.baseURL,
+  );
 
   const loginResponse = await fetch(`${backend.url}/auth/login`, {
     method: "POST",
