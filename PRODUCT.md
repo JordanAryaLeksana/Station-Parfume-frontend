@@ -40,7 +40,7 @@ Success means:
 - **Blended after the order is placed.** Nothing comes from old stock in a warehouse.
 - **Transparent per-ml pricing.** Price = rate per ml × size + bottle Rp5.000,00. Prices start at Rp35.000,00.
 - **Free choice.** The buyer picks the size and the blend: murni (bibit) or campur (parfum).
-- **"Inspired by", said openly (an experiment since 7 Dec 2026).** Many scents are inspired by famous perfumes (the `inspired_by` column in the backend). The owner is testing the old product names, which carry the other perfume's name, in production, because buyers know and trust those names.
+- **"Inspired by", said openly (since 7 Dec 2026, kept for good since 10 Dec 2026).** Many scents are inspired by famous perfumes (the `inspired_by` column in the backend), and the website says which. The owner is still testing the old product names, which carry the other perfume's name, in production, because buyers know and trust those names.
   - A perfume with `inspired_by` shows "Inspired by …" on its photo (card and product page), in its "Tentang wangi ini" rows, and in its search-engine description. The search on /koleksi matches it too.
   - "Inspired by" stands on its own. Decided on 7 Dec 2026: the site does not use the words "bukan parfum asli", and a product page adds no disclaimer. The FAQ says what the label means in positive words (the scent it refers to, blended by the shop, in the shop's bottle), and the terms add that the shop is not affiliated with the brand.
   - If the test causes problems, the catalog goes back to the brand-free names of 27 Nov 2026 and this rule returns to "never shown" (see Brand Commitments). How to go back is in the backend's `seed/README.md`.
@@ -116,12 +116,11 @@ Success means:
 
 **Not decided yet (must be settled before launch)**
 
-- The naming scheme. An audit on 25 Nov 2026 found 64 of 97 names with another brand's, perfume's, or celebrity's name (misspellings included). They were renamed on 27 Nov 2026, and the old names came back on 7 Dec 2026 as an experiment; the owner decides after the test which scheme stays.
+- The naming scheme. An audit on 25 Nov 2026 found 64 of 97 names with another brand's, perfume's, or celebrity's name (misspellings included). They were renamed on 27 Nov 2026, and the old names came back on 7 Dec 2026 as an experiment; the owner decides after the test which scheme stays. "Inspired by" stays either way (decided 10 Dec 2026).
 - The "Inspired by" texts. They are drafts made from the blender's research notes (the `inspired_by` column of the backend's `seed/wangian.csv`), and the owner has not checked them yet.
-- Photos of the perfumes a scent refers to. The 21 files in `public/products/inspired` are cut from the "Inspired" corner of the owner's posters and cover 27 perfumes. A perfume gets one only when the bottle in the poster is the perfume its text names, or when its text names the brand only. The other perfumes with a text show the text alone until the shop supplies a photo it may publish; on 7 Dec 2026 the owner's side said these can come from the shop's own Shopee listings.
+- Photos of the perfumes a scent refers to. The 22 files in `public/products/inspired` are cut from the "Inspired" corner of the owner's posters and cover 28 perfumes. A perfume gets one only when the bottle in the poster is the perfume its text names, or when its text names the brand only (decided 10 Dec 2026): a poster's one bottle is not given to the other perfumes of its group, and the bottles of the five perfumes whose text names a brand only were confirmed. Angelina Jolie follows its poster since the same day, with the text "Angelina Jolie" and the poster's bottle. The other perfumes with a text show the text alone until the shop supplies a photo it may publish; on 7 Dec 2026 the owner's side said these can come from the shop's own Shopee listings.
 - Better photos of the general products (bottles, souvenirs, car perfume). Since 7 Dec 2026 all sixteen show the cover photo of their Shopee listing (`public/products/general`), as the owner decided. These are small phone photos (420 to 640px before enlarging), so they look soft on the product page.
 - Scent descriptions. All 84 perfumes have an empty description, so the page falls back to the aroma family texts. Without brand names, buyers recognise a scent by its character, so each perfume needs a short description from the blender (what it smells like, the main ingredients, when to wear it). The seed CSV has no description column yet.
-- Whether `inspired_by` stays in the backend's public responses after the experiment.
 - The owner's own poster files still read "STATION PERFUME" (the old spelling) and need updating. The website no longer shows that title: since 7 Dec 2026 its photos are made without it, and each perfume's poster carries "Station Parfume" under the perfume's name. The bottle stickers in the photos still show the old spelling.
 - A new bottle label (proposal) or the current pink sticker.
 - Contact details: WhatsApp number, email, opening hours.
@@ -145,9 +144,9 @@ Success means:
 - **Logo.** The official logo is the owner's (`src/assets/brand/logo-original.webp`): a black sprig, the text "STATION / PAR / FUME" with "EST 2010", a thin circle, "PURE NATURE", and a pink brush stroke. Don't redraw it or swap in another font; the website uses versions cut from this file (see DESIGN.md).
 - **Voice.** Warm and polite, and addresses the buyer as "kamu". Explains blending terms simply.
 - **Visual direction.** The owner chose it through prototype v5, then approved a light and a dark mode (Gading and Noir) on 2026-11-18 (see DESIGN.md).
-- **Other brands (relaxed for an experiment, 7 Dec 2026).** The standing rule: never show another perfume brand (name, logo, or bottle) on the website. During the experiment the owner allows two exceptions, for buyer trust:
-  - the old product names;
-  - "Inspired by" with the name of the perfume a scent refers to and, where there is one, a small photo of it.
+- **Other brands (relaxed since 7 Dec 2026).** The standing rule: never show another perfume brand (name, logo, or bottle) on the website. The owner allows two exceptions, for buyer trust:
+  - the old product names, as an experiment since 7 Dec 2026;
+  - "Inspired by" with the name of the perfume a scent refers to and, where there is one, a small photo of it, for good since 10 Dec 2026.
 
   The rest of the rule still holds: no other brand's logo as decoration, no copied look or copy, and never a claim that a product is the original.
 
@@ -156,7 +155,7 @@ Success means:
 - **Owner's product posters.** Stored in `~/Documents/gambar-parfum`, outside this repo.
   - All posters use one bottle composition; only the background color and the product name change.
   - Since 7 Dec 2026 the website shows one poster per perfume (`public/products/poster`): the photo of the perfume's old group, with the perfume's own name set above the bottles. `scripts/product-photos/make.py` composes them from the owner's photos. No new photograph was taken, so the perfumes of one group show the same bottles under different names.
-  - Some posters contain another brand's text or bottle and must not be used as they are. During the experiment of 7 Dec 2026, the bottle in a poster's "Inspired by" corner is the source of the photos in `public/products/inspired`.
+  - Some posters contain another brand's text or bottle and must not be used as they are. Since 7 Dec 2026, the bottle in a poster's "Inspired by" corner is the source of the photos in `public/products/inspired`.
   - The 4 new Exclusive photos are not in that folder yet.
 - **Logo.** The original file is `src/assets/brand/logo-original.webp`, with light and dark versions in the same folder.
 - **Catalog data.** `seed/wangian.csv` in the backend repo.
@@ -171,7 +170,7 @@ Success means:
 ## Product Principles
 
 1. **Buyers can always work out the price.** Show the per-ml formula and the nota racik, with no hidden costs. Shipping is explained separately.
-2. **Honest product.** Only true photos, names, and claims. Another brand is named only as "Inspired by" (the experiment of 7 Dec 2026), never in a way that suggests the product is the original.
+2. **Honest product.** Only true photos, names, and claims. Another brand is named only as "Inspired by" (for good since 10 Dec 2026) and in the old product names of the experiment, never in a way that suggests the product is the original.
 3. **Blending is the story.** Every page reinforces that the perfume is blended after the order is placed.
 4. **Quick from a phone.** WhatsApp is always one tap away.
 5. **Plain Indonesian**, easy for a first-time online shopper to understand.

@@ -330,7 +330,7 @@ The filters on /koleksi (`src/features/catalog/components/`), shaped after the s
     - One ink per poster: a dark ink multiplied onto a light wall (olive, tan, pink), so the wall's colour and light show through, and cream on the blue wall. No gold: it turns muddy on these walls.
     - The lettering is centred 122px from the top and ends above the bottles, so it never meets the "Inspired by" plate at the bottom left.
     - On a card the small line is too small to read and works as a fine rule under the name. It reads on the product page and in a link preview.
-  - **"Inspired by" plate** (the experiment of 7 Dec 2026, only for a perfume with `inspired_by`): a Night Ink plate at the bottom left of the photo, as wide as its content, like the corner of the owner's posters.
+  - **"Inspired by" plate** (since 7 Dec 2026, only for a perfume with `inspired_by`): a Night Ink plate at the bottom left of the photo, as wide as its content, like the corner of the owner's posters.
     - "Inspired by" in Lamp Gold, then the name in cream, in caption text: 13px, or 11px when the photo is narrower than 200px (a container query). At most three lines.
     - When `public/products/inspired` has a photo of that perfume (`getInspiredPhoto`), the plate shows its bottle too:
       - from 200px the photo stands at the left of the plate, 48px wide and as tall as the plate (72px at least), with "Inspired by" on its own line above the name (four lines at most);
@@ -356,7 +356,7 @@ The page of one product (`src/app/produk/[slug]/page.tsx`, parts in `src/feature
   - Thumbnails sit in a column on the left from 980px and in a row of four below the photo on phones. They are buttons with `aria-pressed` and a name such as "Foto 2 dari 3: Close-up botol".
   - With a mouse, hovering the photo zooms it about 1.9× and follows the pointer. There is no zoom on touch.
   - No photo yet: the cream tile with the name in italic over a measuring-tick ruler, like the card.
-  - **"Inspired by" plate** (the experiment of 7 Dec 2026): the card's plate, larger. "Inspired by" in Lamp Gold above the name in semibold cream (caption, 15px from 980px). When `public/products/inspired` has a photo of that perfume (`getInspiredPhoto`), it stands at the left of the plate, 56px wide (72px from 980px) and 2:3. The plate fades out while the photo is zoomed.
+  - **"Inspired by" plate** (since 7 Dec 2026): the card's plate, larger. "Inspired by" in Lamp Gold above the name in semibold cream (caption, 15px from 980px). When `public/products/inspired` has a photo of that perfume (`getInspiredPhoto`), it stands at the left of the plate, 56px wide (72px from 980px) and 2:3. The plate fades out while the photo is zoomed.
 - **Name** (headline, `h1`), then one row: "Exclusive" (accent, 15px, with the Aged Gold diamond), "No. 162" (label, gold) and the aroma families (label, muted).
 - **Buy panel, perfume** (`product-purchase.tsx`):
   - **Price** (`price-lg`, gold, announced politely when it changes) and under it the formula in caption: "Rp2.000,00 per ml × 30 ml + botol Rp5.000,00".
@@ -701,7 +701,7 @@ On the home page the panel opens with the **aroma carousel** (`aroma-carousel.ts
 - **Don't** use arched frames or arch shapes. The owner rejected them in v2.
 - **Don't** copy another brand's look, logo, or copy (the owner rejected the Creed-like v3).
 - **Don't** use pastel or terracotta-and-sage palettes as the main colors. The owner said v4 was not elegant.
-- **Don't** show another perfume brand's name, logo, or bottle anywhere in the UI, except in the "Inspired by" plate and row of the experiment of 7 Dec 2026 (see PRODUCT.md, Brand Commitments).
+- **Don't** show another perfume brand's name, logo, or bottle anywhere in the UI, except in the "Inspired by" plate and row (see PRODUCT.md, Brand Commitments).
 - **Don't** use plain gold (#c8a15a) for text on cream or paper.
 - **Don't** put a small uppercase label (eyebrow/kicker) above a heading. Prototype v5 had these, but the impeccable craft floor bans them: the heading carries itself.
 - **Don't** tint dark surfaces brown or use brown-grey text on black.

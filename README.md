@@ -172,13 +172,13 @@ The sixteen files there now, one for every general product in the seed, are the 
 
 To add one: put the file in that folder and add the slug to `GENERAL_PHOTOS`. Like the other photos, a new file needs `git add -f`, and a slug listed without its file shows a broken image.
 
-### "Inspired by" (an experiment since 7 Dec 2026)
+### "Inspired by" (since 7 Dec 2026)
 
-The catalog is back on the old product names, which carry the name of the perfume a scent is inspired by, and the backend returns `inspired_by` again. PRODUCT.md (Positioning, Brand Commitments) has the rule and the way back to the brand-free names.
+The catalog is back on the old product names, which carry the name of the perfume a scent is inspired by, and the backend returns `inspired_by` again. The old names are an experiment; "Inspired by" stays for good (decided 10 Dec 2026). PRODUCT.md (Positioning, Brand Commitments) has the rule and the way back to the brand-free names.
 
 - A perfume with `inspired_by` shows "Inspired by …" on a plate over its photo (`product-card.tsx`, `product-gallery.tsx`), as the first row of "Tentang wangi ini" (`product-info.tsx`), and in its page description. The site adds no "not the original" wording (PRODUCT.md, Positioning).
 - The text comes from the `inspired_by` column of the backend's `seed/wangian.csv`. An empty cell shows nothing.
-- `public/products/inspired/<name>.jpg` holds a photo of the other perfume for the plate, on the card and on the product page: portrait 2:3, at least 320×480. `INSPIRED_PHOTO_OF` in `product-photos.ts` says which products use which file. The 21 files there now are cut from the "Inspired" corner of the owner's posters.
+- `public/products/inspired/<name>.jpg` holds a photo of the other perfume for the plate, on the card and on the product page: portrait 2:3, at least 320×480. `INSPIRED_PHOTO_OF` in `product-photos.ts` says which products use which file. The 22 files there now are cut from the "Inspired" corner of the owner's posters.
 - List a product only when the bottle in the photo is the perfume its text names, or when its text names the brand only. A plate must not show one perfume's bottle beside another perfume's name, so a perfume without a matching photo shows the text alone.
 - To add one: put the file in that folder and add the product's slug to `INSPIRED_PHOTO_OF`. Use only photos the shop may publish. `/public/products` is in `.gitignore`, so a new file needs `git add -f`; a slug listed without its file shows a broken image.
 
