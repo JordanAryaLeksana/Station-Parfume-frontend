@@ -585,17 +585,39 @@ export async function checkEndpoints({ app, backend, check }) {
   };
 
   response = await page("/login");
+  const loginHtml = await response.text();
   check("/login without a session is served", response.status === 200);
   check(
     "the sign-in form in the server's HTML cannot be sent by the browser",
-    cannotBeSentEarly(await response.text()),
+    cannotBeSentEarly(loginHtml),
+  );
+  check(
+    "/login offers Google while the backend has it",
+    loginHtml.includes("Lanjut dengan Google"),
   );
 
   response = await page("/daftar");
+  const registerHtml = await response.text();
   check("/daftar without a session is served", response.status === 200);
   check(
     "the sign-up form in the server's HTML cannot be sent by the browser",
-    cannotBeSentEarly(await response.text()),
+    cannotBeSentEarly(registerHtml),
+  );
+  check(
+    "/daftar offers Google while the backend has it",
+    registerHtml.includes("Lanjut dengan Google"),
+  );
+
+  backend.options.google = false;
+  const withoutGoogle = await Promise.all(
+    ["/login", "/daftar"].map(async (path) => (await page(path)).text()),
+  );
+  backend.options.google = true;
+  check(
+    "/login and /daftar leave Google out while the backend has it off",
+    withoutGoogle.every(
+      (html) => html.includes("<form") && !/dengan Google/.test(html),
+    ),
   );
 
   response = await page("/oauth-success");

@@ -45,9 +45,11 @@ const sign = (type, lifetimeSeconds, role = "user") =>
 const bearer = (request) =>
   (request.headers.authorization ?? "").replace(/^Bearer /i, "");
 
-// Resolves to { url, log, close }. `log` lists every request received, as
-// { path, status, forwardedFor, revokedRefresh }.
+// Resolves to { url, log, options, close }. `log` lists every request
+// received, as { path, status, forwardedFor, revokedRefresh }. `options.google`
+// is what GET /auth/google/status answers.
 export function startMockBackend() {
+  const options = { google: true };
   const consumed = new Set();
   const revoked = new Set();
   const log = [];
@@ -183,6 +185,13 @@ export function startMockBackend() {
         });
       }
 
+      if (request.method === "GET" && path === "/auth/google/status") {
+        return send(200, {
+          message: "Google Login Status",
+          data: { enabled: options.google },
+        });
+      }
+
       if (request.method === "POST" && path === "/auth/forgot-password") {
         if (body?.email === rateLimitedEmail) {
           return fail(429, "Terlalu banyak percobaan. Coba lagi nanti.", {
@@ -246,6 +255,7 @@ export function startMockBackend() {
       resolve({
         url: `http://127.0.0.1:${server.address().port}/api/v1`,
         log,
+        options,
         close: () => server.close(),
       });
     });
