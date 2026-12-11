@@ -52,12 +52,13 @@ Open `http://localhost:3000` (or the port `npm run dev` prints). `npm run storyb
 
 ## Environment
 
-| Variable                      | Purpose                                                                                                                          |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_API_BASE_URL`    | Base URL of the backend API, without a trailing slash, e.g. `http://localhost:8080/api/v1`                                       |
-| `NEXT_PUBLIC_CLIENT_CODE`     | Keep empty. The Station Parfume backend does not allow the `X-Client-Code` header in CORS, so setting it breaks every request    |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | The shop's WhatsApp number in international format without `+` or spaces, e.g. `6281234567890`. Empty hides the WhatsApp buttons |
-| `NEXT_PUBLIC_SITE_URL`        | This site's public address, without a trailing slash, e.g. `https://www.example.com`. Used in canonical links and the sitemap    |
+| Variable                      | Purpose                                                                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_BASE_URL`    | Base URL of the backend API, without a trailing slash, e.g. `http://localhost:8080/api/v1`                                                                                                  |
+| `NEXT_PUBLIC_CLIENT_CODE`     | Keep empty. The Station Parfume backend does not allow the `X-Client-Code` header in CORS, so setting it breaks every request                                                               |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | The shop's WhatsApp number in international format without `+` or spaces, e.g. `6281234567890`. Empty hides the WhatsApp buttons                                                            |
+| `NEXT_PUBLIC_SITE_URL`        | This site's public address, without a trailing slash, e.g. `https://www.example.com`. Used in canonical links and the sitemap                                                               |
+| `API_INTERNAL_BASE_URL`       | Optional, server only. The backend's address as this app's server reaches it, e.g. `http://api:8080/api/v1` in the deploy stack. Empty means the server uses `NEXT_PUBLIC_API_BASE_URL` too |
 
 Variables are checked in `src/lib/env.ts`. A wrong value stops the build with a message that names the variable. Restart `npm run dev` after changing `.env.local`.
 
@@ -182,6 +183,25 @@ The catalog is back on the old product names, which carry the name of the perfum
 - List a product only when the bottle in the photo is the perfume its text names, or when its text names the brand only. A plate must not show one perfume's bottle beside another perfume's name, so a perfume without a matching photo shows the text alone.
 - To add one: put the file in that folder and add the product's slug to `INSPIRED_PHOTO_OF`. Use only photos the shop may publish. `/public/products` is in `.gitignore`, so a new file needs `git add -f`; a slug listed without its file shows a broken image.
 
+### Shop bottle photos
+
+A perfume can have a photo of the shop's own bottle with its name on the label: `public/products/botol/<slug>.jpg`, square, 800×800. `BOTTLE_PHOTOS` in `product-photos.ts` lists the slugs that have one. It is the second photo of the product page gallery, after the poster; the card, the bag and the link preview keep the poster.
+
+The four files there now (Annasui Sweet Dream, Bvlgari Extream, Cuddle, Strawberry) come from the shop's own Shopee listings (11 Dec 2026). They are the only listings whose photo is that perfume's labelled bottle.
+
+To add one:
+
+1. Photograph the bottle on a plain, light background, with the label to the camera and room above and below the bottle. A square photo is best.
+2. Run the script with the photo and the product's slug. It writes `public/products/botol/<slug>.jpg`:
+
+   ```bash
+   python3 -I scripts/product-photos/botol.py ~/Downloads/foto-botol.jpg melati-putih
+   ```
+
+   It turns the photo upright, cuts off white bars like those around a Shopee photo, and makes it square: a wide photo is cut in the middle, and a tall one gets its sides filled with a blurred copy of its own background, so the bottle is never cropped.
+
+3. Add the slug to `BOTTLE_PHOTOS`, and add the file with `git add -f`.
+
 ## Data fetching
 
 Each feature keeps its server communication in `src/features/<feature>/api.ts`. Every endpoint has a request function, query options (for queries), and a hook. Pages and components use the hook and do not import TanStack Query themselves.
@@ -261,6 +281,7 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
 - The browser never stores tokens. Both tokens live in an httpOnly cookie managed by `src/app/api/auth/[action]/route.ts`; the browser keeps a copy of the access token in memory only.
 - `apiClient` attaches the access token and renews it once when the backend answers 401.
 - Email and password sign in, sign up at `/daftar`, and OAuth 2.0 (Google, run by the backend) are supported. After signing in, the buyer returns to the page in `next`, with the item in `add`/`qty` already in the bag (`src/features/auth/return-to.ts`).
+- The Google button shows only while the backend has Google set up. `/login` and `/daftar` ask it on the server (`GET /auth/google/status`); when the answer is no or the backend cannot be reached, the button is left out.
 - A buyer who forgot the password asks for a link at `/lupa-password` and sets a new one at `/atur-password`. The backend emails the link once its `SMTP_*` settings are filled in; until then `/lupa-password` sends the buyer to the shop's WhatsApp. `src/app/api/auth/[action]/route.ts` passes both requests on as `forgot-password` and `reset-password`.
 - `src/proxy.ts` decides which pages need a session.
 
@@ -270,10 +291,21 @@ What the backend has to provide (all already supported by the Station Parfume ba
 
 - This app's origin allowed in CORS (`FRONTEND_URL` or `CORS_ALLOWED_ORIGINS`), with the `Authorization` and `Content-Type` headers.
 - This server trusted as a proxy (`TRUSTED_PROXIES`), so the `X-Forwarded-For` header it passes on is used for rate limits.
-- Its Google OAuth flow redirecting to `FRONTEND_URL/oauth-success`.
+- Its Google OAuth flow redirecting to `FRONTEND_URL/oauth-success`, and `GET /auth/google/status` saying whether that flow is set up.
 - For a forgotten password by email: its `SMTP_*` settings, and `FRONTEND_URL` set to this app, because the link points to `FRONTEND_URL/atur-password`. Without them `/lupa-password` falls back to WhatsApp.
 
 Deploy this app behind a reverse proxy that sets `X-Forwarded-For`. Exposed directly, a client could send a fake address in that header.
+
+## Deploy
+
+Production runs on the backend's VPS, next to the API (decided 11 Dec 2026). The backend's deploy stack (`deploy/` in `Station-parfume-backend`) builds this repository's `Dockerfile` as its `web` service. Its `docs/deploy-vps.md` is the runbook: both repositories cloned side by side, and `deploy/update.sh` for every update.
+
+- Caddy serves the site on `WEB_DOMAIN`, sends `www.` there, and sets `X-Forwarded-For` to the buyer's address. Only Caddy is open to the internet.
+- `next.config.ts` sets `output: "standalone"`. The image (`node:24-alpine`) runs `node server.js` on port 3000 as the `node` user. Its file system is read-only, except `.next/cache` (a volume) and `/tmp`.
+- `next.config.ts` also sends `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` and `Referrer-Policy: strict-origin-when-cross-origin` on every response, without `X-Powered-By`. HSTS (`max-age=31536000`) goes out only when Caddy says the request came over HTTPS (`X-Forwarded-Proto: https`), like the API's, so `next dev` on `http://localhost` never gets it. There is no Content-Security-Policy yet.
+- The `NEXT_PUBLIC_*` values are built into the JavaScript, so they are build arguments of the image, taken from the backend's `deploy/.env.prod`. Changing one means building again with `deploy/update.sh`. `next build` does not call the backend.
+- `API_INTERNAL_BASE_URL` is read by the server when it runs, and never reaches the browser. In the stack it is `http://api:8080/api/v1`, so the server's requests go straight to the API with the buyer's `X-Forwarded-For`. Through the public address, Caddy would replace that header with the server's own address, and every buyer would share one sign-in limit.
+- To build the image on its own: `docker build --build-arg NEXT_PUBLIC_API_BASE_URL=… --build-arg NEXT_PUBLIC_SITE_URL=… -t station-parfume-web .`
 
 ## Working with coding agents
 
