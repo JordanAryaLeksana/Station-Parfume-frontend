@@ -2,7 +2,10 @@ import type { StaticImageData } from "next/image";
 
 import { aromasOf } from "@/features/catalog/aroma";
 import { getAromaPhoto } from "@/features/catalog/aroma-photos";
-import { getProductPhotos } from "@/features/catalog/product-photos";
+import {
+  getBottlePhoto,
+  getProductPhotos,
+} from "@/features/catalog/product-photos";
 import type { ProductKind } from "@/features/catalog/types";
 
 export type GalleryPhoto = {
@@ -40,12 +43,22 @@ export function galleryPhotos(product: {
         : "Botol-botol Station Parfume di atas nampan kayu",
       label: "Botol",
     },
-    {
-      src: photos.detail,
-      alt: "Close-up botol Station Parfume",
-      label: "Close-up botol",
-    },
   ];
+
+  const bottle = getBottlePhoto(product.slug);
+  if (bottle) {
+    gallery.push({
+      src: bottle,
+      alt: `Botol Station Parfume berlabel ${product.name}`,
+      label: "Botol berlabel",
+    });
+  }
+
+  gallery.push({
+    src: photos.detail,
+    alt: "Close-up botol Station Parfume",
+    label: "Close-up botol",
+  });
 
   // The main aroma's photo, or the second one's when the main has none.
   for (const aroma of aromasOf(product)) {
