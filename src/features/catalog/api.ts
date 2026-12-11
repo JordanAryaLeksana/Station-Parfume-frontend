@@ -123,3 +123,9 @@ export async function refreshCatalog(): Promise<boolean> {
     return false;
   }
 }
+
+export function siteNote(refreshed: boolean): string {
+  return refreshed
+    ? "Website sudah mengikuti."
+    : "Website mengikuti dalam beberapa menit.";
+}

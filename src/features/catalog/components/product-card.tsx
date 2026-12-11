@@ -41,7 +41,7 @@ export default function ProductCard({
   eager = false,
 }: ProductCardProps) {
   const Heading = `h${headingLevel}` as const;
-  const photos = getProductPhotos(product.slug);
+  const photos = getProductPhotos(product.slug, product.kind);
   const inspiredPhoto = getInspiredPhoto(product.slug);
   const isExclusive = product.grade === "exclusive";
   const scents = product.scents ?? [];

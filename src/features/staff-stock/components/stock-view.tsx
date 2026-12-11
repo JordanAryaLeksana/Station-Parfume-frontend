@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { useSession } from "@/features/auth/api";
 import { isManager, isStaff } from "@/features/auth/roles";
+import { siteNote } from "@/features/catalog/api";
 import { getHttpErrorDetails } from "@/lib/axios";
 
 import {
@@ -19,7 +20,13 @@ import {
   useStockProducts,
   type AdjustStockInput,
 } from "../api";
-import { countStock, groupStock, rowButtonId, variantTitle } from "../labels";
+import {
+  countStock,
+  groupStock,
+  offSaleReason,
+  rowButtonId,
+  variantTitle,
+} from "../labels";
 import StockHistory from "./stock-history";
 import StockList, { type StockDone } from "./stock-list";
 
@@ -103,9 +110,10 @@ export default function StockView() {
     setErrorMessage(null);
     setDone(null);
     adjust.mutate(input, {
-      onSuccess: (level) => {
+      onSuccess: ({ level, refreshed }) => {
         const name =
           product && variant ? variantTitle(product, variant) : "barang ini";
+        const saved = `Tersimpan. Stok ${name} sekarang ${level.stock}.`;
 
         setOpenId(null);
         setDone({
@@ -113,7 +121,9 @@ export default function StockView() {
           text:
             level.stock === variant?.stock
               ? `Stok ${name} tidak berubah, tetap ${level.stock}.`
-              : `Tersimpan. Stok ${name} sekarang ${level.stock}.`,
+              : product && variant && !offSaleReason(product, variant)
+                ? `${saved} ${siteNote(refreshed)}`
+                : saved,
         });
         document.getElementById(rowButtonId(level.variant_id))?.focus();
       },

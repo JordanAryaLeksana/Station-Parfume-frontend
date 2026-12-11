@@ -5,7 +5,8 @@ import { apiClient, getHttpErrorDetails } from "@/lib/axios";
 import type { Session, User } from "./api";
 
 // Server only: used by src/app/api/auth/[action]/route.ts,
-// src/app/api/catalog/refresh/route.ts and src/proxy.ts.
+// src/app/api/catalog/refresh/route.ts, src/app/lupa-password/page.tsx and
+// src/proxy.ts.
 
 // Session Cookie
 // Holds both tokens and a snapshot of the user. It is httpOnly, so JavaScript
@@ -84,6 +85,12 @@ async function clearSession() {
 //                       -> { message, data: token pair }, old token is consumed
 //   POST /auth/logout   Authorization: Bearer <access token>, { refresh_token }
 //                       -> 204
+//   GET  /auth/forgot-password
+//                       -> { message, data: { enabled } }
+//   POST /auth/forgot-password { email }
+//                       -> { message, data: null }, the same for any email
+//   POST /auth/reset-password { token, password }
+//                       -> { message, data: null }, 410 for a spent link
 //
 // The access token is a JWT carrying { sub, email, role, exp }.
 type Envelope<T> = {
@@ -200,6 +207,31 @@ async function backendRegister(input: {
   });
 }
 
+async function backendPasswordResetStatus(): Promise<boolean> {
+  const { data } = await apiClient.get<Envelope<{ enabled: boolean }>>(
+    "/auth/forgot-password",
+  );
+
+  return data.data.enabled;
+}
+
+async function backendForgotPassword(email: string) {
+  await apiClient.post(
+    "/auth/forgot-password",
+    { email },
+    { headers: await forwardedHeaders() },
+  );
+}
+
+async function backendResetPassword(input: {
+  token: string;
+  password: string;
+}) {
+  await apiClient.post("/auth/reset-password", input, {
+    headers: await forwardedHeaders(),
+  });
+}
+
 // Session Actions
 export async function login(input: { email: string; password: string }) {
   return startSession(await backendLogin(input));
@@ -213,6 +245,21 @@ export async function register(input: {
   await backendRegister(input);
 
   return login({ email: input.email, password: input.password });
+}
+
+export async function passwordResetByEmail(): Promise<boolean> {
+  return backendPasswordResetStatus().catch(() => false);
+}
+
+export async function requestPasswordReset(email: string) {
+  await backendForgotPassword(email);
+}
+
+export async function resetPassword(input: {
+  token: string;
+  password: string;
+}) {
+  await backendResetPassword(input);
 }
 
 // Used after an OAuth login, where the browser arrives holding a refresh token.

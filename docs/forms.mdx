@@ -107,6 +107,28 @@ return (
 
 Call `reset()` when the request succeeds. Next.js keeps visited pages and their input values in memory, so a password left in the form would still be there after the user moves on. `src/features/auth/login-form.tsx` does this.
 
+## Forms in the first HTML of a page
+
+The sign-in and sign-up forms are part of the HTML the server sends, so a visitor can fill them in before React has attached `onSubmit`. The browser would then send the form by itself, and a form without a `method` is sent as a GET with every field in the address, the password included.
+
+Two things prevent that:
+
+```tsx
+const hydrated = useHydrated();
+
+<form noValidate method="post" onSubmit={handleSubmit(...)}>
+  <Button
+    type="submit"
+    disabled={!hydrated || login.isPending}
+    className={hydrated ? undefined : "disabled:opacity-100"}
+  >
+```
+
+- `useHydrated` (`src/lib/use-hydrated.ts`) is `false` in the server's HTML and while the page hydrates, and `true` from then on. While the submit button is switched off, neither a click nor Enter sends the form, and what was typed stays in the fields. `disabled:opacity-100` keeps the button's look, so nothing flashes when the page becomes ready.
+- `method="post"` is the safety net: if the browser ever does send the form by itself, the fields travel in the body and never in the address.
+
+A form that opens after a click, or after the session has loaded (the staff forms, the checkout), is only ever rendered in the browser and needs neither.
+
 ## A full form in the code
 
 `src/features/auth/login-form.tsx` is a complete form. It takes its schema from `api.ts` next to it, and shows the fields and the error from the backend.

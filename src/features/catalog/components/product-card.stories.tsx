@@ -83,6 +83,20 @@ export const NoPhoto: Story = {
   },
 };
 
+export const NewPerfume: Story = {
+  args: {
+    product: {
+      ...kasturiKijang,
+      id: 298,
+      name: "Melati Putih",
+      slug: "melati-putih",
+      note_primary: "floral",
+      note_secondary: "fresh",
+      scents: ["Melati Putih"],
+    },
+  },
+};
+
 /** The longest name in the catalog. */
 export const LongName: Story = { args: { product: alRehab } };
 

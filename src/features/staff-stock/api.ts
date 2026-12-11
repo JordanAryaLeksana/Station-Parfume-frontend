@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import { useSession } from "@/features/auth/api";
 import { isManager } from "@/features/auth/roles";
+import { refreshCatalog } from "@/features/catalog/api";
 import type { Envelope } from "@/features/catalog/types";
 import { apiClient, getHttpErrorDetails } from "@/lib/axios";
 import type { MutationConfig, QueryConfig } from "@/lib/query-client";
@@ -121,9 +122,14 @@ const ADJUSTMENT = {
   count: { mode: "set", sign: 1, reason: "opname" },
 } as const;
 
+export type StockSaved = {
+  level: StockLevel;
+  refreshed: boolean;
+};
+
 export async function adjustStock(
   input: AdjustStockInput,
-): Promise<StockLevel> {
+): Promise<StockSaved> {
   const { mode, sign, reason } = ADJUSTMENT[input.kind];
   const { data } = await apiClient.post<Envelope<StockLevel[]>>(
     "/admin/inventory/adjustments",
@@ -140,7 +146,7 @@ export async function adjustStock(
     },
   );
 
-  return data.data[0];
+  return { level: data.data[0], refreshed: await refreshCatalog() };
 }
 
 type UseAdjustStockOptions = {
@@ -155,7 +161,7 @@ export function useAdjustStock({ mutationConfig }: UseAdjustStockOptions = {}) {
     ...restConfig,
     mutationFn: adjustStock,
     onSuccess: async (...args) => {
-      const [level] = args;
+      const [{ level }] = args;
       queryClient.setQueryData(
         getStockProductsQueryOptions().queryKey,
         (products) =>

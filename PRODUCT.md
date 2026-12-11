@@ -40,7 +40,7 @@ Success means:
 - **Blended after the order is placed.** Nothing comes from old stock in a warehouse.
 - **Transparent per-ml pricing.** Price = rate per ml × size + bottle Rp5.000,00. Prices start at Rp35.000,00.
 - **Free choice.** The buyer picks the size and the blend: murni (bibit) or campur (parfum).
-- **"Inspired by", said openly (an experiment since 7 Dec 2026).** Many scents are inspired by famous perfumes (the `inspired_by` column in the backend). The owner is testing the old product names, which carry the other perfume's name, in production, because buyers know and trust those names.
+- **"Inspired by", said openly (since 7 Dec 2026, kept for good since 10 Dec 2026).** Many scents are inspired by famous perfumes (the `inspired_by` column in the backend), and the website says which. The owner is still testing the old product names, which carry the other perfume's name, in production, because buyers know and trust those names.
   - A perfume with `inspired_by` shows "Inspired by …" on its photo (card and product page), in its "Tentang wangi ini" rows, and in its search-engine description. The search on /koleksi matches it too.
   - "Inspired by" stands on its own. Decided on 7 Dec 2026: the site does not use the words "bukan parfum asli", and a product page adds no disclaimer. The FAQ says what the label means in positive words (the scent it refers to, blended by the shop, in the shop's bottle), and the terms add that the shop is not affiliated with the brand.
   - If the test causes problems, the catalog goes back to the brand-free names of 27 Nov 2026 and this rule returns to "never shown" (see Brand Commitments). How to go back is in the backend's `seed/README.md`.
@@ -61,8 +61,23 @@ Success means:
 - **Staff pages.** The shop uses two staff roles, owner and admin. They do the same work; only the owner manages admin accounts. (The backend also knows `warehouse` and `cs`; the website never offers them.)
   - `/admin/pesanan` ("Pesanan masuk") is where they handle orders from a phone.
   - `/admin/stok` ("Stok") is where they record the stock of the general products: goods in, goods out, or a recount, each kept in a history with who did it. Perfume has no stock number, because it is blended after the order.
-  - `/admin/produk` ("Produk") is where they mark a perfume whose oil (bibit) has run out and set the rates per ml, for one perfume or for many at once. A perfume whose oil has run out stays on the website marked "Stok habis" and cannot be bought, so buyers still find it and can ask over WhatsApp (decided with the owner, 8 Dec 2026).
-  - Special prices, bottle prices, product texts and accounts are still managed through the backend until their admin pages exist.
+  - `/admin/produk` ("Produk") has two parts.
+    - "Parfum" is where they add a new perfume, mark a perfume whose oil (bibit) has run out, set the rates per ml for one perfume or for many at once, give one size of one perfume a special price, set the bottle price of each size, change what the website says about a perfume (its name, description, "Inspired by", its two aroma families, who it is for and the moments it suits), and delete a perfume the shop no longer sells.
+    - "Barang jadi" (`/admin/produk/barang`) is where they add a general product with one price and the stock the shop has, change the name of a general product, the price of each of its choices, and whether a choice is sold on the website. From the panel of a product they add a choice to it (a new scent of a car perfume, for example), with its price and the stock the shop has; a product sold as one thing gets a name for its existing choice at the same time. A product the shop no longer sells is deleted there too.
+    - Deleting works for every product, the ones from the CSV files included (decided 10 Dec 2026). The product leaves the website and the staff pages at once; orders, payments and stock history that mention it stay intact. Seeding the backend again does not bring it back, even while its row is still in the CSV file, and the seeder says so. There is no button to restore it; its name stays taken, so a new product needs another name.
+    - A new name never changes the address of a product page. The poster of a perfume keeps the old name until the posters are made again.
+    - A product added on these pages is on the website at once, unless staff save the perfume hidden or leave "Dijual di website" unticked for the item. A perfume added there can be hidden and shown again from its row; a perfume from the CSV files cannot.
+    - Photos stay in this repository (decided 8 Dec 2026). Until a poster with its name is made and the site is deployed again, a new perfume shows the photo of the Station Parfume bottles without a name. A new general product shows the name of its category until its photo is added.
+  - A perfume whose oil has run out stays on the website marked "Stok habis" and cannot be bought, so buyers still find it and can ask over WhatsApp (decided with the owner, 8 Dec 2026).
+  - The admin pages own the prices. Once a rate, a bottle price, a special price or the price of a general product exists, seeding the backend again from its CSV files never overwrites it; the CSV files only fill prices that are still empty. A draft perfume from the CSV files is still published through those files, not from the admin page (both decided 9 Dec 2026).
+  - The admin pages win over the CSV files for texts too (decided 9 Dec 2026). A product whose name or other texts were changed on the admin page keeps them when the backend is seeded again; a product nobody changed there keeps following the CSV files. The seeder names the products it left alone, and its `-timpa-teks` flag puts the CSV texts back, which going back from the old-names experiment needs.
+  - A product added on the admin page belongs to the admin page (built 9 Dec 2026; see "Not decided yet"). Seeding the backend again does not archive it and does not touch its texts or prices. Once its code is written into the CSV file, the file takes it over: from then on the file decides whether it is shown, and the page no longer offers to hide it. Making its poster needs that row, because the poster script reads the names from the CSV file.
+  - `/admin/akun` ("Akun") has two parts.
+    - "Pembeli", for owner and admin, is where they find a buyer by name or email, make a new password for a buyer who forgot theirs, and delete an account when its owner asks for it.
+    - "Staf" (`/admin/akun/staf`), for the owner only, is where the owner adds an admin, makes a new password for one, or deletes one. The owner's own account is not changed there.
+    - A new password is typed by staff and passed on to the account's owner, over WhatsApp for a buyer. It ends every session of that account. A buyer who forgot the password can also make a new one alone, with "Lupa kata sandi" (`/lupa-password`, built 10 Dec 2026): the backend emails a link that works once, for 30 minutes. That needs an email account for the backend to send from (its `SMTP_*` settings, not set yet); until then the page sends the buyer to the shop's WhatsApp, and staff make the password as above. Staff accounts and accounts that sign in with Google get no link. There is still no way to change the password from `/akun`.
+    - Deleting a buyer's account closes it and erases its data (decided 9 Dec 2026). The account can no longer sign in, and its name, email, phone number and picture are erased for good, with the bag. The orders and payments stay as the shop's records, with the recipient and the address they were sent to. It cannot be undone. The same email can register again as a new account, without the old orders.
+    - Deleting an admin only closes the account: it can no longer sign in, and the records of what it did stay.
 - **Info and legal pages (drafts, 7 Dec 2026).** `/tentang`, `/kontak`, `/faq`, `/pengiriman`, `/pengembalian`, `/syarat-ketentuan` and `/kebijakan-privasi` exist and describe what the website does today. The owner has not reviewed them yet. The rules they state:
   - **Cancelling.** The buyer can cancel only while the order is unpaid. After payment only the shop can cancel, and only while the perfume has not been blended.
   - **Blended perfume.** No exchange or return for a change of mind or a scent that doesn't suit the buyer, because every bottle is blended for one order.
@@ -101,12 +116,11 @@ Success means:
 
 **Not decided yet (must be settled before launch)**
 
-- The naming scheme. An audit on 25 Nov 2026 found 64 of 97 names with another brand's, perfume's, or celebrity's name (misspellings included). They were renamed on 27 Nov 2026, and the old names came back on 7 Dec 2026 as an experiment; the owner decides after the test which scheme stays.
+- The naming scheme. An audit on 25 Nov 2026 found 64 of 97 names with another brand's, perfume's, or celebrity's name (misspellings included). They were renamed on 27 Nov 2026, and the old names came back on 7 Dec 2026 as an experiment; the owner decides after the test which scheme stays. "Inspired by" stays either way (decided 10 Dec 2026).
 - The "Inspired by" texts. They are drafts made from the blender's research notes (the `inspired_by` column of the backend's `seed/wangian.csv`), and the owner has not checked them yet.
-- Photos of the perfumes a scent refers to. The 21 files in `public/products/inspired` are cut from the "Inspired" corner of the owner's posters and cover 27 perfumes. A perfume gets one only when the bottle in the poster is the perfume its text names, or when its text names the brand only. The other perfumes with a text show the text alone until the shop supplies a photo it may publish; on 7 Dec 2026 the owner's side said these can come from the shop's own Shopee listings.
+- Photos of the perfumes a scent refers to. The 22 files in `public/products/inspired` are cut from the "Inspired" corner of the owner's posters and cover 28 perfumes. A perfume gets one only when the bottle in the poster is the perfume its text names, or when its text names the brand only (decided 10 Dec 2026): a poster's one bottle is not given to the other perfumes of its group, and the bottles of the five perfumes whose text names a brand only were confirmed. Angelina Jolie follows its poster since the same day, with the text "Angelina Jolie" and the poster's bottle. The other perfumes with a text show the text alone until the shop supplies a photo it may publish; on 7 Dec 2026 the owner's side said these can come from the shop's own Shopee listings.
 - Better photos of the general products (bottles, souvenirs, car perfume). Since 7 Dec 2026 all sixteen show the cover photo of their Shopee listing (`public/products/general`), as the owner decided. These are small phone photos (420 to 640px before enlarging), so they look soft on the product page.
 - Scent descriptions. All 84 perfumes have an empty description, so the page falls back to the aroma family texts. Without brand names, buyers recognise a scent by its character, so each perfume needs a short description from the blender (what it smells like, the main ingredients, when to wear it). The seed CSV has no description column yet.
-- Whether `inspired_by` stays in the backend's public responses after the experiment.
 - The owner's own poster files still read "STATION PERFUME" (the old spelling) and need updating. The website no longer shows that title: since 7 Dec 2026 its photos are made without it, and each perfume's poster carries "Station Parfume" under the perfume's name. The bottle stickers in the photos still show the old spelling.
 - A new bottle label (proposal) or the current pink sticker.
 - Contact details: WhatsApp number, email, opening hours.
@@ -116,9 +130,11 @@ Success means:
 - The owner's review of the info and legal pages (see Operating Context). Open points in those drafts:
   - How soon after delivery a damaged or wrong parcel has to be reported. The pages say "secepatnya", with no number of days.
   - Whether the shop wants the under-18 clause, the product safety notes, and the "hukum Republik Indonesia" clause in the terms as written.
-  - Deleting an account on request. The privacy page promises it, but the backend can only deactivate a user, and the website has no button for it; for now it is a request over WhatsApp.
+  - Deleting an account on request. The privacy page promises it. Since 9 Dec 2026 staff do it from `/admin/akun` when the buyer asks over WhatsApp; the buyer has no button of their own yet.
   - The business identity to show (the owner's or the business's legal name, address, email). The pages show only "Station Parfume, Karawang, Jawa Barat" and the WhatsApp number.
 - The public address of the website (the domain), needed for `NEXT_PUBLIC_SITE_URL`.
+- Whether a product added on the admin page stays outside the CSV files until its code is written there, as built on 9 Dec 2026. The other choice is that every new product still starts in the CSV files and the admin page adds nothing.
+- The email account that sends the "Lupa kata sandi" links: an SMTP provider and a sending address on the shop's domain (the backend's `SMTP_*` settings). Until it is set, buyers who forgot their password ask on WhatsApp.
 
 ## Brand Commitments
 
@@ -128,9 +144,9 @@ Success means:
 - **Logo.** The official logo is the owner's (`src/assets/brand/logo-original.webp`): a black sprig, the text "STATION / PAR / FUME" with "EST 2010", a thin circle, "PURE NATURE", and a pink brush stroke. Don't redraw it or swap in another font; the website uses versions cut from this file (see DESIGN.md).
 - **Voice.** Warm and polite, and addresses the buyer as "kamu". Explains blending terms simply.
 - **Visual direction.** The owner chose it through prototype v5, then approved a light and a dark mode (Gading and Noir) on 2026-11-18 (see DESIGN.md).
-- **Other brands (relaxed for an experiment, 7 Dec 2026).** The standing rule: never show another perfume brand (name, logo, or bottle) on the website. During the experiment the owner allows two exceptions, for buyer trust:
-  - the old product names;
-  - "Inspired by" with the name of the perfume a scent refers to and, where there is one, a small photo of it.
+- **Other brands (relaxed since 7 Dec 2026).** The standing rule: never show another perfume brand (name, logo, or bottle) on the website. The owner allows two exceptions, for buyer trust:
+  - the old product names, as an experiment since 7 Dec 2026;
+  - "Inspired by" with the name of the perfume a scent refers to and, where there is one, a small photo of it, for good since 10 Dec 2026.
 
   The rest of the rule still holds: no other brand's logo as decoration, no copied look or copy, and never a claim that a product is the original.
 
@@ -139,7 +155,7 @@ Success means:
 - **Owner's product posters.** Stored in `~/Documents/gambar-parfum`, outside this repo.
   - All posters use one bottle composition; only the background color and the product name change.
   - Since 7 Dec 2026 the website shows one poster per perfume (`public/products/poster`): the photo of the perfume's old group, with the perfume's own name set above the bottles. `scripts/product-photos/make.py` composes them from the owner's photos. No new photograph was taken, so the perfumes of one group show the same bottles under different names.
-  - Some posters contain another brand's text or bottle and must not be used as they are. During the experiment of 7 Dec 2026, the bottle in a poster's "Inspired by" corner is the source of the photos in `public/products/inspired`.
+  - Some posters contain another brand's text or bottle and must not be used as they are. Since 7 Dec 2026, the bottle in a poster's "Inspired by" corner is the source of the photos in `public/products/inspired`.
   - The 4 new Exclusive photos are not in that folder yet.
 - **Logo.** The original file is `src/assets/brand/logo-original.webp`, with light and dark versions in the same folder.
 - **Catalog data.** `seed/wangian.csv` in the backend repo.
@@ -154,7 +170,7 @@ Success means:
 ## Product Principles
 
 1. **Buyers can always work out the price.** Show the per-ml formula and the nota racik, with no hidden costs. Shipping is explained separately.
-2. **Honest product.** Only true photos, names, and claims. Another brand is named only as "Inspired by" (the experiment of 7 Dec 2026), never in a way that suggests the product is the original.
+2. **Honest product.** Only true photos, names, and claims. Another brand is named only as "Inspired by" (for good since 10 Dec 2026) and in the old product names of the experiment, never in a way that suggests the product is the original.
 3. **Blending is the story.** Every page reinforces that the perfume is blended after the order is placed.
 4. **Quick from a phone.** WhatsApp is always one tap away.
 5. **Plain Indonesian**, easy for a first-time online shopper to understand.

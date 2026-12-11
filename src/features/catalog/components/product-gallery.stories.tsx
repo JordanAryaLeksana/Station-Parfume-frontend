@@ -89,6 +89,17 @@ export const InspiredByTextOnly: Story = {
   },
 };
 
+export const NewPerfume: Story = {
+  args: {
+    photos: galleryPhotos({
+      ...kasturiKijangDetail,
+      name: "Melati Putih",
+      slug: "melati-putih",
+    }),
+    fallback: "Parfum & Wewangian",
+  },
+};
+
 /** A general product: one photo of its own (`public/products/general`), so
  * no thumbnails. */
 export const GeneralProduct: Story = {

@@ -134,6 +134,12 @@ export const staffForCs = staff(shippedCodOrder, {
   events: [created, paid, processed, shipped],
 });
 
+export const staffBuyerDeleted = staff(shippedCodOrder, {
+  actions: ["update_shipping", "return", "complete", "refund"],
+  events: [created, paid, processed, shipped],
+  buyer: { id: 2, name: "Akun dihapus", email: "" },
+});
+
 export const staffDuplicatePayment = staff(paidOrder, {
   actions: ["process", "ship", "to_pickup", "refund"],
   payments: [

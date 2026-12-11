@@ -6,15 +6,23 @@ import {
   greenteaRow,
   kasturiDetail,
   kasturiRow,
+  kasturiSpecialDetail,
   lavenderDetail,
   lavenderRow,
+  melatiDetail,
+  melatiHiddenRow,
+  melatiRow,
   staffPerfumeRows,
 } from "./product-fixtures";
 import ProductList from "./product-list";
 
 const panelActions = {
   onAvailability: () => {},
+  onShown: () => {},
   onRates: () => {},
+  onSpecialPrices: () => {},
+  onTexts: () => {},
+  onRemove: () => {},
   onClose: () => {},
 };
 
@@ -26,7 +34,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The body of /admin/produk: one row per perfume under thin rules, with its two rates per ml as a caption and Bibit habis in gold when its oil has run out. A second caption says why a perfume is not on the website (hidden, a draft, or no rates yet). A row is a button: it opens the perfume's panel in place, where the oil is marked as run out or back, and the two rates are edited with the price of every size shown as it will be on the website. After saving, the panel closes and the row says what was saved. In selection mode (Ubah tarif banyak sekaligus) a row is a checkbox instead, and a bar that stays at the bottom counts the ticked perfumes.",
+          "The body of /admin/produk: one row per perfume under thin rules, with its two rates per ml as a caption and Bibit habis in gold when its oil has run out. A second caption says why a perfume is not on the website (hidden, a draft, or no rates yet). A row is a button: it opens the perfume's panel in place, where the oil is marked as run out or back, and the two rates are edited with the price of every size shown as it will be on the website. Under the rates, Atur harga khusus swaps the rate form for the special price form of that perfume, and Ubah keterangan swaps it for the form with its name, description and facts. After saving, the panel closes and the row says what was saved. In selection mode (Ubah tarif banyak sekaligus) a row is a checkbox instead, and a bar that stays at the bottom counts the ticked perfumes.",
       },
     },
   },
@@ -57,6 +65,27 @@ export const RowOpen: Story = {
     panel: (
       <PerfumePanel row={kasturiRow} detail={kasturiDetail} {...panelActions} />
     ),
+  },
+};
+
+export const RowOpenSpecialPrice: Story = {
+  args: {
+    openId: kasturiRow.scent.id,
+    panel: (
+      <PerfumePanel
+        row={kasturiRow}
+        detail={kasturiSpecialDetail}
+        {...panelActions}
+      />
+    ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A perfume with a special price on one size. The price table marks that size, and the line above Atur harga khusus names it.",
+      },
+    },
   },
 };
 
@@ -97,6 +126,47 @@ export const RowOpenDraft: Story = {
       description: {
         story:
           "A perfume that is still a draft and has no rates yet. The panel says so instead of saying it can be bought, and every price reads belum ada harga.",
+      },
+    },
+  },
+};
+
+export const RowOpenAddedHere: Story = {
+  args: {
+    openId: melatiRow.scent.id,
+    panel: (
+      <PerfumePanel row={melatiRow} detail={melatiDetail} {...panelActions} />
+    ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A perfume that was added on this page instead of through the catalog file. Only such a perfume has Tampil di website, with a button that hides it from the website. The caption at the end says that its poster has not been made yet.",
+      },
+    },
+  },
+};
+
+export const RowOpenHidden: Story = {
+  args: {
+    rows: staffPerfumeRows.map((row) =>
+      row.scent.id === melatiRow.scent.id ? melatiHiddenRow : row,
+    ),
+    openId: melatiHiddenRow.scent.id,
+    panel: (
+      <PerfumePanel
+        row={melatiHiddenRow}
+        detail={melatiDetail}
+        {...panelActions}
+      />
+    ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The same perfume while it is hidden. The row says Disembunyikan dari website, and the button shows it again.",
       },
     },
   },

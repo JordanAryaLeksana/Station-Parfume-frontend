@@ -66,7 +66,7 @@ export const Saved: Story = {
   args: {
     done: {
       variantId: 4,
-      text: "Tersimpan. Stok PARFUM MOBIL, Jeruk sekarang 12.",
+      text: "Tersimpan. Stok PARFUM MOBIL, Jeruk sekarang 12. Website sudah mengikuti.",
     },
   },
 };

@@ -330,14 +330,15 @@ The filters on /koleksi (`src/features/catalog/components/`), shaped after the s
     - One ink per poster: a dark ink multiplied onto a light wall (olive, tan, pink), so the wall's colour and light show through, and cream on the blue wall. No gold: it turns muddy on these walls.
     - The lettering is centred 122px from the top and ends above the bottles, so it never meets the "Inspired by" plate at the bottom left.
     - On a card the small line is too small to read and works as a fine rule under the name. It reads on the product page and in a link preview.
-  - **"Inspired by" plate** (the experiment of 7 Dec 2026, only for a perfume with `inspired_by`): a Night Ink plate at the bottom left of the photo, as wide as its content, like the corner of the owner's posters.
+  - **"Inspired by" plate** (since 7 Dec 2026, only for a perfume with `inspired_by`): a Night Ink plate at the bottom left of the photo, as wide as its content, like the corner of the owner's posters.
     - "Inspired by" in Lamp Gold, then the name in cream, in caption text: 13px, or 11px when the photo is narrower than 200px (a container query). At most three lines.
     - When `public/products/inspired` has a photo of that perfume (`getInspiredPhoto`), the plate shows its bottle too:
       - from 200px the photo stands at the left of the plate, 48px wide and as tall as the plate (72px at least), with "Inspired by" on its own line above the name (four lines at most);
       - below 200px it stands on top of the text instead, 32px wide and 2:3 in a thin Night Ink frame, so the name keeps the full width of the photo.
     - It sits above both photos, so it stays when the photo cross-fades on hover.
   - **General product:** its own photo from `public/products/general`, cut square. It has no close-up.
-  - **No photo yet:** the photo is replaced by a cream tile with the category name in italic over a measuring-tick ruler.
+  - **Perfume without a poster of its own** (one added on the admin page, until its poster is made): the photo of the bottles without a name (`<poster>-scene.jpg` of the poster named by `STAND_IN_POSTER`), with the same close-up on hover.
+  - **No photo yet** (a general product): the photo is replaced by a cream tile with the category name in italic over a measuring-tick ruler.
   - **Hover and keyboard focus:** the photo cross-fades to the close-up of the bottles (a perfume only), the mat lifts, and the name turns gold. Keyboard focus also draws a ring around the whole card.
   - **No add-to-bag button:** a perfume needs its scent, size, and blend chosen first, so the whole card links to the product page.
 - **Shadow strategy:** see Elevation & Depth.
@@ -350,12 +351,12 @@ The page of one product (`src/app/produk/[slug]/page.tsx`, parts in `src/feature
 - **Breadcrumb** (caption): Koleksi / the main aroma family (or "Mobil & souvenir") / the product name, which truncates.
 - **Gallery** (`product-gallery.tsx`):
   - The photo matted like on the card (white in Gading, cream in Noir, a deeper bottom margin).
-  - Up to three photos: the perfume's poster (the bottles under its name), the close-up of the bottles, and the ingredient photo of the main aroma (or the second when the main has none). The atelier photo is left out, because it repeats the posters. The poster's `alt` starts with "Poster" and the perfume's name.
+  - Up to three photos: the perfume's poster (the bottles under its name), the close-up of the bottles, and the ingredient photo of the main aroma (or the second when the main has none). The atelier photo is left out, because it repeats the posters. The poster's `alt` starts with "Poster" and the perfume's name. A perfume without a poster of its own shows the bottles without a name first, with the `alt` "Botol-botol Station Parfume di atas nampan kayu".
   - A general product has one photo, its own from `public/products/general`, so no thumbnails. Its `alt` is "Foto" and the product name.
   - Thumbnails sit in a column on the left from 980px and in a row of four below the photo on phones. They are buttons with `aria-pressed` and a name such as "Foto 2 dari 3: Close-up botol".
   - With a mouse, hovering the photo zooms it about 1.9× and follows the pointer. There is no zoom on touch.
   - No photo yet: the cream tile with the name in italic over a measuring-tick ruler, like the card.
-  - **"Inspired by" plate** (the experiment of 7 Dec 2026): the card's plate, larger. "Inspired by" in Lamp Gold above the name in semibold cream (caption, 15px from 980px). When `public/products/inspired` has a photo of that perfume (`getInspiredPhoto`), it stands at the left of the plate, 56px wide (72px from 980px) and 2:3. The plate fades out while the photo is zoomed.
+  - **"Inspired by" plate** (since 7 Dec 2026): the card's plate, larger. "Inspired by" in Lamp Gold above the name in semibold cream (caption, 15px from 980px). When `public/products/inspired` has a photo of that perfume (`getInspiredPhoto`), it stands at the left of the plate, 56px wide (72px from 980px) and 2:3. The plate fades out while the photo is zoomed.
 - **Name** (headline, `h1`), then one row: "Exclusive" (accent, 15px, with the Aged Gold diamond), "No. 162" (label, gold) and the aroma families (label, muted).
 - **Buy panel, perfume** (`product-purchase.tsx`):
   - **Price** (`price-lg`, gold, announced politely when it changes) and under it the formula in caption: "Rp2.000,00 per ml × 30 ml + botol Rp5.000,00".
@@ -440,7 +441,11 @@ Top to bottom:
   - The total sits in a card with a thin border: "Total (n barang)" in label text and the amount in price text, a caption about shipping, and the payment button, a link to `/checkout`. From 980px it is a 22rem column on the right, sticky 112px from the top; on phones it follows the list.
   - States in muted body text, each with its way out as an underlined link: "Memuat tas…", "Masuk dulu untuk melihat tas kamu. Masuk", "Tas gagal dimuat. Coba lagi", "Tas kamu masih kosong. Lihat koleksi".
 - **Account page** (`/akun`, `account-view.tsx`): a card with a thin border, at most 36rem wide: the name in title, the email in caption, then rows under thin rules ("Tas belanja" with "n barang" or "Kosong", "Pesanan saya" with the number of orders, "Pesanan masuk" for staff with how many wait, and "Lihat koleksi"), each with an arrow that turns gold on hover, and "Keluar" as the ghost button.
-- **Sign in and sign up** (`/login`, `/daftar`): the title in headline and one line of body text, then the form in a 28rem column straight on the page (no card), with 48px fields, the primary button and the ghost "Lanjut dengan Google" button (both 54px, full width) around an "atau" rule. Errors are a Danger line under the form in plain words ("Email atau kata sandi salah."). Under the form, one line leads to the other page and keeps `next`, `add` and `qty`.
+- **Sign in and sign up** (`/login`, `/daftar`): the title in headline and one line of body text, then the form in a 28rem column straight on the page (no card), with 48px fields, the primary button and the ghost "Lanjut dengan Google" button (both 54px, full width) around an "atau" rule. Errors are a Danger line under the form in plain words ("Email atau kata sandi salah."). The primary button looks ready from the first paint but only reacts once the page has hydrated, so the browser never sends the form by itself. Under the form, one line leads to the other page and keeps `next`, `add` and `qty`. On the sign-in form, a small underlined link "Lupa kata sandi?" sits between the password field and the primary button.
+- **Lupa kata sandi** (`/lupa-password`) and **Kata sandi baru** (`/atur-password`): the same frame as signing in, the title, one line of body text and the 28rem column. Lupa kata sandi ends with one line back to Masuk.
+  - While the backend sends email, Lupa kata sandi has one email field and the primary button "Kirim tautan". Once it is sent, a status block takes the place of the form and the focus: the email it went to and how long the link works, a muted line (spam folder, the 2-minute wait, staff ask the owner), and the line button "Kirim lagi", which brings the form back with the focus in the email field.
+  - While it does not, the line of body text says that the team makes the password over WhatsApp, and the primary button "Minta lewat WhatsApp" opens WhatsApp in a new tab with a message ready. Without a WhatsApp number it is a link to Kontak. When the backend answers 503 after the form was sent, the same block appears under a Danger line and takes the focus.
+  - Kata sandi baru has one password field with "Minimal 8 karakter." under it, and "Simpan kata sandi". A link that is spent or incomplete shows one line and the line button "Minta tautan baru" instead of the form. After saving, a status block says that every device was signed out, with the primary button "Masuk".
 
 ### Checkout and Orders
 
@@ -468,7 +473,8 @@ An Operate surface for the owner's phone: familiar controls, the sans for all da
   - WhatsApp links with the message prefilled: "Kirim resi via WA", "Kabari siap diambil via WA", "Chat pembeli".
   - Then Pengiriman with Salin alamat, the items, each payment attempt in a thin-bordered box, and Riwayat with the time, the event and who did it.
 - **Copy button** (`components/shared/copy-button.tsx`): a small line button that reads "Tersalin" for 2 seconds and asks to copy by hand when the browser refuses.
-- **Form box** (`components/shared/form-box.tsx`): the box every staff form opens in, shared by the order actions, the stock form and the rate forms of the product page. A thin border on the card surface with 20px padding, the title in body semibold, one muted caption line that says what saving does, then the form. `FormButtons` is its closing row: the 54px submit button (it reads "Menyimpan…" while saving) and a ghost "Tutup"; stacked on phones, side by side from 560px.
+- **Page tabs** (`components/shared/page-tabs.tsx`): the parts of one staff area as links under the page title, in the style of the status tabs above (sentence case, 2px primary underline), without counts. Each tab is a page of its own, so the address says where you are. The product area and the account area use it.
+- **Form box** (`components/shared/form-box.tsx`): the box every staff form opens in, shared by the order actions, the stock form and the forms of the product and account pages. A thin border on the card surface with 20px padding, the title in body semibold, one muted caption line that says what saving does, then the form. `FormButtons` is its closing row: the 54px submit button (it reads "Menyimpan…" while saving) and a ghost "Tutup"; stacked on phones, side by side from 560px.
 
 ### Staff Menu and Stock (Stok)
 
@@ -483,32 +489,122 @@ The same Operate rules as the staff orders: the sans for all data, rows under th
   - **List** (`stock-list.tsx`): the column titles "Barang" and "Stok di toko" in muted label text, then one block per product under a full-width rule. A product with one unnamed choice is a single row with its name in body semibold. A product with several choices has its name as a heading with "n pilihan" in caption, and one row per choice, inset 16px so its rules are shorter than the product's.
   - **Row:** a button that opens and closes. The name, then the number on the shelf in price text, or "Habis" in gold label text when it is 0, then a chevron that turns when open. A muted caption under the name says how much is held by unpaid orders and how much can still be bought, or why the item is not sold on the website (draft, no price, switched off).
   - **Form** (`stock-adjust-form.tsx`): opens in the form box under the row, with the cursor already in the quantity field. Three choice boxes in one row ("Barang masuk", "Barang keluar", "Hitung ulang"; their labels take two lines below 560px), one muted line that explains the chosen one, the quantity (160px wide) with a live line under it ("Stok tercatat 12, jadi 17."), an optional one-line note, then "Simpan stok" and "Tutup".
-  - **After saving:** the form closes, focus returns to the row, and a caption with a small gold check under the row says what the stock is now. Under "Hanya yang habis" that row stays in view until the next row is opened.
+  - **After saving:** the form closes, focus returns to the row, and a caption with a small gold check under the row says what the stock is now and, for an item that is sold on the website, whether the website has followed (the same two sentences as on the product page). Under "Hanya yang habis" that row stays in view until the next row is opened.
   - **Riwayat** (`stock-history.tsx`), under the form: the last 20 changes. The time in muted caption (a 10rem column from 560px), what happened in body with the signed amount in price text on the right, then "Stok jadi n", who did it ("oleh kamu" or "oleh staf lain") and the note in muted caption.
   - **States:** loading shows five pulsing bars; a failed load says so with "Coba lagi"; a failed reload turns the totals caption into a Danger line; a search without a result repeats what was searched.
 
 ### Staff Products (Produk)
 
-`/admin/produk` (`features/staff-products`), for owner and admin: every perfume in one column at most 48rem wide, under the same Operate rules as the stock page.
+`/admin/produk` and `/admin/produk/barang` (`features/staff-products`), for owner and admin: the perfumes and the ready-made items, each in one column at most 48rem wide, under the same Operate rules as the stock page.
 
-- **Filter:** a 48px search field that filters while typing, and a "Hanya yang bibitnya habis" checkbox. Under them a caption with the totals ("92 parfum · 2 bibit habis") and "Muat ulang". Changing either closes an open row.
+- **Tabs:** the page tabs, "Parfum" and "Barang jadi". The staff menu keeps "Produk" marked on both.
+- **Filter** (Parfum): a 48px search field that filters while typing, and a "Hanya yang bibitnya habis" checkbox. Under them a caption with the totals ("92 parfum · 2 bibit habis") and "Muat ulang". Changing either closes an open row.
 - **List** (`product-list.tsx`): one row per perfume under a thin rule.
   - The name in body semibold, with "Exclusive" added for that grade, and "Bibit habis" in gold label text at the end of that line. Beside the name it leaves the caption its full width, so the rates stay on one line on a phone.
   - The two rates in a muted caption ("Campur Rp1.500,00 · Murni Rp3.000,00 per ml", or "Belum ada tarif"), and a second muted caption when the perfume is not on the website: a draft, hidden, or no rates yet.
   - A chevron on the right that turns when open.
 - **Panel** (`perfume-panel.tsx`), opens in place under the row:
   - **Bibit:** the label, one body line that says what the website shows now ("Tersedia. Parfum ini bisa dibeli di website." or "Habis. Parfum ini tetap tampil di website dengan tanda “Stok habis” dan tidak bisa dibeli."), and one 54px line button, "Tandai bibit habis" or "Bibit sudah ada lagi". It saves at once, with no confirmation, because the same button undoes it.
+  - **Tampil di website:** only for a perfume that was added on this page. The label, one body line ("Ya. Pembeli melihat parfum ini di katalog." or "Tidak. Pembeli tidak melihat parfum ini."), and one 54px line button, "Sembunyikan dari website" or "Tampilkan di website". It saves at once, like Bibit. A hidden perfume says "Disembunyikan dari website" in its row.
   - **Tarif per ml:** the form box with two number fields, side by side from 560px, Campur first (the order of the product page), then the price table, "Simpan tarif" and "Tutup". A rate is a whole number of rupiah from 1 to 100.000, and both are required.
+  - **Harga khusus:** under the form box, the label, one body line that says where a special price is used ("Belum ada. Semua ukuran memakai harga normal." or "Dipakai di 30 ml Campur dan 50 ml Murni."), and a 54px line button, "Atur harga khusus". A perfume without a size on sale does not get this block.
+  - **Harga khusus form** (`special-price-form.tsx`): takes the place of the rate form box. One group per bottle size, with the size in label text as its legend, and one number field per blend in two columns, Campur first. A filled field is what a buyer pays for that size; an empty one goes back to the normal price, which stands under each field ("Normal Rp50.000,00"). A special price is a whole number of rupiah from 1 to 100.000.000. "Simpan harga khusus" sends only the sizes that changed; "Tutup" brings the rate form back.
+  - **Nama dan keterangan:** under Harga khusus, the label, one body line with the facts the website shows ("Floral dan Fresh · Unisex · Inspired by …"), and a 54px line button, "Ubah keterangan".
+  - **Keterangan form** (`texts-form.tsx`): takes the place of the rate form box, like the Harga khusus form.
+    - The name, at most 100 characters, with a note that the address of the page does not change and that the poster keeps the old name until it is made again.
+    - The description in a textarea ("Kosongkan untuk memakai keterangan dari dua aromanya."), then Inspired by.
+    - The two aroma families as native selects, side by side from 560px, each option with its Indonesian word ("Floral (bunga)"). They must differ.
+    - "Untuk" as a native select that starts with "Belum diisi", and "Cocok untuk" as checkboxes in two columns, four from 560px.
+    - "Simpan keterangan" sends only the fields that changed; "Tutup" brings the rate form back.
+  - A muted caption at the end of the panel when the perfume has no poster of its own: "Poster dengan nama parfum ini belum dibuat, jadi fotonya di website foto botol Station Parfume."
+  - **Hapus parfum:** the last block, a little further down. The label, one body line that points to the temporary way out ("Sembunyikan dari website" for a perfume added on this page, "Tandai bibit habis" for the others), and a 54px line button, "Hapus parfum".
+  - **The question before deleting** (`remove-question.tsx`) takes the place of that block, in place and without an overlay, like the one on the accounts page.
+    - The question in body semibold repeats the name and says "Ini tidak bisa dibatalkan."
+    - A bulleted list: the perfume disappears from the website and from this page, orders and payments stay, and its name cannot be used for a new perfume.
+    - Then "Ya, hapus parfum ini" (line) and "Tidak jadi" (ghost). Focus moves to the question, not to a button.
+  - The panel is a `<fieldset>`, switched off as a whole while it saves, and its content sits in one element inside it. Chrome (seen in version 154) stops drawing the fields of a `FieldGroup`, which is a size container, when a new direct child of the fieldset appears in the same update as a change inside the group.
 - **Price table** (`price-preview.tsx`): one row per bottle size and one right-aligned column per blend, titled in label text.
   - It shows what a buyer pays and follows the fields as they are typed: a price that will change is in caption semibold with the present price struck through under it, and the title turns from "Harga di website" to "Harga di website setelah disimpan".
   - A size with a special price says "harga khusus" and does not move with the rate. A blend that is not sold in a size shows a dash.
+- **Tambah parfum** (`new-perfume-form.tsx`): the first of three 54px line buttons above the list, stacked on a phone and in one row from 560px. It opens the form box above the list, in place of the buttons.
+  - The name, at most 100 characters, with a note that the address of the page is made from it and does not change when the name is changed later.
+  - "Grade" as two choice boxes, Regular and Exclusive, solid in the primary color when chosen (the choice style of the product page).
+  - The two rates per ml, Campur first, side by side from 560px. Both are required. A muted caption under them names the rates most perfumes of the chosen grade have now ("Kebanyakan parfum Regular memakai Campur Rp1.500,00 · Murni Rp3.000,00 per ml."). Once a rate is typed, the price table shows every default bottle size, with "belum diisi" under a blend that is still empty.
+  - Then the fields of the Keterangan form, from the same code (`perfume-fact-fields.tsx`): the description, Inspired by, the two aroma families, "Untuk" and "Cocok untuk".
+  - A checkbox "Tampilkan di website sekarang", ticked from the start. Its caption says that an unticked perfume is saved first and shown later from its row.
+  - "Tambah parfum" saves; "Tutup" closes the form and returns the focus to the button. When the address made from the name belongs to another product, a Danger line under the name says so and the cursor returns to the name.
+  - After saving, the form closes, the search is emptied, and the new perfume stands in its place in the A to Z list, with the caption under its row and the focus on it.
 - **Ubah tarif banyak sekaligus** (`bulk-rate-form.tsx`): a 54px line button above the list. It turns the rows into checkboxes and opens the form box above them.
   - **Quick picks:** one box per group of perfumes that have the same rates now ("Campur Rp1.500,00 · Murni Rp3.000,00 per ml", "60 parfum"), solid in the primary color when all of its perfumes are ticked. They are buttons with `aria-pressed`.
   - Then the count of ticked perfumes with up to six names and "Hapus semua centang", one optional field per blend ("Kosongkan kalau tidak diubah."), and "Simpan untuk n parfum". Once a rate is typed, the price table shows the sizes every perfume has, with "tidak berubah" under the blend that is left empty.
   - A bar between thin rules stays at the bottom of the screen while the list scrolls. It repeats the count and has "Isi tarif baru", which brings the first rate field back into view with the cursor in it.
   - While saving it counts ("Menyimpan 12 dari 60…"). When some fail, only those stay ticked and a Danger line says how many were saved, which failed and why.
-- **After saving:** the panel closes, focus returns to the row, and a caption with a small gold check under it says what was saved and whether the website has followed ("Website sudah mengikuti.", or "Website mengikuti dalam beberapa menit." when the storefront cache could not be cleared). Under "Hanya yang bibitnya habis" that row stays in view until another row is opened. After a change for many perfumes the caption sits under the "Ubah tarif banyak sekaligus" button, where the focus returns.
+- **Ubah harga botol** (`bottle-price-form.tsx`): the third 54px line button above the list, beside the others from 560px. It opens the form box above the list.
+  - One number field per bottle size, in three columns from 560px, with "Hanya dijual untuk parfum tertentu." under a size that is not one of the default sizes. A bottle price is a whole number of rupiah from 0 to 1.000.000.
+  - Then the price table as an example: the prices of the largest group of perfumes with the same rates, which the note under it names ("Untuk parfum bertarif Campur Rp1.500,00 · Murni Rp3.000,00 per ml, kelompok tarif terbanyak (60 parfum)."). It follows the fields like the table of one perfume.
+  - "Simpan harga botol" saves only the sizes that changed. When one fails, a Danger line says which were saved and which was not, and why.
+- **Barang jadi** (`/admin/produk/barang`, `goods-view.tsx`): the general products that are not archived.
+  - **Filter:** a 48px search field that filters while typing, by the name of an item or of one of its choices. Under it a caption with the total ("16 barang") and "Muat ulang".
+  - **List** (`goods-list.tsx`): one row per item under a thin rule, with a chevron that turns when open.
+    - The name in body semibold.
+    - A muted caption with the price ("Rp5.000,00"), or the number of choices and their price range ("12 pilihan · Rp10.000,00 sampai Rp12.000,00"), or "Belum ada harga".
+    - A second muted caption when the item, or some of its choices, is not on the website: "Tidak dijual di website", "Harga belum diisi, jadi belum dijual di website", or "1 pilihan tidak dijual di website".
+  - **Form** (`goods-form.tsx`), opens in place under the row: the name, then one row per choice.
+    - A choice has a number field labelled with its name ("Lemon, Rp", or "Harga, Rp" for an item without named choices) and a "Dijual di website" checkbox, beside the field from 560px.
+    - A price is a whole number of rupiah from 1 to 100.000.000. A ticked choice needs a price ("Isi harganya dulu supaya bisa dijual."); the message sits under the whole row, so the checkbox stays level with its field.
+    - A caption under the choices points to the Stok page, where the stock of these items is recorded.
+    - "Simpan barang" sends only what changed. When the prices were saved and the name was not, the form stays open and a Danger line says which part was saved.
+  - **Tambah barang** (`new-goods-form.tsx`): one 54px line button above the list. It opens the form box in its place.
+    - The name, at most 255 characters, the category as a native select that starts with "Pilih kategori", then "Harga, Rp" and "Stok awal" side by side from 560px, and a "Dijual di website" checkbox, ticked from the start.
+    - An item that is sold needs a price. The stock is required and may be 0; a caption says it is the number the shop has now and that it is kept in the stock history.
+    - After saving, the form closes, the search is emptied, and the new item is the last row, with the caption under it and the focus on it. The caption says how many are in stock, or that the item shows "Stok habis", or that it is not sold yet.
+  - **Pilihan** (`goods-panel.tsx`): under the form of an open item, the label, one body line and a 54px line button, "Tambah pilihan", like the blocks of a perfume panel.
+    - The line counts the choices and says that a new one comes last ("5 pilihan. Pilihan baru tampil paling akhir di halaman barangnya.").
+    - For an item sold as one thing, with a single choice without a name, it says that adding a choice also names that one.
+  - **Tambah pilihan** (`new-choice-form.tsx`): the form box takes the place of the form of the item. "Tutup" brings that form back, with the focus on the button.
+    - The name of the choice, at most 100 characters, then "Harga, Rp" and "Stok awal" side by side from 560px, and "Dijual di website", ticked from the start. Price and stock follow the rules of Tambah barang.
+    - A name that another choice of the item already has is refused before sending. A name the backend still refuses (one that only differs in punctuation, for example) gets "Sudah ada pilihan dengan nama ini atau yang hampir sama. Pakai nama lain." under the field, with the focus on it.
+    - An item with a single choice without a name first asks a name for that choice ("Nama pilihan yang sudah ada", with its price in the hint). The cursor starts there, and the two names must differ.
+    - After saving, the panel closes and the row counts the new choice. The caption says how many are in stock, that the choice cannot be bought without stock, or that it is not sold yet, and the new name of the existing choice when it got one.
+  - **Hapus barang:** the last block of the panel, under Pilihan, with the same question before deleting. Its body line points to unticking "Dijual di website" for a pause, and the list adds that the item leaves the Stok page and that its stock history stays.
+- **After saving:** the panel closes, focus returns to the row, and a caption with a small gold check under it says what was saved and whether the website has followed ("Website sudah mengikuti.", or "Website mengikuti dalam beberapa menit." when the storefront cache could not be cleared). Under "Hanya yang bibitnya habis" that row stays in view until another row is opened. After a change for many perfumes or of the bottle prices the caption sits under the two buttons above the list, and the focus returns to the button that opened the form.
+- **After deleting:** the row is gone, so the caption sits under the buttons above the list ("Kasturi Kijang sudah dihapus. Website sudah mengikuti."), and focus goes to the search field. The same on both tabs.
 - **States:** loading shows five pulsing bars; a failed load says so with "Coba lagi"; a failed reload turns the totals caption into a Danger line; a search without a result repeats what was searched.
+
+### Staff Accounts (Akun)
+
+`/admin/akun` and `/admin/akun/staf` (`features/staff-accounts`): the buyers, for owner and admin, and the staff, for the owner. Each in one column at most 48rem wide, under the same Operate rules as the stock page.
+
+- **Tabs:** the page tabs, "Pembeli" and "Staf". The staff menu keeps "Akun" marked on both. An admin who opens "Staf" gets one sentence, that only the owner manages staff accounts, with a link back to the buyers.
+- **Search** (Pembeli): a 48px search field with the line button "Cari", like the one of the staff orders.
+  - It asks the server, by a part of the name or of the email.
+  - It is never written into the address, so an email does not end up in the browser's history.
+  - Under it "Hasil untuk “…”. Hapus pencarian", which also puts the cursor back in the field.
+- **Count:** a muted caption with the total ("12 pembeli") and "Muat ulang". The page shows the 50 newest accounts. With 50 on screen the caption says how to find the rest ("50 pembeli terbaru. Cari dengan nama atau email untuk menemukan yang lain.").
+- **List** (`account-list.tsx`): one row per account under a thin rule, with a chevron that turns when open.
+  - The name in body semibold and the email in a muted caption. Both wrap inside the column, however long they are.
+  - On the staff tab, the role in muted label text at the end of the name line ("Admin", "Pemilik"), and a second caption, "Akun kamu", on the row of the signed-in account.
+- **Panel** (`account-panel.tsx`), opens in place under the row:
+  - Three facts as a term list, like Pengiriman on a staff order: "Terdaftar", "Masuk dengan" ("Email dan kata sandi" or "Google") and, for a buyer, "Pesanan" ("3 pesanan, 1 belum selesai" or "Belum pernah memesan").
+  - **Kata sandi:** the label, one body line that says who it is for, and a 54px line button, "Buat kata sandi baru". An account that signs in with Google gets the line "Akun ini masuk dengan Google, jadi tidak memakai kata sandi." and no button.
+  - **Kata sandi form** (`password-form.tsx`): the form box takes the place of that block.
+    - One field that shows what is typed, because staff read the password to its owner. It is not offered to the browser's password manager.
+    - The line under the title says that every device is signed out.
+    - "Simpan kata sandi" and "Tutup".
+  - **Hapus akun:** the label, one body line, and a 54px line button, "Hapus akun".
+  - **The question before deleting** takes the place of that block, in place and without an overlay.
+    - The question in body semibold repeats the email (the name for staff) and says "Ini tidak bisa dibatalkan."
+    - A bulleted list says what is erased, what stays and that the email can register again.
+    - An account with unfinished orders gets one more semibold sentence.
+    - Then "Ya, hapus akun ini" (line) and "Tidak jadi" (ghost).
+    - Focus moves to the question, not to a button, so a second Enter deletes nothing.
+  - The owner's account shows the facts and one muted sentence: it cannot be changed or deleted here.
+- **Tambah admin** (Staf, `new-staff-form.tsx`): a 54px line button above the list, full width on phones. It opens the form box in its place: name, email and a first password in a field that shows what is typed. An email that is already in use comes back as a Danger line above the buttons.
+- **After saving:**
+  - A new password closes the panel, returns focus to the row and puts the caption with the small gold check under it.
+  - A new admin appears as the first row, with that caption and the focus.
+  - After a deletion the row is gone, so the caption sits above the list, and focus goes to the search field (to "Tambah admin" on the staff tab).
+- **States:** loading shows pulsing bars; a failed load says so with "Coba lagi"; a failed reload turns the count into a Danger line; a search without a result repeats what was searched; without any buyer the page says "Belum ada pembeli yang mendaftar."
 
 ### Info Pages
 
@@ -605,7 +701,7 @@ On the home page the panel opens with the **aroma carousel** (`aroma-carousel.ts
 - **Don't** use arched frames or arch shapes. The owner rejected them in v2.
 - **Don't** copy another brand's look, logo, or copy (the owner rejected the Creed-like v3).
 - **Don't** use pastel or terracotta-and-sage palettes as the main colors. The owner said v4 was not elegant.
-- **Don't** show another perfume brand's name, logo, or bottle anywhere in the UI, except in the "Inspired by" plate and row of the experiment of 7 Dec 2026 (see PRODUCT.md, Brand Commitments).
+- **Don't** show another perfume brand's name, logo, or bottle anywhere in the UI, except in the "Inspired by" plate and row (see PRODUCT.md, Brand Commitments).
 - **Don't** use plain gold (#c8a15a) for text on cream or paper.
 - **Don't** put a small uppercase label (eyebrow/kicker) above a heading. Prototype v5 had these, but the impeccable craft floor bans them: the heading carries itself.
 - **Don't** tint dark surfaces brown or use brown-grey text on black.

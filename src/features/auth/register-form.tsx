@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { getHttpErrorDetails } from "@/lib/axios";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import {
   registerSchema,
@@ -41,6 +42,7 @@ function registerErrorMessage(error: unknown): string {
 
 export function RegisterForm() {
   const finishLogin = useFinishLogin();
+  const hydrated = useHydrated();
 
   const {
     register,
@@ -74,6 +76,7 @@ export function RegisterForm() {
     <section className="space-y-5">
       <form
         noValidate
+        method="post"
         onSubmit={handleSubmit((values) => signUp.mutate(values))}
       >
         <FieldGroup>
@@ -143,7 +146,12 @@ export function RegisterForm() {
             )}
           </Field>
 
-          <Button type="submit" size="atelier" disabled={signUp.isPending}>
+          <Button
+            type="submit"
+            size="atelier"
+            disabled={!hydrated || signUp.isPending}
+            className={hydrated ? undefined : "disabled:opacity-100"}
+          >
             {signUp.isPending ? "Memproses…" : "Daftar"}
           </Button>
 

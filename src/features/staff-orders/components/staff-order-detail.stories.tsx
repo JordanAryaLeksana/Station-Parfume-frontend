@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { shippingInfoFixture } from "@/features/order/components/order-fixtures";
 
 import {
+  staffBuyerDeleted,
   staffDuplicatePayment,
   staffForCs,
   staffPaid,
@@ -102,6 +103,18 @@ export const DuplicatePayment: Story = {
 
 export const ReadOnlyForCs: Story = {
   args: { order: staffForCs, readOnly: true },
+};
+
+export const BuyerAccountDeleted: Story = {
+  args: { order: staffBuyerDeleted },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The buyer's account was deleted at /admin/akun. The order keeps the recipient, the phone number and the address it was sent to; the account line says only Akun dihapus.",
+      },
+    },
+  },
 };
 
 export const StaleAction: Story = {

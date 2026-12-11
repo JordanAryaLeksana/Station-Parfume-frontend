@@ -13,6 +13,7 @@ import {
   type MutationConfig,
   type QueryConfig,
 } from "@/lib/query-client";
+import { useHydrated } from "@/lib/use-hydrated";
 
 // Types
 export type User = {
@@ -82,9 +83,13 @@ type UseSessionOptions = {
 };
 
 export function useSession({ queryConfig }: UseSessionOptions = {}) {
+  const hydrated = useHydrated();
+  const options = { ...getSessionQueryOptions(), ...queryConfig };
+
   return useQuery({
-    ...getSessionQueryOptions(),
-    ...queryConfig,
+    ...options,
+    queryKey: hydrated ? options.queryKey : ["auth", "session", "hydrating"],
+    enabled: hydrated && options.enabled,
   });
 }
 
@@ -194,6 +199,54 @@ export function useRegister({ mutationConfig }: UseRegisterOptions = {}) {
 
       await onSuccess?.(...args);
     },
+  });
+}
+
+export const forgotPasswordSchema = z.object({
+  email: z.email("Masukkan alamat email yang benar."),
+});
+
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+export async function requestPasswordReset(
+  payload: ForgotPasswordInput,
+): Promise<void> {
+  await authClient.post("/forgot-password", payload);
+}
+
+type UseRequestPasswordResetOptions = {
+  mutationConfig?: MutationConfig<typeof requestPasswordReset>;
+};
+
+export function useRequestPasswordReset({
+  mutationConfig,
+}: UseRequestPasswordResetOptions = {}) {
+  return useMutation({
+    ...mutationConfig,
+    mutationFn: requestPasswordReset,
+  });
+}
+
+export const resetPasswordSchema = registerSchema.pick({ password: true });
+
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
+export async function resetPassword(
+  payload: ResetPasswordInput & { token: string },
+): Promise<void> {
+  await authClient.post("/reset-password", payload);
+}
+
+type UseResetPasswordOptions = {
+  mutationConfig?: MutationConfig<typeof resetPassword>;
+};
+
+export function useResetPassword({
+  mutationConfig,
+}: UseResetPasswordOptions = {}) {
+  return useMutation({
+    ...mutationConfig,
+    mutationFn: resetPassword,
   });
 }
 

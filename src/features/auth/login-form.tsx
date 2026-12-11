@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
@@ -13,6 +14,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { getHttpErrorDetails } from "@/lib/axios";
+import { useHydrated } from "@/lib/use-hydrated";
 
 import { loginSchema, startOAuthLogin, useLogin, type LoginInput } from "./api";
 import { readReturnTo, savePendingReturn } from "./return-to";
@@ -32,6 +34,7 @@ function loginErrorMessage(error: unknown): string {
 
 export function LoginForm() {
   const finishLogin = useFinishLogin();
+  const hydrated = useHydrated();
 
   const {
     register,
@@ -64,6 +67,7 @@ export function LoginForm() {
     <section className="space-y-5">
       <form
         noValidate
+        method="post"
         onSubmit={handleSubmit((values) => login.mutate(values))}
       >
         <FieldGroup>
@@ -107,7 +111,21 @@ export function LoginForm() {
             )}
           </Field>
 
-          <Button type="submit" size="atelier" disabled={login.isPending}>
+          <p className="text-sm">
+            <Link
+              href="/lupa-password"
+              className="text-foreground underline underline-offset-4 hover:text-gold-accent"
+            >
+              Lupa kata sandi?
+            </Link>
+          </p>
+
+          <Button
+            type="submit"
+            size="atelier"
+            disabled={!hydrated || login.isPending}
+            className={hydrated ? undefined : "disabled:opacity-100"}
+          >
             {login.isPending ? "Memproses…" : "Masuk"}
           </Button>
 
