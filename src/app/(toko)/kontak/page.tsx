@@ -60,7 +60,6 @@ export default function KontakPage() {
       }
       lede="Cara tercepat adalah WhatsApp. Pertanyaan soal wangi, pesanan, sampai souvenir dijawab langsung oleh peracik."
     >
-      <div hidden data-hide-whatsapp />
       <div className="mt-12 grid gap-14 min-[980px]:mt-16 min-[980px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[980px]:gap-16">
         <section aria-labelledby="whatsapp-judul">
           <Typography as="h2" id="whatsapp-judul" variant="title">

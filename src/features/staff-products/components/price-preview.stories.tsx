@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The price table inside the rate forms at /admin/produk: one row per bottle size, one column per blend. It shows what a buyer pays on the website, and follows the rates as they are typed: a price that will change shows the new amount in bold with the present one struck through under it. A size with a special price says so and does not move with the rate, and a blend that is not sold in a size shows a dash.",
+          "The price table inside the rate forms, on the page of a perfume and in the tools of /admin/produk: one row per bottle size, one column per blend. It shows what a buyer pays on the website, and follows the rates as they are typed: a price that will change shows the new amount in bold with the present one struck through under it. A size with a special price says so and does not move with the rate, and a blend that is not sold in a size shows a dash.",
       },
     },
   },

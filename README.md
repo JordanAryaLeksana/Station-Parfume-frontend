@@ -83,8 +83,8 @@ CI runs every check and both builds on every push to `main` and on pull requests
 ## Structure
 
 ```
-src/app                 routes, layouts, and page composition
-src/features/<feature>  feature logic and components (auth, cart, catalog, home, info, order, staff-orders, staff-products, staff-stock)
+src/app                 routes, layouts, and page composition: the shop in src/app/(toko), the staff pages in src/app/admin
+src/features/<feature>  feature logic and components (auth, cart, catalog, home, info, order, staff-accounts, staff-orders, staff-overview, staff-products, staff-stock)
 src/components/ui       UI primitives (shadcn/ui), each with its stories
 src/components/shared   shared UI compositions, each with its stories
 src/lib                 shared infrastructure (Axios, query client, env, fonts, WhatsApp link, site address)
@@ -213,24 +213,31 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
 - `/checkout`: recipient, delivery choice (Wahana, J&T, JNE, Diantar toko, or Ambil di toko, filtered by province and city from `GET /shipping/options`), COD consent for J&T and JNE, and a note. Paying creates the order with `expected_total` and opens `/pesanan/SP…?bayar=1`.
 - `/pesanan/[no]`: with `?bayar=1` it removes the parameter, calls `POST /orders/:id/pay` once and sends the buyer to DOKU. Back returns to the order without looping. Unpaid orders can be paid or cancelled here.
 - `/pembayaran?order=SP…`: where DOKU sends the buyer back (the backend's `CHECKOUT_SUCCESS_URL`). It calls `POST /orders/:id/pay/check` once, then reloads the order every 3 seconds for 2 minutes. Paid orders get "Konfirmasi ke WhatsApp toko".
-- `/admin/pesanan`: the staff orders ("Pesanan masuk") with tabs, search and the actions the server allows for the role (process, ship with tracking number, fix it, parcel returned, complete, cancel, refund, switch to pickup).
+- `/admin/pesanan`: the staff orders ("Pesanan masuk") with tabs, search and the actions the server allows for the role (process, ship with tracking number, fix it, parcel returned, complete, cancel, refund, switch to pickup). From 1180px the list is a table, and an order shows its items and payments in a column beside the work.
 - Order code lives in `src/features/order` (buyer) and `src/features/staff-orders` (staff). The report of stage 4, with every flow explained, is the "Laporan/Tahap 4" page in Storybook (`docs/tahap-4-pesanan.mdx`).
 
 ## Staff pages
 
-- Every page under `/admin` shows the staff menu (`src/features/auth/staff-nav.tsx`). The areas and the roles that may open each are listed in `src/features/auth/roles.ts`: a new staff page is added there and then appears in the menu. The menu only hides; the backend decides what an account may do.
+- The staff pages have their own frame instead of the shop's header and footer (`src/app/admin/layout.tsx`): a side menu from 980px, a top bar and a bottom bar on phones (`src/features/auth/staff-nav.tsx`), and the page head with the title (`src/components/shared/staff-page.tsx`). The shop's pages get their header and footer from the `(toko)` route group (`src/app/(toko)/layout.tsx`, `src/app/shop-frame.tsx`); the addresses did not change.
+- The areas and the roles that may open each are listed in `src/features/auth/roles.ts`: a new staff page is added there and then appears in the menu. The menu only hides; the backend decides what an account may do.
+- Staff who sign in without a `next` page land on `/admin`, buyers on `/akun` (`useFinishLogin` in `src/features/auth/use-finish-login.ts`).
 - An area with more than one page shows them as tabs under the title (`src/components/shared/page-tabs.tsx`). The list of tabs sits in the feature (`tabs.ts`).
+- A table row that opens a page (orders, perfumes, items) keeps a real link on its first cell; a click anywhere else on the row follows it too, unless it hit another control, text is selected or a modifier key is held (`rowClickIgnored` in `src/lib/row-click.ts`).
+- `/admin`: the overview ("Ringkasan") for every staff role. Code: `src/features/staff-overview`.
+  - The numbers per step come from `GET /admin/orders/counts`, the five newest orders from the same request as the "Semua" tab of the order list. Both reload every minute.
+  - For owner and admin, "Penjualan" reads `GET /admin/stats/sales?from&to`: per WIB day the paid orders (`orders`), the subtotal of the orders paid that day (`gross`), the refunds made that day (`refunds`) and `net`, which is `gross` minus `refunds`. Shipping is not in it. The page asks for twice the chosen range (7, 30 or 90 days, `salesRange` in `sales.ts`) so the sentence can compare it with the range before it; the backend accepts at most 366 days.
+  - For owner and admin, "Stok menipis atau habis" reads the same requests as `/admin/stok` (items with 3 or fewer left, `LOW_STOCK` in `watch.ts`) and as `/admin/produk` (perfumes whose oil is marked out), so those pages open without a new wait.
 - `/admin/pesanan`: see "Checkout and orders" above.
 - `/admin/stok`: the stock of the general products (the ones with `track_stock`), for owner and admin. Code: `src/features/staff-stock`.
   - It reads `GET /admin/products`, then `GET /admin/products/:id` for each counted product, because only the detail carries the stock. With the 16 general products of the seed that is 17 requests per load.
   - A change is saved with `POST /admin/inventory/adjustments`: "Barang masuk" and "Barang keluar" send `mode: "add"` (the server counts from its own latest number), "Hitung ulang" sends `mode: "set"`.
   - The open item shows the last 20 entries of `GET /admin/inventory/movements`.
 - `/admin/produk`: the perfumes, for owner and admin. Code: `src/features/staff-products`. Its second tab, `/admin/produk/barang`, is described after it.
-  - It reads `GET /admin/products` for the list, and `GET /admin/products/:id` for the open perfume, to show the price of every size.
+  - It reads `GET /admin/products` for the list. Every perfume has its own page, `/admin/produk/[id]` (the product id, with `?wangi=` for the scent when a product has more than one), which reads the same list and `GET /admin/products/:id`, to show the price of every size.
   - "Tambah parfum" sends one `POST /admin/products` with `kind: "perfume"`, the category of the perfumes already in the list, the texts, `status` (`active`, or `draft` when "Tampilkan di website sekarang" is not ticked), and `scent` with the two rates.
     - The backend makes the product, its scent and every default size in both blends in one transaction, and builds the address from the name. A `409` means that address is taken; the form says so under the name.
     - The new perfume is put into the list where the backend sorts it (`sort_order`, then the name), without loading the list again.
-    - Such a perfume has `seed_managed: false`. Only then does its panel offer "Sembunyikan dari website" and "Tampilkan di website", which send `PATCH /admin/products/:id` with `status` `draft` or `active`. The backend's seeder writes the status of a perfume from its CSV file again at every seed, so those perfumes do not get the buttons.
+    - Such a perfume has `seed_managed: false`. Only then does its page offer "Sembunyikan dari website" and "Tampilkan di website", which send `PATCH /admin/products/:id` with `status` `draft` or `active`. The backend's seeder writes the status of a perfume from its CSV file again at every seed, so those perfumes do not get the buttons.
   - "Tandai bibit habis" and "Bibit sudah ada lagi" send `PATCH /admin/scents/:id` with `out_of_stock`. The perfume stays in the catalog and on its page with "Stok habis", and the backend refuses it in the bag and at checkout.
   - The rates send the same request with `price_per_ml_murni` and `price_per_ml_campur`. "Ubah tarif banyak sekaligus" sends one request per ticked perfume, four at a time, and names the ones that failed so they can be saved again.
   - "Atur harga khusus" sends one `PATCH /admin/variants` with the sizes that changed. An emptied field sends `price: 0`, which removes the special price, so that size follows the rate again.
@@ -239,15 +246,15 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
     - The backend marks the product (`texts_edited_at`). From then on its seeder leaves those texts alone, unless it runs with `-timpa-teks`.
     - The slug stays, so the address of the page, its photos and its poster do not change with the name.
   - A perfume from the backend's `wangian.csv` that is a draft there (`aktif = tidak`) is not on the website, and filling in its rates does not publish it. Publishing it is still done through that file, not on this page.
-  - "Hapus parfum", at the end of a panel, sends `DELETE /admin/products/:id`. The backend archives the product and marks it (`removed_at`), so the seeder does not bring it back. The row leaves the list without a reload, and the storefront cache is cleared when the perfume was on the website.
+  - "Hapus parfum", at the end of its page, sends `DELETE /admin/products/:id`. The backend archives the product and marks it (`removed_at`), so the seeder does not bring it back. The perfume leaves the list without a reload, the page says it was deleted, and the storefront cache is cleared when the perfume was on the website.
 - `/admin/produk/barang`: the general products, for owner and admin. Same code folder.
-  - It reads `GET /admin/products`, then `GET /admin/products/:id` for each general product that is not archived, because only the detail carries the choices and their prices. With the 16 general products of the seed that is 17 requests per load.
+  - It reads `GET /admin/products`, then `GET /admin/products/:id` for each general product that is not archived, because only the detail carries the choices and their prices. With the 16 general products of the seed that is 17 requests per load. Every item has its own page, `/admin/produk/barang/[id]`, which reads the same requests, so going back and forth costs no new wait.
   - "Simpan barang" sends one `PATCH /admin/variants` with the choices that changed: `price`, and `is_active` for "Dijual di website". An emptied price sends `price: 0`, which removes it. Then, when the name changed, `PATCH /admin/products/:id`.
-  - The choices go first. When the name then fails, the form stays open and says that the prices were saved and the name was not.
+  - The choices go first. When the name then fails, the page says that the prices were saved and the name was not.
   - "Tambah barang" sends one `POST /admin/products` with `kind: "general"`, the chosen category (from `GET /categories`), `status: "active"`, and `variant` with `price`, `is_active` and `stock`.
     - The backend records the stock as a movement of the kind `initial`, which `/admin/stok` shows as "Stok awal".
     - The new item is added to the end of the list, and the list of `/admin/stok` is loaded again.
-  - "Tambah pilihan", in the panel of an item, sends one `POST /admin/products/:id/variants` with `label`, `price`, `is_active` and `stock`.
+  - "Tambah pilihan", on the page of an item, sends one `POST /admin/products/:id/variants` with `label`, `price`, `is_active` and `stock`.
     - For an item whose only choice has no name, it also sends `existing_label`, the name for that choice. The backend names it in the same transaction and marks the product (`texts_edited_at`), so the seeder keeps that name.
     - A name that another choice of the item has is refused in the form; the backend answers 409 for a name whose code is taken.
     - The backend puts the new choice last and records its stock as `initial`. The item is replaced in the list, and the list of `/admin/stok` is loaded again. The storefront cache is cleared when the choice is sold or the existing choice got a name.
@@ -267,7 +274,7 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
 
 ## Info pages and SEO
 
-- Seven static pages: `/tentang`, `/kontak`, `/faq`, `/pengiriman`, `/pengembalian`, `/syarat-ketentuan`, and `/kebijakan-privasi`. Each page keeps its own text in `src/app/<page>/page.tsx` and is built from the components in `src/features/info/components` (`InfoPage`, `InfoDocument`, `InfoFacts`, `InfoAsk`).
+- Seven static pages: `/tentang`, `/kontak`, `/faq`, `/pengiriman`, `/pengembalian`, `/syarat-ketentuan`, and `/kebijakan-privasi`. Each page keeps its own text in `src/app/(toko)/<page>/page.tsx` and is built from the components in `src/features/info/components` (`InfoPage`, `InfoDocument`, `InfoFacts`, `InfoAsk`).
 - The texts are drafts written from what the code does. The owner still has to review them, and they must change together with the checkout, the delivery choices, and the order rules. PRODUCT.md lists what is still open.
 - `src/lib/site.ts` holds the site name, the site address (`NEXT_PUBLIC_SITE_URL`), and the helpers for absolute URLs and JSON-LD.
 - Every public page sets `alternates.canonical`. Filtered views of `/koleksi` point to `/koleksi`.

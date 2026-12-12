@@ -203,7 +203,7 @@ export default function NewPerfumeForm({
               className="text-muted-foreground"
             >
               Kalau tidak dicentang, parfum ini tersimpan dulu dan bisa
-              ditampilkan nanti dari barisnya di daftar.
+              ditampilkan nanti dari halamannya.
             </Typography>
           </div>
           {errorMessage && (

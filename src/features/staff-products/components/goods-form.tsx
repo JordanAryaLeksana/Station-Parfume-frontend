@@ -25,6 +25,7 @@ import {
 import type { StaffProductDetail } from "../types";
 
 export const GOODS_START_ID = "barang-nama";
+export const GOODS_FORM_ID = "barang-ubah";
 
 const LINK = "underline underline-offset-4 hover:text-gold-accent";
 
@@ -33,7 +34,7 @@ type GoodsFormProps = {
   pending?: boolean;
   errorMessage?: string | null;
   onSubmit: (changes: GoodsChanges) => void;
-  onClose: () => void;
+  onClose?: () => void;
 };
 
 export default function GoodsForm({
@@ -49,7 +50,8 @@ export default function GoodsForm({
     formState: { errors },
   } = useForm<GoodsValues>({
     resolver: zodResolver(goodsSchema),
-    defaultValues: goodsDefaults(product),
+    values: goodsDefaults(product),
+    resetOptions: { keepDirtyValues: true },
   });
 
   return (
@@ -59,6 +61,7 @@ export default function GoodsForm({
       className="mt-0"
     >
       <form
+        id={GOODS_FORM_ID}
         noValidate
         onSubmit={handleSubmit((values) =>
           onSubmit(goodsChanges(product, values)),

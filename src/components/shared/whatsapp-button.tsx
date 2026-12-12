@@ -1,3 +1,6 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { MessageCircleMoreIcon } from "lucide-react";
 import { cn } from "cn";
 
@@ -10,10 +13,19 @@ type WhatsAppButtonProps = {
   className?: string;
 };
 
+const HIDDEN_ON = ["/checkout", "/kontak"];
+
+export default function WhatsAppButton(props: WhatsAppButtonProps) {
+  const pathname = usePathname();
+  if (HIDDEN_ON.includes(pathname)) return null;
+
+  return <WhatsAppLink {...props} />;
+}
+
 // The floating gold WhatsApp button in the bottom right corner. One of the
 // functional circles allowed by DESIGN.md (Shapes).
 // Renders nothing when NEXT_PUBLIC_WHATSAPP_NUMBER is not set.
-export default function WhatsAppButton({
+export function WhatsAppLink({
   message = "Halo Station Parfume, saya mau tanya soal parfum.",
   className,
 }: WhatsAppButtonProps) {
@@ -36,7 +48,6 @@ export default function WhatsAppButton({
         "transition-transform duration-400 ease-atelier hover:scale-105 motion-reduce:transition-none",
         "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold",
         "min-[980px]:right-6 min-[980px]:bottom-6",
-        "[body:has([data-hide-whatsapp])_&]:hidden",
         className,
       )}
     >

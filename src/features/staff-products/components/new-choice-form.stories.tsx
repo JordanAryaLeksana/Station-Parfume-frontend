@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The form behind Tambah pilihan in the panel of a ready-made item at /admin/produk/barang. It asks for the name of the choice, its price and the stock the shop has now, which is recorded in the stock history as Stok awal. Dijual di website is ticked from the start, and a choice that is sold needs a price. A name already used by another choice of the item is refused before sending.",
+          "The form behind Tambah pilihan on the page of a ready-made item at /admin/produk/barang/[id]. It asks for the name of the choice, its price and the stock the shop has now, which is recorded in the stock history as Stok awal. Dijual di website is ticked from the start, and a choice that is sold needs a price. A name already used by another choice of the item is refused before sending.",
       },
     },
   },

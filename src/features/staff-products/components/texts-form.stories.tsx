@@ -11,7 +11,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The form behind Ubah keterangan in a perfume's panel at /admin/produk: the name, the description, Inspired by, the two aroma families, who it is for and the moments it suits. These are the texts of the perfume's card and page on the website. Only the fields that changed are sent. A new name does not change the address of the page.",
+          "The form behind Ubah keterangan on the page of a perfume at /admin/produk/[id], in place of the Nama dan keterangan block: the name, the description, Inspired by, the two aroma families, who it is for and the moments it suits. These are the texts of the perfume's card and page on the website. Only the fields that changed are sent. A new name does not change the address of the page.",
       },
     },
   },

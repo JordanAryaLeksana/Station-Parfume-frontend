@@ -1,23 +1,26 @@
 "use client";
 
-import type * as React from "react";
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ChevronRightIcon } from "lucide-react";
 import { cn } from "cn";
 
 import Typography from "@/components/shared/typography";
 import { Checkbox } from "@/components/ui/checkbox";
+import { BLEND_ORDER, BLENDS } from "@/features/catalog/blends";
+import { formatRupiah } from "@/lib/format";
+import { rowClickIgnored } from "@/lib/row-click";
 
 import {
   offSaleReason,
+  perfumeHref,
   perfumeName,
-  rowButtonId,
+  rateOf,
   scentRatesText,
 } from "../labels";
 import type { PerfumeRow } from "../types";
 
 const LINK = "underline underline-offset-4 hover:text-gold-accent";
-
-export type ProductDone = { scentId: number; text: string };
 
 export type ProductSelection = {
   ids: number[];
@@ -28,86 +31,197 @@ export type ProductSelection = {
 
 type ProductListProps = {
   rows: PerfumeRow[];
-  openId?: number | null;
-  onToggle: (scentId: number) => void;
-  done?: ProductDone | null;
-  panel?: React.ReactNode;
   selection?: ProductSelection | null;
 };
 
-export default function ProductList({
-  rows,
-  openId = null,
-  onToggle,
-  done,
-  panel,
-  selection,
-}: ProductListProps) {
+export default function ProductList({ rows, selection }: ProductListProps) {
+  const router = useRouter();
+
   return (
     <div className="mt-4">
-      <ul className="border-t border-border">
-        {rows.map((row) => {
-          const { scent } = row;
-          const open = openId === scent.id;
-          const panelId = `produk-panel-${scent.id}`;
+      <ul className="border-t border-border min-[720px]:hidden">
+        {rows.map((row) => (
+          <li key={row.scent.id} className="border-b border-border">
+            {selection ? (
+              <label className="flex cursor-pointer items-center gap-3 py-3">
+                <Checkbox
+                  checked={selection.ids.includes(row.scent.id)}
+                  disabled={selection.disabled}
+                  onChange={() => selection.onToggle(row.scent.id)}
+                />
+                <RowText row={row} />
+              </label>
+            ) : (
+              <Link
+                href={perfumeHref(row)}
+                className="group flex items-center gap-3 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <RowText row={row} />
+                <ChevronRightIcon
+                  aria-hidden
+                  className="size-4 shrink-0 text-muted-foreground"
+                  strokeWidth={1.5}
+                />
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
 
-          return (
-            <li key={scent.id} className="border-b border-border">
-              {selection ? (
-                <label className="flex cursor-pointer items-center gap-3 py-3">
-                  <Checkbox
-                    checked={selection.ids.includes(scent.id)}
-                    disabled={selection.disabled}
-                    onChange={() => selection.onToggle(scent.id)}
-                  />
-                  <RowText row={row} />
-                </label>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    id={rowButtonId(scent.id)}
-                    aria-expanded={open}
-                    aria-controls={open ? panelId : undefined}
-                    onClick={() => onToggle(scent.id)}
-                    className="group flex w-full items-center gap-3 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    <RowText row={row} />
-                    <ChevronDownIcon
-                      aria-hidden
-                      className={cn(
-                        "size-4 shrink-0 text-muted-foreground motion-safe:transition-transform",
-                        open && "rotate-180",
-                      )}
-                      strokeWidth={1.5}
-                    />
-                  </button>
-                  {done?.scentId === scent.id && !open && (
-                    <Typography
-                      variant="caption"
-                      className="flex items-start gap-2 pt-1 pb-3"
-                    >
-                      <CheckIcon
-                        aria-hidden
-                        className="mt-0.5 size-3.5 shrink-0 text-gold-accent"
-                        strokeWidth={2}
+      <table className="hidden w-full border-collapse min-[720px]:table">
+        <caption className="sr-only">
+          {selection
+            ? "Parfum, centang yang tarifnya mau diubah"
+            : "Parfum, buka satu untuk mengubahnya"}
+        </caption>
+        <thead>
+          <tr className="border-b border-border">
+            <th scope="col" className="py-3 pr-4 text-left align-bottom">
+              <Typography
+                as="span"
+                variant="label"
+                className="text-muted-foreground"
+              >
+                Parfum
+              </Typography>
+            </th>
+            {BLEND_ORDER.map((concentration) => (
+              <th
+                key={concentration}
+                scope="col"
+                className="w-36 py-3 pr-4 text-right align-bottom"
+              >
+                <Typography
+                  as="span"
+                  variant="label"
+                  className="text-muted-foreground"
+                >
+                  {BLENDS[concentration].name} per ml
+                </Typography>
+              </th>
+            ))}
+            <th scope="col" className="w-28 py-3 text-left align-bottom">
+              <Typography
+                as="span"
+                variant="label"
+                className="text-muted-foreground"
+              >
+                Bibit
+              </Typography>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => {
+            const { scent } = row;
+            const reason = offSaleReason(row);
+            const name = (
+              <Typography
+                as="span"
+                variant="body"
+                className="block font-semibold transition-colors group-hover:text-gold-accent"
+              >
+                {perfumeName(row)}
+              </Typography>
+            );
+
+            return (
+              <tr
+                key={scent.id}
+                onClick={(event) => {
+                  if (rowClickIgnored(event)) {
+                    return;
+                  }
+                  if (selection) {
+                    if (!selection.disabled) {
+                      selection.onToggle(scent.id);
+                    }
+                    return;
+                  }
+                  router.push(perfumeHref(row));
+                }}
+                className="group cursor-pointer border-b border-border transition-colors duration-200 hover:bg-muted/50"
+              >
+                <td className="py-3 pr-4 align-top">
+                  {selection ? (
+                    <label className="flex cursor-pointer items-start gap-3">
+                      <Checkbox
+                        checked={selection.ids.includes(scent.id)}
+                        disabled={selection.disabled}
+                        onChange={() => selection.onToggle(scent.id)}
+                        className="mt-0.5"
                       />
-                      {done.text}
+                      {name}
+                    </label>
+                  ) : (
+                    <Link
+                      href={perfumeHref(row)}
+                      className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      {name}
+                    </Link>
+                  )}
+                  {reason && (
+                    <Typography
+                      as="span"
+                      variant="caption"
+                      className={cn(
+                        "block text-muted-foreground",
+                        selection && "pl-8",
+                      )}
+                    >
+                      {reason}
                     </Typography>
                   )}
-                  {open && (
-                    <div id={panelId} className="pb-6">
-                      {panel}
-                    </div>
+                </td>
+                {BLEND_ORDER.map((concentration) => {
+                  const rate = rateOf(scent, concentration);
+
+                  return (
+                    <td
+                      key={concentration}
+                      className="py-3 pr-4 text-right align-top"
+                    >
+                      <Typography
+                        as="span"
+                        variant="caption"
+                        className={cn(
+                          "tabular-nums",
+                          rate === null && "text-muted-foreground",
+                        )}
+                      >
+                        {rate === null ? "Belum ada" : formatRupiah(rate)}
+                      </Typography>
+                    </td>
+                  );
+                })}
+                <td className="py-3 align-top">
+                  {scent.out_of_stock ? (
+                    <Typography
+                      as="span"
+                      variant="label"
+                      className="text-gold-accent"
+                    >
+                      Habis
+                    </Typography>
+                  ) : (
+                    <Typography
+                      as="span"
+                      variant="caption"
+                      className="text-muted-foreground"
+                    >
+                      Tersedia
+                    </Typography>
                   )}
-                </>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
       {selection && (
-        <div className="sticky bottom-0 z-10 -mt-px flex items-center justify-between gap-4 border-y border-border bg-background py-3">
+        <div className="sticky bottom-[var(--staff-bar,0px)] z-10 -mt-px flex items-center justify-between gap-4 border-y border-border bg-background py-3">
           <Typography as="span" variant="caption" className="tabular-nums">
             {selection.ids.length} parfum dicentang
           </Typography>

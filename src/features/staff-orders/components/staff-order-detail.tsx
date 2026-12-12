@@ -71,23 +71,27 @@ export default function StaffOrderDetail({
   onAction,
 }: StaffOrderDetailProps) {
   return (
-    <div className="mt-6 flex max-w-3xl flex-col gap-10">
-      <StatusPanel order={order} />
-      <Notices order={order} />
-      <ActionsSection
-        order={order}
-        shippingOptions={shippingOptions}
-        readOnly={readOnly}
-        openAction={openAction}
-        onOpenAction={onOpenAction}
-        pendingAction={pendingAction}
-        errorMessage={errorMessage}
-        doneMessage={doneMessage}
-        onAction={onAction}
-      />
-      <DeliverySection order={order} />
-      <ItemsSection order={order} />
-      <PaymentsSection order={order} />
+    <div className="mt-6 grid max-w-3xl gap-10 min-[1180px]:max-w-none min-[1180px]:grid-cols-[minmax(0,1fr)_24rem] min-[1180px]:gap-x-14">
+      <div className="flex min-w-0 flex-col gap-10">
+        <StatusPanel order={order} />
+        <Notices order={order} />
+        <ActionsSection
+          order={order}
+          shippingOptions={shippingOptions}
+          readOnly={readOnly}
+          openAction={openAction}
+          onOpenAction={onOpenAction}
+          pendingAction={pendingAction}
+          errorMessage={errorMessage}
+          doneMessage={doneMessage}
+          onAction={onAction}
+        />
+        <DeliverySection order={order} />
+      </div>
+      <div className="flex min-w-0 flex-col gap-10 min-[1180px]:row-span-2 min-[1180px]:self-start">
+        <ItemsSection order={order} />
+        <PaymentsSection order={order} />
+      </div>
       <HistorySection order={order} />
     </div>
   );
@@ -477,7 +481,10 @@ function Row({ term, children }: { term: string; children: React.ReactNode }) {
 
 function ItemsSection({ order }: { order: StaffOrder }) {
   return (
-    <section aria-labelledby="staf-isi" className="border-t border-border pt-6">
+    <section
+      aria-labelledby="staf-isi"
+      className="border-t border-border pt-6 min-[1180px]:border min-[1180px]:bg-card min-[1180px]:p-5"
+    >
       <Typography as="h2" id="staf-isi" variant="label">
         Isi pesanan ({order.total_quantity} barang)
       </Typography>

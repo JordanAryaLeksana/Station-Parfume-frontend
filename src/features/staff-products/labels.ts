@@ -380,8 +380,10 @@ export const NAME_TAKEN =
 export const CHOICE_TAKEN =
   "Sudah ada pilihan dengan nama ini atau yang hampir sama. Pakai nama lain.";
 
-export function rowButtonId(scentId: number): string {
-  return `produk-baris-${scentId}`;
+export function perfumeHref({ product, scent }: PerfumeRow): string {
+  return (product.scents?.length ?? 0) > 1
+    ? `/admin/produk/${product.id}?wangi=${scent.id}`
+    : `/admin/produk/${product.id}`;
 }
 
 export function textsSummary(product: StaffProduct): string {
@@ -456,8 +458,8 @@ export function textsSavedText(
     : `Tersimpan. ${name} sekarang bernama ${newName}.`;
 }
 
-export function goodsRowButtonId(productId: number): string {
-  return `barang-baris-${productId}`;
+export function goodsHref(product: Pick<StaffProduct, "id">): string {
+  return `/admin/produk/barang/${product.id}`;
 }
 
 export function choiceKey(variant: Pick<StaffVariant, "id">): string {

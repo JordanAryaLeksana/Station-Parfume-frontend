@@ -16,9 +16,10 @@ export type StaffArea = {
 };
 
 export const STAFF_AREAS: StaffArea[] = [
+  { href: "/admin", label: "Ringkasan", roles: STAFF_ROLES },
   { href: "/admin/pesanan", label: "Pesanan", roles: STAFF_ROLES },
-  { href: "/admin/stok", label: "Stok", roles: MANAGER_ROLES },
   { href: "/admin/produk", label: "Produk", roles: MANAGER_ROLES },
+  { href: "/admin/stok", label: "Stok", roles: MANAGER_ROLES },
   { href: "/admin/akun", label: "Akun", roles: MANAGER_ROLES },
 ];
 

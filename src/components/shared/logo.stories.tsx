@@ -6,6 +6,11 @@ const meta = {
   title: "Components/Logo",
   component: Logo,
   argTypes: {
+    href: {
+      control: "text",
+      description:
+        "Where the logo leads. `/` (the home page) unless set; the admin frame sets `/admin`.",
+    },
     variant: {
       control: "inline-radio",
       options: ["lockup", "badge"],
@@ -84,4 +89,22 @@ export const LockupAuto: Story = {
       </div>
     ),
   ],
+};
+
+export const InTheAdminFrame: Story = {
+  args: {
+    variant: "lockup",
+    tone: "dark",
+    href: "/admin",
+    "aria-label": "Station Parfume, ringkasan admin",
+  },
+  decorators: onDark,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The lockup at the top of the admin menu. It leads to Ringkasan instead of the shop's home page, and its label says so.",
+      },
+    },
+  },
 };

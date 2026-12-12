@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The form of one ready-made item at /admin/produk/barang: its name, then one row per choice with the price and whether that choice is sold on the website. An item without named choices has a single price. A choice cannot be sold without a price. Only what changed is sent.",
+          "The form of one ready-made item on its page at /admin/produk/barang/[id]: its name, then one row per choice with the price and whether that choice is sold on the website. An item without named choices has a single price. A choice cannot be sold without a price. Only what changed is sent.",
       },
     },
   },

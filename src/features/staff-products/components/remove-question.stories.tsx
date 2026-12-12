@@ -9,7 +9,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The question before a product is deleted on /admin/produk and /admin/produk/barang. It takes the place of the Hapus block, in place and without an overlay. The question repeats the name and says the deletion cannot be undone; the list says what disappears and what stays. Focus moves to the question, not to a button, so a second Enter deletes nothing.",
+          "The question before a product is deleted, on the page of a perfume (/admin/produk/[id]) or of a ready-made item (/admin/produk/barang/[id]). It takes the place of the Hapus block, in place and without an overlay. The question repeats the name and says the deletion cannot be undone; the list says what disappears and what stays. Focus moves to the question, not to a button, so a second Enter deletes nothing.",
       },
     },
   },

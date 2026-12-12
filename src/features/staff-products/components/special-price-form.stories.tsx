@@ -16,7 +16,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The form behind Atur harga khusus in a perfume's panel at /admin/produk. One group per bottle size, one field per blend. A filled field is the price a buyer pays for that size, in place of the normal price (rate × ml + bottle price); an empty field goes back to the normal price. Under each field is that normal price, so the special price can be compared with it. Only the fields that changed are sent.",
+          "The form behind Atur harga khusus on the page of a perfume at /admin/produk/[id], in place of the Harga khusus block. One group per bottle size, one field per blend. A filled field is the price a buyer pays for that size, in place of the normal price (rate × ml + bottle price); an empty field goes back to the normal price. Under each field is that normal price, so the special price can be compared with it. Only the fields that changed are sent.",
       },
     },
   },

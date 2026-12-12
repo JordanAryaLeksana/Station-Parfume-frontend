@@ -18,7 +18,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The body of /admin/akun (buyers) and /admin/akun/staf (staff): one row per account under thin rules, the name in semibold and the email as a caption. Long names and emails wrap instead of pushing the page wider. A row is a button: it opens the account's panel in place. On the staff page each row also says the role, and the row of the signed-in account says Akun kamu. After a new password is saved the panel closes and the row says what was saved.",
+          "The body of /admin/akun (buyers) and /admin/akun/staf (staff): one row per account under thin rules. From 720px the rows line up as columns under muted titles: the name in semibold, the email, the number of orders (buyers, with how many are not finished) or the role (staff), and the day the account was made. Below 720px the email is a caption under the name, and on the staff page the role sits on the right of the name. Long names and emails wrap instead of pushing the page wider. A row is a button: it opens the account's panel in place. The row of the signed-in account says Akun kamu. After a new password is saved the panel closes and the row says what was saved.",
       },
     },
   },
@@ -29,7 +29,7 @@ const meta = {
   decorators: [
     (Story) => (
       <div className="mx-auto w-full max-w-330 px-5 pb-16 min-[980px]:px-10">
-        <div className="max-w-3xl">
+        <div className="max-w-5xl">
           <Story />
         </div>
       </div>
@@ -100,4 +100,9 @@ export const StaffOpen: Story = {
       />
     ),
   },
+};
+
+export const Phone: Story = {
+  args: BuyerOpen.args,
+  globals: { viewport: { value: "mobile2" } },
 };

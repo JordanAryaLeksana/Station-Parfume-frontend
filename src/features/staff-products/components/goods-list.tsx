@@ -1,105 +1,171 @@
 "use client";
 
-import type * as React from "react";
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
-import { cn } from "cn";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ChevronRightIcon } from "lucide-react";
 
 import Typography from "@/components/shared/typography";
+import { rowClickIgnored } from "@/lib/row-click";
 
-import { goodsCaption, goodsOffSale, goodsRowButtonId } from "../labels";
+import {
+  goodsCaption,
+  goodsHref,
+  goodsOffSale,
+  goodsPriceText,
+  hasChoices,
+} from "../labels";
 import type { StaffProductDetail } from "../types";
 
-export type GoodsDone = { productId: number; text: string };
+export default function GoodsList({ goods }: { goods: StaffProductDetail[] }) {
+  const router = useRouter();
 
-type GoodsListProps = {
-  goods: StaffProductDetail[];
-  openId?: number | null;
-  onToggle: (productId: number) => void;
-  done?: GoodsDone | null;
-  panel?: React.ReactNode;
-};
-
-export default function GoodsList({
-  goods,
-  openId = null,
-  onToggle,
-  done,
-  panel,
-}: GoodsListProps) {
   return (
-    <ul className="mt-4 border-t border-border">
-      {goods.map((product) => {
-        const open = openId === product.id;
-        const panelId = `barang-panel-${product.id}`;
-        const reason = goodsOffSale(product);
+    <div className="mt-4">
+      <ul className="border-t border-border min-[720px]:hidden">
+        {goods.map((product) => {
+          const reason = goodsOffSale(product);
 
-        return (
-          <li key={product.id} className="border-b border-border">
-            <button
-              type="button"
-              id={goodsRowButtonId(product.id)}
-              aria-expanded={open}
-              aria-controls={open ? panelId : undefined}
-              onClick={() => onToggle(product.id)}
-              className="group flex w-full items-center gap-3 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <span className="min-w-0 flex-1">
-                <Typography
-                  as="span"
-                  variant="body"
-                  className="block font-semibold transition-colors group-hover:text-gold-accent"
-                >
-                  {product.name}
-                </Typography>
-                <Typography
-                  as="span"
-                  variant="caption"
-                  className="block text-muted-foreground tabular-nums"
-                >
-                  <span className="sr-only">, </span>
-                  {goodsCaption(product)}
-                </Typography>
-                {reason && (
+          return (
+            <li key={product.id} className="border-b border-border">
+              <Link
+                href={goodsHref(product)}
+                className="group flex items-center gap-3 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <span className="min-w-0 flex-1">
+                  <Typography
+                    as="span"
+                    variant="body"
+                    className="block font-semibold transition-colors group-hover:text-gold-accent"
+                  >
+                    {product.name}
+                  </Typography>
                   <Typography
                     as="span"
                     variant="caption"
-                    className="block text-muted-foreground"
+                    className="block text-muted-foreground tabular-nums"
                   >
                     <span className="sr-only">, </span>
-                    {reason}
+                    {goodsCaption(product)}
                   </Typography>
-                )}
-              </span>
-              <ChevronDownIcon
-                aria-hidden
-                className={cn(
-                  "size-4 shrink-0 text-muted-foreground motion-safe:transition-transform",
-                  open && "rotate-180",
-                )}
-                strokeWidth={1.5}
-              />
-            </button>
-            {done?.productId === product.id && !open && (
-              <Typography
-                variant="caption"
-                className="flex items-start gap-2 pt-1 pb-3"
-              >
-                <CheckIcon
+                  {reason && (
+                    <Typography
+                      as="span"
+                      variant="caption"
+                      className="block text-muted-foreground"
+                    >
+                      <span className="sr-only">, </span>
+                      {reason}
+                    </Typography>
+                  )}
+                </span>
+                <ChevronRightIcon
                   aria-hidden
-                  className="mt-0.5 size-3.5 shrink-0 text-gold-accent"
-                  strokeWidth={2}
+                  className="size-4 shrink-0 text-muted-foreground"
+                  strokeWidth={1.5}
                 />
-                {done.text}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+
+      <table className="hidden w-full border-collapse min-[720px]:table">
+        <caption className="sr-only">
+          Barang jadi, buka satu untuk mengubahnya
+        </caption>
+        <thead>
+          <tr className="border-b border-border">
+            <th scope="col" className="py-3 pr-4 text-left align-bottom">
+              <Typography
+                as="span"
+                variant="label"
+                className="text-muted-foreground"
+              >
+                Barang
               </Typography>
-            )}
-            {open && (
-              <div id={panelId} className="pb-6">
-                {panel}
-              </div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+            </th>
+            <th scope="col" className="w-28 py-3 pr-4 text-right align-bottom">
+              <Typography
+                as="span"
+                variant="label"
+                className="text-muted-foreground"
+              >
+                Pilihan
+              </Typography>
+            </th>
+            <th scope="col" className="w-56 py-3 text-right align-bottom">
+              <Typography
+                as="span"
+                variant="label"
+                className="text-muted-foreground"
+              >
+                Harga
+              </Typography>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {goods.map((product) => {
+            const reason = goodsOffSale(product);
+
+            return (
+              <tr
+                key={product.id}
+                onClick={(event) => {
+                  if (!rowClickIgnored(event)) {
+                    router.push(goodsHref(product));
+                  }
+                }}
+                className="group cursor-pointer border-b border-border transition-colors duration-200 hover:bg-muted/50"
+              >
+                <td className="py-3 pr-4 align-top">
+                  <Link
+                    href={goodsHref(product)}
+                    className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <Typography
+                      as="span"
+                      variant="body"
+                      className="block font-semibold transition-colors group-hover:text-gold-accent"
+                    >
+                      {product.name}
+                    </Typography>
+                  </Link>
+                  {reason && (
+                    <Typography
+                      as="span"
+                      variant="caption"
+                      className="block text-muted-foreground"
+                    >
+                      {reason}
+                    </Typography>
+                  )}
+                </td>
+                <td className="py-3 pr-4 text-right align-top">
+                  <Typography
+                    as="span"
+                    variant="caption"
+                    className="text-muted-foreground tabular-nums"
+                  >
+                    {hasChoices(product)
+                      ? product.variants.length
+                      : "Tanpa pilihan"}
+                  </Typography>
+                </td>
+                <td className="py-3 text-right align-top">
+                  <Typography
+                    as="span"
+                    variant="caption"
+                    className="tabular-nums"
+                  >
+                    {goodsPriceText(product)}
+                  </Typography>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

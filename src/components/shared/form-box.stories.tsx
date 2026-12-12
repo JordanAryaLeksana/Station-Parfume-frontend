@@ -12,7 +12,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The box a staff form opens in, right under the button or row that opened it: a thin border on the card surface, a title, one line that says what saving will do, then the form. There is no overlay, so the page behind stays readable on a phone. FormButtons is its closing row: the submit button (it reads Menyimpan… while saving) and a ghost Tutup button. The order actions at /admin/pesanan and the stock form at /admin/stok both use it.",
+          "The box a staff form opens in, right under the button or row that opened it: a thin border on the card surface, a title, one line that says what saving will do, then the form. There is no overlay, so the page behind stays readable on a phone. FormButtons is its closing row: the submit button (it reads Menyimpan… while saving) and a ghost Tutup button. A form that is always open on its own page, like the rates of a perfume at /admin/produk/[id], has no Tutup. The order actions at /admin/pesanan and the stock form at /admin/stok both use it.",
       },
     },
   },
@@ -76,6 +76,37 @@ export const Saving: Story = {
             submitLabel="Tandai paket kembali"
             onClose={() => {}}
           />
+        </FieldGroup>
+      </form>
+    </FormBox>
+  ),
+};
+
+export const AlwaysOpen: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Without onClose there is no Tutup: the form belongs to its page and stays open after saving.",
+      },
+    },
+  },
+  args: {
+    title: "Tarif per ml Kasturi Kijang",
+    description:
+      "Harga tiap ukuran dihitung dari tarif × ml + harga botol. Website mengikuti begitu disimpan.",
+  },
+  render: (args) => (
+    <FormBox {...args}>
+      <form onSubmit={(event) => event.preventDefault()}>
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="form-box-story-rate">
+              Murni (EDP), Rp per ml
+            </FieldLabel>
+            <Input id="form-box-story-rate" defaultValue="2500" />
+          </Field>
+          <FormButtons pending={false} submitLabel="Simpan tarif" />
         </FieldGroup>
       </form>
     </FormBox>

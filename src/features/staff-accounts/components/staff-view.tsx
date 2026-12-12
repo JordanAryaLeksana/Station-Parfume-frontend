@@ -108,7 +108,7 @@ export default function StaffView() {
   };
 
   return (
-    <div className="mt-8 max-w-3xl">
+    <div className="mt-8 max-w-5xl">
       {adding ? (
         <NewStaffForm
           pending={createStaff.isPending}

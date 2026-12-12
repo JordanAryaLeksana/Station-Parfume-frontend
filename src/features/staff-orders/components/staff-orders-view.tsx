@@ -15,6 +15,7 @@ import { getHttpErrorDetails } from "@/lib/axios";
 import { STAFF_PAGE_SIZE, useStaffOrderCounts, useStaffOrders } from "../api";
 import { EMPTY_TAB_TEXT, STAFF_TABS } from "../labels";
 import StaffOrderCard from "./staff-order-card";
+import StaffOrderTable from "./staff-order-table";
 
 const LINK = "underline underline-offset-4 hover:text-gold-accent";
 
@@ -217,16 +218,23 @@ export default function StaffOrdersView() {
           {q ? "Tidak ada pesanan yang cocok." : EMPTY_TAB_TEXT[tab.key]}
         </ViewMessage>
       ) : (
-        <ul
+        <div
           className={cn(
-            "mt-4 border-t border-border transition-opacity",
+            "mt-4 transition-opacity",
             orders.isPlaceholderData && "opacity-60",
           )}
         >
-          {orders.data.orders.map((order) => (
-            <StaffOrderCard key={order.id} order={order} />
-          ))}
-        </ul>
+          <ul className="border-t border-border min-[1180px]:hidden">
+            {orders.data.orders.map((order) => (
+              <StaffOrderCard key={order.id} order={order} />
+            ))}
+          </ul>
+          <StaffOrderTable
+            orders={orders.data.orders}
+            caption={`Pesanan, tab ${tab.label}`}
+            className="hidden min-[1180px]:table"
+          />
+        </div>
       )}
 
       {total > STAFF_PAGE_SIZE && (

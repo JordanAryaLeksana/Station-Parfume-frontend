@@ -139,7 +139,7 @@ export default function StockView() {
   };
 
   return (
-    <div className="mt-8 max-w-3xl">
+    <div className="mt-8 max-w-5xl">
       <div className="flex flex-col gap-3 min-[560px]:flex-row min-[560px]:items-center min-[560px]:gap-6">
         <Input
           type="search"

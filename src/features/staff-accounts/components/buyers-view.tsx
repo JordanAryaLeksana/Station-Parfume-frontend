@@ -74,7 +74,7 @@ export default function BuyersView() {
   };
 
   return (
-    <div className="mt-8 max-w-3xl">
+    <div className="mt-8 max-w-5xl">
       <form
         role="search"
         className="flex max-w-xl gap-2"

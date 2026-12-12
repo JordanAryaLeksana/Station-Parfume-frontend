@@ -5,7 +5,15 @@ import WhatsAppButton from "./whatsapp-button";
 const meta = {
   title: "Components/WhatsApp Button",
   component: WhatsAppButton,
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    layout: "fullscreen",
+    docs: {
+      description: {
+        component:
+          "The floating gold button that opens WhatsApp in a new tab, on every page of the shop frame except `/checkout` and `/kontak`, where it reads the address and leaves itself out. `WhatsAppLink` is the button alone, without that check; the shop frame shows it while the address is not known yet.",
+      },
+    },
+  },
   argTypes: {
     message: {
       control: "text",
@@ -35,4 +43,16 @@ export const Default: Story = {};
 /** A product page's own message. */
 export const CustomMessage: Story = {
   args: { message: "Halo, saya mau tanya soal wangi Kasturi" },
+};
+
+export const OnTheContactPage: Story = {
+  parameters: {
+    nextjs: { navigation: { pathname: "/kontak" } },
+    docs: {
+      description: {
+        story:
+          "On `/kontak` and `/checkout` the button is left out, so only the page text shows here.",
+      },
+    },
+  },
 };

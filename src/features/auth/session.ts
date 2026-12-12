@@ -5,8 +5,9 @@ import { apiClient, getHttpErrorDetails } from "@/lib/axios";
 import type { Session, User } from "./api";
 
 // Server only: used by src/app/api/auth/[action]/route.ts,
-// src/app/api/catalog/refresh/route.ts, src/app/lupa-password/page.tsx,
-// src/app/login/page.tsx, src/app/daftar/page.tsx and src/proxy.ts.
+// src/app/api/catalog/refresh/route.ts, src/app/(toko)/lupa-password/page.tsx,
+// src/app/(toko)/login/page.tsx, src/app/(toko)/daftar/page.tsx and
+// src/proxy.ts.
 
 // Session Cookie
 // Holds both tokens and a snapshot of the user. It is httpOnly, so JavaScript

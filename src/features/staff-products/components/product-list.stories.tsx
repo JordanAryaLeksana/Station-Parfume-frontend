@@ -1,30 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import PerfumePanel from "./perfume-panel";
 import {
-  greenteaDetail,
-  greenteaRow,
-  kasturiDetail,
   kasturiRow,
-  kasturiSpecialDetail,
-  lavenderDetail,
   lavenderRow,
-  melatiDetail,
   melatiHiddenRow,
   melatiRow,
   staffPerfumeRows,
 } from "./product-fixtures";
 import ProductList from "./product-list";
-
-const panelActions = {
-  onAvailability: () => {},
-  onShown: () => {},
-  onRates: () => {},
-  onSpecialPrices: () => {},
-  onTexts: () => {},
-  onRemove: () => {},
-  onClose: () => {},
-};
 
 const meta = {
   title: "Staff/Product List",
@@ -34,18 +17,15 @@ const meta = {
     docs: {
       description: {
         component:
-          "The body of /admin/produk: one row per perfume under thin rules, with its two rates per ml as a caption and Bibit habis in gold when its oil has run out. A second caption says why a perfume is not on the website (hidden, a draft, or no rates yet). A row is a button: it opens the perfume's panel in place, where the oil is marked as run out or back, and the two rates are edited with the price of every size shown as it will be on the website. Under the rates, Atur harga khusus swaps the rate form for the special price form of that perfume, and Ubah keterangan swaps it for the form with its name, description and facts. After saving, the panel closes and the row says what was saved. In selection mode (Ubah tarif banyak sekaligus) a row is a checkbox instead, and a bar that stays at the bottom counts the ticked perfumes.",
+          "The list of /admin/produk. From 720px it is a table: the perfume with, under it, why it is not on the website (hidden, a draft, or no rates yet); its rate per ml for each blend, right aligned so the amounts line up; and whether its oil is there, with Habis in gold when it has run out. Below 720px each perfume is a row with its rates as a caption, Bibit habis in gold, and an arrow. A row opens the perfume's own page at /admin/produk/[id], where the oil, the rates, the special prices and the texts are changed. In the table a click anywhere on the row does what the name does, which is the link a keyboard reaches. In selection mode (Ubah tarif banyak sekaligus) every row is a checkbox instead, and a bar that stays at the bottom counts the ticked perfumes.",
       },
     },
   },
-  args: {
-    rows: staffPerfumeRows,
-    onToggle: () => {},
-  },
+  args: { rows: staffPerfumeRows },
   decorators: [
     (Story) => (
       <div className="mx-auto w-full max-w-330 px-5 pb-16 min-[980px]:px-10">
-        <div className="max-w-3xl">
+        <div className="max-w-4xl">
           <Story />
         </div>
       </div>
@@ -59,177 +39,18 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const RowOpen: Story = {
-  args: {
-    openId: kasturiRow.scent.id,
-    panel: (
-      <PerfumePanel row={kasturiRow} detail={kasturiDetail} {...panelActions} />
-    ),
-  },
-};
-
-export const RowOpenSpecialPrice: Story = {
-  args: {
-    openId: kasturiRow.scent.id,
-    panel: (
-      <PerfumePanel
-        row={kasturiRow}
-        detail={kasturiSpecialDetail}
-        {...panelActions}
-      />
-    ),
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A perfume with a special price on one size. The price table marks that size, and the line above Atur harga khusus names it.",
-      },
-    },
-  },
-};
-
-export const RowOpenOutOfStock: Story = {
-  args: {
-    openId: lavenderRow.scent.id,
-    panel: (
-      <PerfumePanel
-        row={lavenderRow}
-        detail={lavenderDetail}
-        {...panelActions}
-      />
-    ),
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A perfume whose oil has run out. It stays on the website marked Stok habis, and the button brings it back.",
-      },
-    },
-  },
-};
-
-export const RowOpenDraft: Story = {
-  args: {
-    openId: greenteaRow.scent.id,
-    panel: (
-      <PerfumePanel
-        row={greenteaRow}
-        detail={greenteaDetail}
-        {...panelActions}
-      />
-    ),
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A perfume that is still a draft and has no rates yet. The panel says so instead of saying it can be bought, and every price reads belum ada harga.",
-      },
-    },
-  },
-};
-
-export const RowOpenAddedHere: Story = {
-  args: {
-    openId: melatiRow.scent.id,
-    panel: (
-      <PerfumePanel row={melatiRow} detail={melatiDetail} {...panelActions} />
-    ),
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "A perfume that was added on this page instead of through the catalog file. Only such a perfume has Tampil di website, with a button that hides it from the website. The caption at the end says that its poster has not been made yet.",
-      },
-    },
-  },
-};
-
-export const RowOpenHidden: Story = {
+export const HiddenPerfume: Story = {
   args: {
     rows: staffPerfumeRows.map((row) =>
       row.scent.id === melatiRow.scent.id ? melatiHiddenRow : row,
     ),
-    openId: melatiHiddenRow.scent.id,
-    panel: (
-      <PerfumePanel
-        row={melatiHiddenRow}
-        detail={melatiDetail}
-        {...panelActions}
-      />
-    ),
   },
   parameters: {
     docs: {
       description: {
         story:
-          "The same perfume while it is hidden. The row says Disembunyikan dari website, and the button shows it again.",
+          "A perfume added on the admin pages and then hidden. Its row says Disembunyikan dari website under the name.",
       },
-    },
-  },
-};
-
-export const PricesLoading: Story = {
-  args: {
-    openId: kasturiRow.scent.id,
-    panel: <PerfumePanel row={kasturiRow} {...panelActions} />,
-  },
-};
-
-export const PricesFailed: Story = {
-  args: {
-    openId: kasturiRow.scent.id,
-    panel: (
-      <PerfumePanel
-        row={kasturiRow}
-        detailFailed
-        onRetryDetail={() => {}}
-        {...panelActions}
-      />
-    ),
-  },
-};
-
-export const Saving: Story = {
-  args: {
-    openId: kasturiRow.scent.id,
-    panel: (
-      <PerfumePanel
-        row={kasturiRow}
-        detail={kasturiDetail}
-        saving="rates"
-        {...panelActions}
-      />
-    ),
-  },
-};
-
-export const Refused: Story = {
-  args: {
-    openId: kasturiRow.scent.id,
-    panel: (
-      <PerfumePanel
-        row={kasturiRow}
-        detail={kasturiDetail}
-        error={{
-          action: "rates",
-          message:
-            "Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi.",
-        }}
-        {...panelActions}
-      />
-    ),
-  },
-};
-
-export const Saved: Story = {
-  args: {
-    done: {
-      scentId: lavenderRow.scent.id,
-      text: "Tersimpan. Lavender sekarang bertanda bibit habis. Website sudah mengikuti.",
     },
   },
 };
@@ -250,4 +71,13 @@ export const Selecting: Story = {
       },
     },
   },
+};
+
+export const Phone: Story = {
+  globals: { viewport: { value: "mobile2" } },
+};
+
+export const PhoneSelecting: Story = {
+  args: Selecting.args,
+  globals: { viewport: { value: "mobile2" } },
 };

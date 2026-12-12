@@ -51,9 +51,9 @@ export function LoginForm({ google }: { google: boolean }) {
 
   const login = useLogin({
     mutationConfig: {
-      onSuccess: async () => {
+      onSuccess: async (session) => {
         reset();
-        await finishLogin(readReturnTo(window.location.search));
+        await finishLogin(readReturnTo(window.location.search), session);
       },
     },
   });

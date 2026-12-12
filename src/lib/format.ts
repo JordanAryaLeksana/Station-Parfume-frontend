@@ -13,3 +13,12 @@ const dateTime = new Intl.DateTimeFormat("id-ID", {
 export function formatDateTime(iso: string): string {
   return dateTime.format(new Date(iso));
 }
+
+const date = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+export function formatDate(iso: string): string {
+  return date.format(new Date(iso));
+}
