@@ -8,6 +8,7 @@ import { ATELIER_PHOTO } from "@/features/catalog/aroma-photos";
 import StageFrame from "@/features/home/components/stage-frame";
 import type { JourneyRacik } from "@/features/home/three/journey-scene";
 import { storyFrom, type Story } from "@/features/home/three/story";
+import { useWebgl } from "@/features/home/three/use-stage";
 
 const JourneyScene = dynamic(
   () => import("@/features/home/three/journey-scene"),
@@ -62,6 +63,11 @@ export default function JourneyStage({ racik }: { racik: JourneyRacik }) {
     sticky.current?.style.setProperty("--journey-s", value.toFixed(3));
     track.current?.setAttribute("data-story", value.toFixed(2));
   }, []);
+  const webgl = useWebgl();
+
+  React.useEffect(() => {
+    if (webgl) void import("@/features/home/three/journey-scene");
+  }, [webgl]);
 
   React.useEffect(() => {
     const section = track.current?.closest("section");

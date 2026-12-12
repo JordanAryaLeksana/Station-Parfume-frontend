@@ -854,8 +854,14 @@ export default function JourneyScene({
   active: boolean;
   onReady: () => void;
 }) {
+  const showAtScroll = React.useCallback(() => {
+    const story = storyRef.current;
+    story.value = story.target
+    story.velocity = 0;
+    onReady()
+  }, [storyRef, onReady])
   return (
-    <Stage active={active} onReady={onReady}>
+    <Stage active={active} onReady={showAtScroll}>
       <Scene
         racik={racik}
         storyRef={storyRef}
