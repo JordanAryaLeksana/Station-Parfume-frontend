@@ -9,13 +9,16 @@ import { useSession } from "@/features/auth/api";
 import { useCart } from "@/features/cart/api";
 import BagLine from "@/features/cart/components/bag-line";
 import type { Cart } from "@/features/cart/types";
+import { useOrders } from "@/features/order/api";
 import { formatRupiah } from "@/lib/format";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 const LINK = "underline underline-offset-4 hover:text-gold-accent";
 
 export default function BagView() {
   const session = useSession();
   const cart = useCart();
+  const orders = useOrders();
 
   if (session.isPending) {
     return <BagMessage>Memuat tas…</BagMessage>;
@@ -45,12 +48,16 @@ export default function BagView() {
   }
   if (cart.data.items.length === 0) {
     return (
-      <BagMessage>
-        Tas kamu masih kosong.{" "}
-        <Link href="/koleksi" className={LINK}>
-          Lihat koleksi
-        </Link>
-      </BagMessage>
+      <BagEmpty
+        unpaidOrderNo={
+          orders.data?.find((order) => order.status === "PENDING_PAYMENT")
+            ?.order_no ?? null
+        }
+        hasOrders={(orders.data?.length ?? 0) > 0}
+        whatsappHref={whatsappUrl(
+          "Halo Station Parfume, saya mau tanya soal wangi.",
+        )}
+      />
     );
   }
 
@@ -86,6 +93,65 @@ export function BagContents({ cart }: { cart: Cart }) {
           <Link href="/checkout">Lanjut ke pembayaran</Link>
         </Button>
       </aside>
+    </div>
+  );
+}
+
+export function BagEmpty({
+  unpaidOrderNo,
+  hasOrders,
+  whatsappHref,
+}: {
+  unpaidOrderNo: string | null;
+  hasOrders: boolean;
+  whatsappHref: string | null;
+}) {
+  return (
+    <div className="mt-10 border-t border-border pt-12">
+      <Typography variant="title">
+        Tas kamu masih{" "}
+        <em className="font-light text-gold-accent-soft">kosong</em>.
+      </Typography>
+      <Typography
+        variant="body"
+        className="mt-3 max-w-[46ch] text-muted-foreground"
+      >
+        Pilih wangi dari koleksi, atau mulai dari aroma yang kamu suka.
+      </Typography>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Button asChild size="lg" className="h-12 px-6">
+          <Link href="/koleksi">Lihat koleksi</Link>
+        </Button>
+        <Button asChild size="lg" variant="outline" className="h-12 px-6">
+          <Link href="/#aroma">Pilih menurut aroma</Link>
+        </Button>
+        {whatsappHref && (
+          <Button asChild size="lg" variant="outline" className="h-12 px-6">
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+              Tanya peracik
+              <span className="sr-only"> (WhatsApp, tab baru)</span>
+            </a>
+          </Button>
+        )}
+      </div>
+      {unpaidOrderNo ? (
+        <Typography variant="body" className="mt-10 text-muted-foreground">
+          Pesanan {unpaidOrderNo} masih menunggu pembayaran.{" "}
+          <Link href={`/pesanan/${unpaidOrderNo}`} className={LINK}>
+            Lanjut bayar
+          </Link>
+        </Typography>
+      ) : (
+        hasOrders && (
+          <Typography variant="body" className="mt-10 text-muted-foreground">
+            Barang yang sudah kamu pesan ada di{" "}
+            <Link href="/pesanan" className={LINK}>
+              Pesanan saya
+            </Link>
+            .
+          </Typography>
+        )
+      )}
     </div>
   );
 }

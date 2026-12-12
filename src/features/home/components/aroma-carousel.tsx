@@ -22,7 +22,7 @@ export default function AromaCarousel({
   if (webgl === false) return null;
 
   return (
-    <StageFrame eager className={cn("relative", className)}>
+    <StageFrame className={cn("relative", className)}>
       {({ active, onReady }) => (
         <CarouselScene selected={selected} active={active} onReady={onReady} />
       )}

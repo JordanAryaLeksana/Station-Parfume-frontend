@@ -17,7 +17,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The filled bag at /tas: the lines on the left and the total on the right, which stays in view while the list scrolls. On phones the total moves under the list. The payment button stays off until checkout (stage 4). The page around it (BagView) also shows loading, signed out, failed and empty states; those need the backend, so they are checked in the running app.",
+          "The filled bag at /tas: the lines on the left and the total on the right, which stays in view while the list scrolls. On phones the total moves under the list. The payment button leads to /checkout. The page around it (BagView) also shows loading, signed out and failed states; those need the backend, so they are checked in the running app. The empty bag has its own story, Cart/Bag Empty.",
       },
     },
   },

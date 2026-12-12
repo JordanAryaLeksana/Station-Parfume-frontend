@@ -8,8 +8,6 @@ import powdery from "@/assets/aroma/powdery.jpg";
 import woody from "@/assets/aroma/woody.jpg";
 import type { AromaNote } from "@/features/catalog/aroma";
 
-// Ingredient photos for the aroma menu, cut from the owner's product posters.
-// Only five families have one so far; the rest use the atelier photo.
 export type AromaPhoto = {
   src: StaticImageData;
   // What the photo shows, e.g. "kamboja".

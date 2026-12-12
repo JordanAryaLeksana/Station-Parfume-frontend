@@ -32,7 +32,7 @@ export default function StageFrame({
       {webgl && near && (
         <div
           className={cn(
-            "absolute inset-0 transition-opacity duration-1000 ease-atelier motion-reduce:transition-none",
+            "absolute inset-0 transition-opacity duration-500 ease-atelier motion-reduce:transition-none",
             ready ? "opacity-100" : "opacity-0",
           )}
         >

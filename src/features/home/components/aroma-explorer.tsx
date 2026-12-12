@@ -35,6 +35,12 @@ export default function AromaExplorer({ aromas }: { aromas: AromaShowcase[] }) {
   );
   const tabs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
+  React.useEffect(() => {
+    if (window.location.hash === "#aroma") {
+      document.getElementById("aroma")?.scrollIntoView();
+    }
+  }, []);
+
   const current = aromas.find((item) => item.note === selected);
   if (!current) return null;
 
