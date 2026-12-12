@@ -5,8 +5,8 @@ import { apiClient, getHttpErrorDetails } from "@/lib/axios";
 import type { Session, User } from "./api";
 
 // Server only: used by src/app/api/auth/[action]/route.ts,
-// src/app/api/catalog/refresh/route.ts, src/app/lupa-password/page.tsx and
-// src/proxy.ts.
+// src/app/api/catalog/refresh/route.ts, src/app/lupa-password/page.tsx,
+// src/app/login/page.tsx, src/app/daftar/page.tsx and src/proxy.ts.
 
 // Session Cookie
 // Holds both tokens and a snapshot of the user. It is httpOnly, so JavaScript
@@ -91,6 +91,8 @@ async function clearSession() {
 //                       -> { message, data: null }, the same for any email
 //   POST /auth/reset-password { token, password }
 //                       -> { message, data: null }, 410 for a spent link
+//   GET  /auth/google/status
+//                       -> { message, data: { enabled } }
 //
 // The access token is a JWT carrying { sub, email, role, exp }.
 type Envelope<T> = {
@@ -215,6 +217,14 @@ async function backendPasswordResetStatus(): Promise<boolean> {
   return data.data.enabled;
 }
 
+async function backendGoogleLoginStatus(): Promise<boolean> {
+  const { data } = await apiClient.get<Envelope<{ enabled: boolean }>>(
+    "/auth/google/status",
+  );
+
+  return data.data.enabled;
+}
+
 async function backendForgotPassword(email: string) {
   await apiClient.post(
     "/auth/forgot-password",
@@ -249,6 +259,10 @@ export async function register(input: {
 
 export async function passwordResetByEmail(): Promise<boolean> {
   return backendPasswordResetStatus().catch(() => false);
+}
+
+export async function googleLoginEnabled(): Promise<boolean> {
+  return backendGoogleLoginStatus().catch(() => false);
 }
 
 export async function requestPasswordReset(email: string) {

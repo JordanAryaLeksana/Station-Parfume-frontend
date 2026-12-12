@@ -96,3 +96,14 @@ export function getInspiredPhoto(slug: string): string | undefined {
   const file = INSPIRED_PHOTO_OF[slug];
   return file ? `/products/inspired/${file}.jpg` : undefined;
 }
+
+const BOTTLE_PHOTOS = new Set([
+  "annasui-sweet-dream",
+  "bvlgari-extream",
+  "cuddle",
+  "strawberry",
+]);
+
+export function getBottlePhoto(slug: string): string | undefined {
+  return BOTTLE_PHOTOS.has(slug) ? `/products/botol/${slug}.jpg` : undefined;
+}

@@ -32,7 +32,7 @@ function loginErrorMessage(error: unknown): string {
   return "Gagal masuk. Coba lagi sebentar lagi.";
 }
 
-export function LoginForm() {
+export function LoginForm({ google }: { google: boolean }) {
   const finishLogin = useFinishLogin();
   const hydrated = useHydrated();
 
@@ -129,16 +129,20 @@ export function LoginForm() {
             {login.isPending ? "Memproses…" : "Masuk"}
           </Button>
 
-          <FieldSeparator>atau</FieldSeparator>
+          {google && (
+            <>
+              <FieldSeparator>atau</FieldSeparator>
 
-          <Button
-            type="button"
-            variant="line"
-            size="atelier"
-            onClick={continueWithGoogle}
-          >
-            Lanjut dengan Google
-          </Button>
+              <Button
+                type="button"
+                variant="line"
+                size="atelier"
+                onClick={continueWithGoogle}
+              >
+                Lanjut dengan Google
+              </Button>
+            </>
+          )}
         </FieldGroup>
       </form>
 

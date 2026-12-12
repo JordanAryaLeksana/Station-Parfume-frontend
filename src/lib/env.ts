@@ -29,6 +29,14 @@ const schema = z.object({
       "must be the address of this site without a path or a trailing slash, e.g. https://www.example.com",
     )
     .optional(),
+
+  API_INTERNAL_BASE_URL: z
+    .string()
+    .regex(
+      /^https?:\/\/.*[^/]$/,
+      "must be an absolute http(s) URL without a trailing slash",
+    )
+    .optional(),
 });
 
 const parsed = schema.safeParse({
@@ -37,6 +45,7 @@ const parsed = schema.safeParse({
   NEXT_PUBLIC_WHATSAPP_NUMBER:
     process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || undefined,
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || undefined,
+  API_INTERNAL_BASE_URL: process.env.API_INTERNAL_BASE_URL || undefined,
 });
 
 if (!parsed.success) {

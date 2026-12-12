@@ -192,6 +192,8 @@ Halaman yang mengisi `openGraph` sendiri tidak mewarisi gambar dari layout. Kare
 
 Alamat produk yang tidak ada, misalnya `/produk/tidak-ada`, menampilkan halaman "tidak ditemukan" dengan tanda `noindex`, tetapi kode jawabannya 200, bukan 404. Ini perilaku Next.js untuk halaman yang dikirim bertahap, bukan akibat perubahan di tahap ini. Mesin pencari tetap tidak mengindeksnya karena ada `noindex`.
 
+Sejak 12 Des 2026 alamat seperti itu dijawab 404. `src/proxy.ts` menanyakan produknya ke backend sebelum halaman dikirim, hanya untuk pemuatan halaman penuh. Kalau backend gagal menjawab, halaman tetap dirender seperti biasa.
+
 ## Peta file
 
 - **Halaman**: `src/app/tentang`, `src/app/kontak`, `src/app/faq`, `src/app/pengiriman`, `src/app/pengembalian`, `src/app/syarat-ketentuan`, dan `src/app/kebijakan-privasi`. Teks setiap halaman ada di `page.tsx` miliknya.

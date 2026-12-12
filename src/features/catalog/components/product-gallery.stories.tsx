@@ -17,7 +17,7 @@ const meta = {
     photos: {
       control: "object",
       description:
-        "From galleryPhotos(product) in gallery.ts: the poster with the perfume's name, the close-up, the aroma. A general product has one photo of its own.",
+        "From galleryPhotos(product) in gallery.ts: the poster with the perfume's name, the shop's bottle with its label (when getBottlePhoto(slug) in product-photos.ts has one), the close-up, the aroma. A general product has one photo of its own.",
     },
     fallback: {
       control: "text",
@@ -86,6 +86,19 @@ export const InspiredByTextOnly: Story = {
     photos: galleryPhotos(bacaratExclusiveDetail),
     fallback: "Parfum & Wewangian",
     inspiredBy: bacaratExclusiveDetail.inspired_by,
+  },
+};
+
+export const WithShopBottle: Story = {
+  args: {
+    photos: galleryPhotos({
+      ...kasturiKijangDetail,
+      name: "Strawberry",
+      slug: "strawberry",
+      note_primary: "fruity",
+      note_secondary: "sweet",
+    }),
+    fallback: "Parfum & Wewangian",
   },
 };
 

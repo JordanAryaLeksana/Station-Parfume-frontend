@@ -93,6 +93,12 @@ function continueWithGoogle() {
 }
 ```
 
+The Google button is there only while the backend has Google set up:
+
+- `/login` and `/daftar` ask the backend on the server (`googleLoginEnabled()` in `session.ts`, which calls `GET /auth/google/status`) and pass the answer to the form as `google`.
+- When the answer is no, or the backend cannot be reached, the form leaves out the button and the "atau" line, and the sign-in page does not mention Google.
+- Without this, the button would lead to an error page from the backend (503) whenever Google is not set up.
+
 `src/features/auth/login-form.tsx` is the full form.
 
 ## Signing up

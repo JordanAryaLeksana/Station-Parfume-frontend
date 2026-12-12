@@ -1,6 +1,9 @@
 // `npm run test:auth`
-// Starts a mock backend and this app (next dev) on free ports, then checks the
-// session endpoints, the route protection, and the Axios token handling.
+// Starts two mock backends and this app (next dev) on free ports, then checks
+// the session endpoints, the route protection, and the Axios token handling.
+// The app's server is given one backend as API_INTERNAL_BASE_URL and the
+// other as NEXT_PUBLIC_API_BASE_URL, so the checks also show which address
+// the server uses.
 // Stop any dev server for this project first: Next.js allows one per project.
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
@@ -65,6 +68,7 @@ function check(name, passed, detail = "") {
 }
 
 const backend = await startMockBackend();
+const publicBackend = await startMockBackend();
 const port = await findFreePort();
 const appUrl = `http://127.0.0.1:${port}`;
 const appOutput = [];
@@ -73,7 +77,11 @@ const app = spawn(
   process.execPath,
   ["node_modules/next/dist/bin/next", "dev", "-p", String(port)],
   {
-    env: { ...process.env, NEXT_PUBLIC_API_BASE_URL: backend.url },
+    env: {
+      ...process.env,
+      NEXT_PUBLIC_API_BASE_URL: publicBackend.url,
+      API_INTERNAL_BASE_URL: backend.url,
+    },
     stdio: ["ignore", "pipe", "pipe"],
   },
 );
@@ -86,6 +94,11 @@ try {
 
   console.log("Session endpoints and route protection");
   await checkEndpoints({ app: appUrl, backend, check });
+  check(
+    "the server sends every backend request to API_INTERNAL_BASE_URL",
+    publicBackend.log.length === 0,
+    publicBackend.log.map((entry) => entry.path).join(" "),
+  );
 
   console.log("\nAxios token handling");
   await checkInterceptor({ backend, check });
@@ -96,6 +109,7 @@ try {
 } finally {
   app.kill();
   backend.close();
+  publicBackend.close();
 }
 
 console.log(

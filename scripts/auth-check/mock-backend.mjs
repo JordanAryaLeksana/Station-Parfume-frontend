@@ -1,9 +1,15 @@
-// A stand-in for the backend's auth endpoints and one staff-only endpoint,
-// used by `npm run test:auth`.
+// A stand-in for the backend's auth endpoints, one staff-only endpoint and the
+// product endpoints, used by `npm run test:auth`.
 // It mirrors the "Backend Contract" section of src/features/auth/session.ts:
 // keep the two in step when the contract changes.
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
+
+import { kasturiKijangDetail } from "../../src/features/catalog/components/product-detail-fixtures.ts";
+
+export const product = kasturiKijangDetail;
+
+export const failingProductSlug = "rusak";
 
 export const credentials = {
   email: "jordan@example.com",
@@ -45,9 +51,11 @@ const sign = (type, lifetimeSeconds, role = "user") =>
 const bearer = (request) =>
   (request.headers.authorization ?? "").replace(/^Bearer /i, "");
 
-// Resolves to { url, log, close }. `log` lists every request received, as
-// { path, status, forwardedFor, revokedRefresh }.
+// Resolves to { url, log, options, close }. `log` lists every request
+// received, as { path, status, forwardedFor, revokedRefresh }. `options.google`
+// is what GET /auth/google/status answers.
 export function startMockBackend() {
+  const options = { google: true };
   const consumed = new Set();
   const revoked = new Set();
   const log = [];
@@ -183,6 +191,13 @@ export function startMockBackend() {
         });
       }
 
+      if (request.method === "GET" && path === "/auth/google/status") {
+        return send(200, {
+          message: "Google Login Status",
+          data: { enabled: options.google },
+        });
+      }
+
       if (request.method === "POST" && path === "/auth/forgot-password") {
         if (body?.email === rateLimitedEmail) {
           return fail(429, "Terlalu banyak percobaan. Coba lagi nanti.", {
@@ -237,6 +252,24 @@ export function startMockBackend() {
         return send(200, { message: "OK", data: [] });
       }
 
+      if (request.method === "GET" && path.split("?")[0] === "/products") {
+        return send(200, { message: "Products", data: [] });
+      }
+
+      if (request.method === "GET" && path.startsWith("/products/")) {
+        const id = decodeURIComponent(path.slice("/products/".length));
+
+        if (id === failingProductSlug) {
+          return fail(500, "Internal Server Error");
+        }
+
+        if (id === product.slug || id === String(product.id)) {
+          return send(200, { message: "Product", data: product });
+        }
+
+        return fail(404, "Produk tidak ditemukan");
+      }
+
       return fail(404, "Not found");
     });
   });
@@ -246,6 +279,7 @@ export function startMockBackend() {
       resolve({
         url: `http://127.0.0.1:${server.address().port}/api/v1`,
         log,
+        options,
         close: () => server.close(),
       });
     });
