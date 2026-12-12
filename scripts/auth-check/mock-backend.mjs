@@ -1,9 +1,15 @@
-// A stand-in for the backend's auth endpoints and one staff-only endpoint,
-// used by `npm run test:auth`.
+// A stand-in for the backend's auth endpoints, one staff-only endpoint and the
+// product endpoints, used by `npm run test:auth`.
 // It mirrors the "Backend Contract" section of src/features/auth/session.ts:
 // keep the two in step when the contract changes.
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
+
+import { kasturiKijangDetail } from "../../src/features/catalog/components/product-detail-fixtures.ts";
+
+export const product = kasturiKijangDetail;
+
+export const failingProductSlug = "rusak";
 
 export const credentials = {
   email: "jordan@example.com",
@@ -244,6 +250,24 @@ export function startMockBackend() {
         }
 
         return send(200, { message: "OK", data: [] });
+      }
+
+      if (request.method === "GET" && path.split("?")[0] === "/products") {
+        return send(200, { message: "Products", data: [] });
+      }
+
+      if (request.method === "GET" && path.startsWith("/products/")) {
+        const id = decodeURIComponent(path.slice("/products/".length));
+
+        if (id === failingProductSlug) {
+          return fail(500, "Internal Server Error");
+        }
+
+        if (id === product.slug || id === String(product.id)) {
+          return send(200, { message: "Product", data: product });
+        }
+
+        return fail(404, "Produk tidak ditemukan");
       }
 
       return fail(404, "Not found");

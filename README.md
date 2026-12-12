@@ -283,7 +283,7 @@ The Data Fetching guide in Storybook (`docs/data-fetching.mdx`) shows a query an
 - Email and password sign in, sign up at `/daftar`, and OAuth 2.0 (Google, run by the backend) are supported. After signing in, the buyer returns to the page in `next`, with the item in `add`/`qty` already in the bag (`src/features/auth/return-to.ts`).
 - The Google button shows only while the backend has Google set up. `/login` and `/daftar` ask it on the server (`GET /auth/google/status`); when the answer is no or the backend cannot be reached, the button is left out.
 - A buyer who forgot the password asks for a link at `/lupa-password` and sets a new one at `/atur-password`. The backend emails the link once its `SMTP_*` settings are filled in; until then `/lupa-password` sends the buyer to the shop's WhatsApp. `src/app/api/auth/[action]/route.ts` passes both requests on as `forgot-password` and `reset-password`.
-- `src/proxy.ts` decides which pages need a session.
+- `src/proxy.ts` decides which pages need a session. It also answers 404 for a product page whose product the backend does not have: the page itself streams, so it could only show the not-found page with a 200. The check runs on full page loads only (`Sec-Fetch-Dest: document`, or no such header, as from a crawler), not on prefetches, and when the backend fails it lets the page render as before.
 
 Everything specific to the backend is in the "Backend Contract" section of `src/features/auth/session.ts`, mirrored in `scripts/auth-check/mock-backend.mjs`.
 

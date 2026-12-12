@@ -1,9 +1,11 @@
 // Checks for the session endpoints (src/app/api/auth/[action]/route.ts), the
 // storefront cache refresh (src/app/api/catalog/refresh/route.ts), the
-// route protection in src/proxy.ts and the sign-in and sign-up forms as the
-// server sends them, run against the mock backend.
+// route protection and the product 404 in src/proxy.ts and the sign-in and
+// sign-up forms as the server sends them, run against the mock backend.
 import {
   credentials,
+  failingProductSlug,
+  product,
   rateLimitedEmail,
   spentResetToken,
   staffEmail,
@@ -574,6 +576,50 @@ export async function checkEndpoints({ app, backend, check }) {
   check(
     "/daftar with a session cookie redirects to /akun",
     redirectsTo(response, "/akun"),
+  );
+
+  const productCalls = (mark) =>
+    backend.log
+      .slice(mark)
+      .filter((entry) => entry.path.startsWith("/products/"));
+
+  response = await page(`/produk/${product.slug}`);
+  check("a product page is served without a session", response.status === 200);
+
+  response = await page("/produk/tidak-ada");
+  const missingHtml = await response.text();
+  check(
+    "an unknown product answers 404 with the not-found page and noindex",
+    response.status === 404 &&
+      missingHtml.includes("Halaman ini") &&
+      missingHtml.includes('<meta name="robots" content="noindex"'),
+  );
+
+  response = await page(`/produk/${product.id}`);
+  check(
+    "a product id in place of its slug answers 404",
+    response.status === 404,
+  );
+
+  mark = backend.log.length;
+  response = await page("/produk/Bukan_Slug");
+  check(
+    "a slug that cannot exist answers 404 without asking the backend",
+    response.status === 404 && productCalls(mark).length === 0,
+  );
+
+  response = await page(`/produk/${failingProductSlug}`);
+  check(
+    "a backend error does not turn a product page into a 404",
+    response.status === 200,
+  );
+
+  response = await fetch(`${app}/produk/tidak-ada`, {
+    headers: { "sec-fetch-dest": "empty" },
+  });
+  check(
+    "a request that is not a full page load is left to the page",
+    response.status === 200,
   );
 
   // Forms before hydration
