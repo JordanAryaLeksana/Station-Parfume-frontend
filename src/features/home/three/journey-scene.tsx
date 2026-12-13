@@ -856,10 +856,10 @@ export default function JourneyScene({
 }) {
   const showAtScroll = React.useCallback(() => {
     const story = storyRef.current;
-    story.value = story.target
+    story.value = story.target;
     story.velocity = 0;
-    onReady()
-  }, [storyRef, onReady])
+    onReady();
+  }, [storyRef, onReady]);
   return (
     <Stage active={active} onReady={showAtScroll}>
       <Scene

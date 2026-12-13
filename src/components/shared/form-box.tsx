@@ -33,7 +33,7 @@ export function FormBox({
 type FormButtonsProps = {
   pending: boolean;
   submitLabel: string;
-  onClose: () => void;
+  onClose?: () => void;
 };
 
 export function FormButtons({
@@ -46,15 +46,17 @@ export function FormButtons({
       <Button type="submit" size="atelier" disabled={pending}>
         {pending ? "Menyimpan…" : submitLabel}
       </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="atelier"
-        disabled={pending}
-        onClick={onClose}
-      >
-        Tutup
-      </Button>
+      {onClose && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="atelier"
+          disabled={pending}
+          onClick={onClose}
+        >
+          Tutup
+        </Button>
+      )}
     </div>
   );
 }

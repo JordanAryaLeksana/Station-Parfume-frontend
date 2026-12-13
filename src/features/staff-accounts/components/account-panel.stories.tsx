@@ -16,7 +16,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "What opens under an account's row: when it registered, how it signs in and, for a buyer, how many orders it has. Under that, two actions. Buat kata sandi baru opens the password form in place; an account that signs in with Google has no password, so it gets a sentence instead of the button. Hapus akun asks first, in place, without an overlay: the question repeats the email, the list says what is erased, what stays and that it cannot be undone, and an account with unfinished orders gets one more sentence. The owner's account shows only the facts.",
+          "What opens under an account's row: when it registered, how it signs in and, for a buyer, how many orders it has. Under that, or beside it from 1180px, two actions. Buat kata sandi baru opens the password form in place; an account that signs in with Google has no password, so it gets a sentence instead of the button. Hapus akun asks first, in place, without an overlay: the question repeats the email, the list says what is erased, what stays and that it cannot be undone, and an account with unfinished orders gets one more sentence. The owner's account shows only the facts.",
       },
     },
   },
@@ -27,7 +27,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="w-192 max-w-full">
+      <div className="w-256 max-w-full">
         <Story />
       </div>
     ),

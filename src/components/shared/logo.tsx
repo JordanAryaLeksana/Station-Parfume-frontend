@@ -22,6 +22,7 @@ import wordmarkLight from "@/assets/brand/wordmark-light.png";
 // Other props (onClick, aria-label, ...) go to the link, so the logo can sit
 // inside <SheetClose asChild>.
 type LogoProps = Omit<ComponentProps<typeof Link>, "href" | "children"> & {
+  href?: ComponentProps<typeof Link>["href"];
   variant?: "lockup" | "badge";
   tone?: "dark" | "light" | "auto";
   // Load right away (for the header, which is visible on first open).
@@ -39,6 +40,7 @@ const IMAGES: Record<
 };
 
 export default function Logo({
+  href = "/",
   variant = "lockup",
   tone = "dark",
   eager = false,
@@ -54,7 +56,7 @@ export default function Logo({
   if (variant === "badge") {
     return (
       <Link
-        href="/"
+        href={href}
         aria-label="Station Parfume, beranda"
         className={cn("inline-block w-48", className)}
         {...props}
@@ -75,7 +77,7 @@ export default function Logo({
 
   return (
     <Link
-      href="/"
+      href={href}
       aria-label="Station Parfume, beranda"
       className={cn("inline-flex h-16 items-center gap-[0.6em]", className)}
       {...props}

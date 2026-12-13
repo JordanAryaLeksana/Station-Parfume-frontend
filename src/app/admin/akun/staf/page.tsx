@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import PageTabs from "@/components/shared/page-tabs";
+import StaffPage from "@/components/shared/staff-page";
 import Typography from "@/components/shared/typography";
 import StaffView from "@/features/staff-accounts/components/staff-view";
 import { ACCOUNT_TABS } from "@/features/staff-accounts/tabs";
@@ -12,10 +13,7 @@ export const metadata: Metadata = {
 
 export default function AkunStafPage() {
   return (
-    <div className="mx-auto w-full max-w-330 px-5 pt-8 pb-24 min-[980px]:px-10 min-[980px]:pt-12 min-[980px]:pb-32">
-      <Typography as="h1" variant="headline">
-        Akun
-      </Typography>
+    <StaffPage title="Akun">
       <PageTabs
         label="Jenis akun"
         tabs={ACCOUNT_TABS}
@@ -26,6 +24,6 @@ export default function AkunStafPage() {
         admin, mengganti kata sandinya, atau menghapusnya.
       </Typography>
       <StaffView />
-    </div>
+    </StaffPage>
   );
 }

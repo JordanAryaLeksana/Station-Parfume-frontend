@@ -17,31 +17,15 @@ import { getHttpErrorDetails } from "@/lib/axios";
 
 import {
   productErrorMessage,
-  useAddGoodsChoice,
   useCreateGoods,
-  useDeleteProduct,
   useStaffGoods,
-  useUpdateGoods,
-  type NewChoiceValues,
   type NewGoodsValues,
 } from "../api";
-import {
-  CHOICE_TAKEN,
-  filterGoods,
-  goodsRowButtonId,
-  goodsSavedText,
-  NAME_TAKEN,
-  type GoodsChanges,
-} from "../labels";
-import type { StaffProductDetail } from "../types";
-import { GOODS_START_ID } from "./goods-form";
-import GoodsList, { type GoodsDone } from "./goods-list";
-import GoodsPanel, { type GoodsAction } from "./goods-panel";
-import { NEW_CHOICE_ID } from "./new-choice-form";
+import { filterGoods, goodsHref, NAME_TAKEN } from "../labels";
+import GoodsList from "./goods-list";
 import NewGoodsForm, { NEW_GOODS_START_ID } from "./new-goods-form";
 
 const LINK = "underline underline-offset-4 hover:text-gold-accent";
-const MISSING = "Barang ini sudah tidak ada. Muat ulang halaman ini.";
 const ADD_BUTTON_ID = "barang-baru-buka";
 const SEARCH_ID = "barang-cari";
 
@@ -49,19 +33,12 @@ export default function GoodsView() {
   const session = useSession();
   const goods = useStaffGoods();
   const categories = useCategories();
-  const updateGoods = useUpdateGoods();
   const createGoods = useCreateGoods();
-  const addChoice = useAddGoodsChoice();
-  const deleteProduct = useDeleteProduct();
   const [search, setSearch] = useState("");
-  const [openId, setOpenId] = useState<number | null>(null);
-  const [done, setDone] = useState<GoodsDone | null>(null);
-  const [toolDone, setToolDone] = useState<string | null>(null);
-  const [panelError, setPanelError] = useState<{
-    action: GoodsAction;
-    message: string;
+  const [toolDone, setToolDone] = useState<{
+    text: string;
+    href: string;
   } | null>(null);
-  const [choiceNameError, setChoiceNameError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<{
     name?: string;
@@ -104,185 +81,8 @@ export default function GoodsView() {
 
   const all = goods.data ?? [];
   const shown = filterGoods(all, search);
-  const openProduct = all.find((product) => product.id === openId);
-  const busy =
-    updateGoods.isPending ||
-    createGoods.isPending ||
-    addChoice.isPending ||
-    deleteProduct.isPending;
-
-  const closeRow = () => {
-    setOpenId(null);
-    setPanelError(null);
-    setChoiceNameError(null);
-    setDone(null);
-  };
-
-  const toggle = (productId: number) => {
-    if (busy) {
-      return;
-    }
-    flushSync(() => {
-      setOpenId(openId === productId ? null : productId);
-      setPanelError(null);
-      setChoiceNameError(null);
-      setDone(null);
-      setToolDone(null);
-      setAdding(false);
-      setAddError(null);
-    });
-    if (openId !== productId) {
-      document.getElementById(GOODS_START_ID)?.focus({ preventScroll: true });
-    }
-  };
-
-  const finish = (productId: number, text: string) => {
-    flushSync(() => {
-      setOpenId(null);
-      setPanelError(null);
-      setChoiceNameError(null);
-      setDone({ productId, text });
-    });
-    document.getElementById(goodsRowButtonId(productId))?.focus();
-  };
-
-  const save = (product: StaffProductDetail, changes: GoodsChanges) => {
-    if (busy) {
-      return;
-    }
-    if (changes.name === undefined && changes.choices.length === 0) {
-      finish(product.id, `${product.name} tidak berubah.`);
-      return;
-    }
-
-    setPanelError(null);
-    setDone(null);
-    updateGoods.mutate(
-      { productId: product.id, ...changes },
-      {
-        onSuccess: ({ nameError, refreshed }) => {
-          if (nameError) {
-            setPanelError({
-              action: "goods",
-              message: `Harga dan pilihannya tersimpan. ${siteNote(refreshed)} Namanya gagal disimpan. ${productErrorMessage(nameError, "Coba simpan lagi.", MISSING)}`,
-            });
-            return;
-          }
-          finish(
-            product.id,
-            `${goodsSavedText(product, changes)} ${siteNote(refreshed)}`,
-          );
-        },
-        onError: (error) => {
-          setPanelError({
-            action: "goods",
-            message: productErrorMessage(
-              error,
-              "Perubahan gagal disimpan. Coba lagi.",
-              MISSING,
-            ),
-          });
-          if (getHttpErrorDetails(error).status === 404) {
-            void goods.refetch();
-          }
-        },
-      },
-    );
-  };
-
-  const addChoiceTo = (
-    product: StaffProductDetail,
-    values: NewChoiceValues,
-  ) => {
-    if (busy) {
-      return;
-    }
-    setPanelError(null);
-    setChoiceNameError(null);
-    setDone(null);
-    addChoice.mutate(
-      { productId: product.id, values },
-      {
-        onSuccess: ({ refreshed }) => {
-          const added = `Tersimpan. Pilihan ${values.label} ditambahkan ke ${product.name}`;
-          const renamed = values.existingLabel
-            ? ` Pilihan yang sudah ada sekarang bernama ${values.existingLabel}.`
-            : "";
-
-          finish(
-            product.id,
-            !values.sold
-              ? `${added}, belum dijual di website.${renamed && `${renamed} ${siteNote(refreshed)}`}`
-              : values.stock === 0
-                ? `${added} tanpa stok, jadi belum bisa dibeli.${renamed} ${siteNote(refreshed)}`
-                : `${added}${values.stock === undefined ? "" : ` dengan stok ${values.stock}`}.${renamed} ${siteNote(refreshed)}`,
-          );
-        },
-        onError: (error) => {
-          if (getHttpErrorDetails(error).status === 409) {
-            flushSync(() => setChoiceNameError(CHOICE_TAKEN));
-            document.getElementById(NEW_CHOICE_ID)?.focus();
-            return;
-          }
-          setPanelError({
-            action: "choice",
-            message: productErrorMessage(
-              error,
-              "Pilihan gagal ditambahkan. Coba lagi.",
-              MISSING,
-            ),
-          });
-          if (getHttpErrorDetails(error).status === 404) {
-            void goods.refetch();
-          }
-        },
-      },
-    );
-  };
-
-  const removeGoods = (product: StaffProductDetail) => {
-    if (busy) {
-      return;
-    }
-    const wasShown = product.status === "active";
-
-    setPanelError(null);
-    setChoiceNameError(null);
-    setDone(null);
-    deleteProduct.mutate(
-      { productId: product.id, shown: wasShown },
-      {
-        onSuccess: ({ refreshed }) => {
-          flushSync(() => {
-            setOpenId(null);
-            setToolDone(
-              wasShown
-                ? `${product.name} sudah dihapus. ${siteNote(refreshed)}`
-                : `${product.name} sudah dihapus.`,
-            );
-          });
-          document.getElementById(SEARCH_ID)?.focus();
-        },
-        onError: (error) => {
-          setPanelError({
-            action: "remove",
-            message: productErrorMessage(
-              error,
-              "Barang gagal dihapus. Coba lagi.",
-              MISSING,
-            ),
-          });
-          if (getHttpErrorDetails(error).status === 404) {
-            void goods.refetch();
-          }
-        },
-      },
-    );
-  };
-
   const startAdding = () => {
     flushSync(() => {
-      closeRow();
       setAdding(true);
       setAddError(null);
       setToolDone(null);
@@ -311,11 +111,9 @@ export default function GoodsView() {
         flushSync(() => {
           setAdding(false);
           setSearch("");
-          setOpenId(null);
-          setPanelError(null);
-          setDone({ productId: product.id, text });
+          setToolDone({ text, href: goodsHref(product) });
         });
-        document.getElementById(goodsRowButtonId(product.id))?.focus();
+        document.getElementById(ADD_BUTTON_ID)?.focus();
       },
       onError: (error) => {
         if (getHttpErrorDetails(error).status === 409) {
@@ -334,15 +132,12 @@ export default function GoodsView() {
   };
 
   return (
-    <div className="mt-8 max-w-3xl">
+    <div className="mt-8 max-w-4xl">
       <Input
         id={SEARCH_ID}
         type="search"
         value={search}
-        onChange={(event) => {
-          setSearch(event.target.value);
-          closeRow();
-        }}
+        onChange={(event) => setSearch(event.target.value)}
         aria-label="Cari barang"
         placeholder="Cari nama barang atau pilihan"
         className="min-[560px]:max-w-sm"
@@ -378,7 +173,7 @@ export default function GoodsView() {
       </div>
 
       <Typography role="status" className="sr-only">
-        {done?.text ?? toolDone ?? ""}
+        {toolDone?.text ?? ""}
       </Typography>
 
       {goods.data &&
@@ -405,7 +200,12 @@ export default function GoodsView() {
                   className="mt-0.5 size-3.5 shrink-0 text-gold-accent"
                   strokeWidth={2}
                 />
-                {toolDone}
+                <span>
+                  {toolDone.text}{" "}
+                  <Link href={toolDone.href} className={LINK}>
+                    Buka halamannya
+                  </Link>
+                </span>
               </Typography>
             )}
           </>
@@ -478,44 +278,7 @@ export default function GoodsView() {
           Tidak ada barang yang cocok dengan “{search.trim()}”.
         </ViewMessage>
       ) : (
-        <GoodsList
-          goods={shown}
-          openId={openId}
-          onToggle={toggle}
-          done={done}
-          panel={
-            openProduct && (
-              <GoodsPanel
-                key={openProduct.id}
-                product={openProduct}
-                saving={
-                  updateGoods.isPending
-                    ? "goods"
-                    : addChoice.isPending
-                      ? "choice"
-                      : deleteProduct.isPending
-                        ? "remove"
-                        : null
-                }
-                error={panelError}
-                choiceNameError={choiceNameError}
-                onSave={(changes) => save(openProduct, changes)}
-                onAddChoice={(values) => addChoiceTo(openProduct, values)}
-                onRemove={() => removeGoods(openProduct)}
-                onFormChange={() => {
-                  setPanelError(null);
-                  setChoiceNameError(null);
-                }}
-                onClose={() => {
-                  closeRow();
-                  document
-                    .getElementById(goodsRowButtonId(openProduct.id))
-                    ?.focus();
-                }}
-              />
-            )
-          }
-        />
+        <GoodsList goods={shown} />
       )}
     </div>
   );

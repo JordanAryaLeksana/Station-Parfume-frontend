@@ -60,23 +60,23 @@ The proxy does not look at roles. Hiding a page from a role is done in the page 
 
 A link to `/login` (or `/daftar`) can say where to go afterwards, and what to put in the bag on the way:
 
-| Parameter    | Meaning                                                                                                                                                               |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `next`       | The page to return to. Only a path on this site is used, never `/login` or `/daftar`; anything else goes to `/akun` (`safeNext` in `src/features/auth/return-to.ts`). |
-| `add`, `qty` | A variant id and a quantity (1 to 20) to add to the bag once signed in.                                                                                               |
+- `next`: the page to return to. Only a path on this site is used, never `/login` or `/daftar`. Without a usable one, staff go to `/admin` and everyone else to `/akun` (`src/features/auth/return-to.ts`).
+- `add`, `qty`: a variant id and a quantity (1 to 20) to add to the bag once signed in.
+
+A visitor who is already signed in and opens `/login` or `/daftar` is sent on by the proxy, which does not look at roles: to `next`, or to `/akun`.
 
 The "Masukkan ke tas" link a guest sees on a product page is built this way: `/login?next=/produk/aigner-black&add=603&qty=2`.
 
-`useFinishLogin` does the rest: it adds the item, then goes to `next`.
+`useFinishLogin` does the rest: it adds the item, then goes to `next`, or to the account's own start (`/admin` for staff, `/akun` for everyone else). It takes the session the sign-in returned, which carries the role.
 
 ```tsx
 const finishLogin = useFinishLogin();
 
 const login = useLogin({
   mutationConfig: {
-    onSuccess: async () => {
+    onSuccess: async (session) => {
       reset();
-      await finishLogin(readReturnTo(window.location.search));
+      await finishLogin(readReturnTo(window.location.search), session);
     },
   },
 });

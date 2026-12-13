@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import PageTabs from "@/components/shared/page-tabs";
+import StaffPage from "@/components/shared/staff-page";
 import Typography from "@/components/shared/typography";
 import GoodsView from "@/features/staff-products/components/goods-view";
 import { PRODUCT_TABS } from "@/features/staff-products/tabs";
@@ -12,10 +13,7 @@ export const metadata: Metadata = {
 
 export default function BarangPage() {
   return (
-    <div className="mx-auto w-full max-w-330 px-5 pt-8 pb-24 min-[980px]:px-10 min-[980px]:pt-12 min-[980px]:pb-32">
-      <Typography as="h1" variant="headline">
-        Produk
-      </Typography>
+    <StaffPage title="Produk">
       <PageTabs
         label="Jenis produk"
         tabs={PRODUCT_TABS}
@@ -27,6 +25,6 @@ export default function BarangPage() {
         yang tidak dijual lagi bisa dihapus. Stoknya dicatat di halaman Stok.
       </Typography>
       <GoodsView />
-    </div>
+    </StaffPage>
   );
 }

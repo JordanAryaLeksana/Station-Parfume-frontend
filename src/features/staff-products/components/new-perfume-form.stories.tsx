@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The form behind Tambah parfum at /admin/produk. It asks for the name, the grade, the two rates per ml, and the same facts as the Keterangan form of a perfume. Once a rate is typed, a table shows what each bottle size will cost. The new perfume gets every default bottle size in both blends at once. A box that is ticked from the start puts it on the website right away; without it the perfume is saved hidden and is shown later from its row. Until a poster with its name is made, the website shows the photo of the Station Parfume bottles.",
+          "The form behind Tambah parfum at /admin/produk. It asks for the name, the grade, the two rates per ml, and the same facts as the Keterangan form of a perfume. Once a rate is typed, a table shows what each bottle size will cost. The new perfume gets every default bottle size in both blends at once. A box that is ticked from the start puts it on the website right away; without it the perfume is saved hidden and is shown later from its own page. Until a poster with its name is made, the website shows the photo of the Station Parfume bottles.",
       },
     },
   },

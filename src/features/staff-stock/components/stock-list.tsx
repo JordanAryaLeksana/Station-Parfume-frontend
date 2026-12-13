@@ -17,6 +17,9 @@ import {
 import type { StockProduct, StockVariant } from "../types";
 import StockAdjustForm, { QUANTITY_INPUT_ID } from "./stock-adjust-form";
 
+const COLUMNS =
+  "min-[720px]:grid min-[720px]:grid-cols-[minmax(0,1fr)_7rem_7rem_7rem_1rem] min-[720px]:gap-x-4";
+
 export type StockDone = { variantId: number; text: string };
 
 type StockListProps = {
@@ -54,11 +57,35 @@ export default function StockList({
 
   return (
     <div className="mt-4">
-      <div aria-hidden className="flex justify-between gap-4 pr-7 pb-2">
+      <div
+        aria-hidden
+        className={cn(
+          "flex items-end justify-between gap-4 pr-7 pb-2 min-[720px]:pr-0",
+          COLUMNS,
+        )}
+      >
         <Typography as="span" variant="label" className="text-muted-foreground">
           Barang
         </Typography>
-        <Typography as="span" variant="label" className="text-muted-foreground">
+        <Typography
+          as="span"
+          variant="label"
+          className="hidden text-right text-muted-foreground min-[720px]:block"
+        >
+          Ditahan
+        </Typography>
+        <Typography
+          as="span"
+          variant="label"
+          className="hidden text-right text-muted-foreground min-[720px]:block"
+        >
+          Bisa dibeli
+        </Typography>
+        <Typography
+          as="span"
+          variant="label"
+          className="text-right text-muted-foreground"
+        >
           Stok di toko
         </Typography>
       </div>
@@ -148,7 +175,10 @@ function StockRow({
             document.getElementById(QUANTITY_INPUT_ID)?.focus();
           }
         }}
-        className="group flex w-full items-center gap-3 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className={cn(
+          "group flex w-full items-center gap-3 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring min-[720px]:items-baseline",
+          COLUMNS,
+        )}
       >
         <span className="min-w-0 flex-1">
           <Typography
@@ -166,7 +196,7 @@ function StockRow({
             <Typography
               as="span"
               variant="caption"
-              className="block text-muted-foreground tabular-nums"
+              className="block text-muted-foreground tabular-nums min-[720px]:hidden"
             >
               <span className="sr-only">, </span>
               {variant.reserved} ditahan pesanan yang belum dibayar ·{" "}
@@ -184,20 +214,34 @@ function StockRow({
             </Typography>
           )}
         </span>
-        <span className="sr-only">, stok di toko: </span>
-        {variant.stock === 0 ? (
-          <Typography
-            as="span"
-            variant="label"
-            className="shrink-0 text-gold-accent"
-          >
-            Habis
-          </Typography>
-        ) : (
-          <Typography as="span" variant="price" className="shrink-0">
-            {variant.stock}
-          </Typography>
-        )}
+        <Typography
+          as="span"
+          variant="caption"
+          className="hidden text-right text-muted-foreground tabular-nums min-[720px]:block"
+        >
+          <span className="sr-only">, ditahan pesanan: </span>
+          {variant.reserved}
+        </Typography>
+        <Typography
+          as="span"
+          variant="caption"
+          className="hidden text-right tabular-nums min-[720px]:block"
+        >
+          <span className="sr-only">, bisa dibeli: </span>
+          {variant.available}
+        </Typography>
+        <span className="shrink-0 text-right">
+          <span className="sr-only">, stok di toko: </span>
+          {variant.stock === 0 ? (
+            <Typography as="span" variant="label" className="text-gold-accent">
+              Habis
+            </Typography>
+          ) : (
+            <Typography as="span" variant="price">
+              {variant.stock}
+            </Typography>
+          )}
+        </span>
         <ChevronDownIcon
           aria-hidden
           className={cn(
@@ -221,7 +265,10 @@ function StockRow({
         </Typography>
       )}
       {open && (
-        <div id={panelId} className="pb-6">
+        <div
+          id={panelId}
+          className="grid gap-6 pb-6 min-[1180px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[1180px]:items-start min-[1180px]:gap-10"
+        >
           <StockAdjustForm
             title={`Ubah stok ${variantTitle(product, variant)}`}
             variant={variant}
@@ -233,7 +280,7 @@ function StockRow({
               document.getElementById(rowButtonId(variant.id))?.focus();
             }}
           />
-          <div className="mt-6">{history}</div>
+          <div className="min-[1180px]:pt-6">{history}</div>
         </div>
       )}
     </>

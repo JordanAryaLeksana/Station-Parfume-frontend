@@ -1,9 +1,5 @@
 import type { Metadata, Viewport } from "next";
 
-import SiteFooter from "@/components/shared/site-footer";
-import SiteHeader from "@/components/shared/site-header";
-import UtilityBar from "@/components/shared/utility-bar";
-import WhatsAppButton from "@/components/shared/whatsapp-button";
 import { monoFont, primaryFont, secondaryFont } from "@/lib/fonts";
 import { OPEN_GRAPH, SITE_URL } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
@@ -47,17 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           >
             Langsung ke konten
           </a>
-          <UtilityBar />
-          <SiteHeader />
-          <main
-            id="konten"
-            tabIndex={-1}
-            className="flex flex-1 flex-col outline-none"
-          >
-            {children}
-          </main>
-          <SiteFooter />
-          <WhatsAppButton />
+          {children}
         </Providers>
       </body>
     </html>

@@ -60,9 +60,9 @@ export function RegisterForm({ google }: { google: boolean }) {
 
   const signUp = useRegister({
     mutationConfig: {
-      onSuccess: async () => {
+      onSuccess: async (session) => {
         reset();
-        await finishLogin(readReturnTo(window.location.search));
+        await finishLogin(readReturnTo(window.location.search), session);
       },
     },
   });

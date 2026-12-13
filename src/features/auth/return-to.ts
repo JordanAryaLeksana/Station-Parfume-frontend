@@ -1,10 +1,11 @@
 export type ReturnTo = {
-  next: string;
+  next: string | null;
   add: number | null;
   qty: number;
 };
 
 export const DEFAULT_NEXT = "/akun";
+export const STAFF_HOME = "/admin";
 export const AUTH_PAGES = ["/login", "/daftar"];
 
 const MAX_QTY = 20;
@@ -12,17 +13,21 @@ const PENDING_KEY = "login-return";
 const SAME_SITE = "http://station.invalid";
 
 export function safeNext(value: unknown): string {
+  return checkedNext(value) ?? DEFAULT_NEXT;
+}
+
+function checkedNext(value: unknown): string | null {
   if (typeof value !== "string" || !value.startsWith("/")) {
-    return DEFAULT_NEXT;
+    return null;
   }
   try {
     const url = new URL(value, SAME_SITE);
     if (url.origin !== SAME_SITE || AUTH_PAGES.includes(url.pathname)) {
-      return DEFAULT_NEXT;
+      return null;
     }
     return url.pathname + url.search + url.hash;
   } catch {
-    return DEFAULT_NEXT;
+    return null;
   }
 }
 
@@ -31,7 +36,7 @@ function toReturnTo(next: unknown, add: unknown, qty: unknown): ReturnTo {
   const quantity = Number(qty);
 
   return {
-    next: safeNext(next),
+    next: checkedNext(next),
     add: Number.isInteger(variantId) && variantId > 0 ? variantId : null,
     qty:
       Number.isInteger(quantity) && quantity >= 1

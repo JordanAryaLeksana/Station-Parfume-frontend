@@ -13,7 +13,7 @@ export function OAuthCallback() {
 
   const { mutate, isError } = useCompleteOAuth({
     mutationConfig: {
-      onSuccess: () => finishLogin(takePendingReturn()),
+      onSuccess: (session) => finishLogin(takePendingReturn(), session),
     },
   });
 
