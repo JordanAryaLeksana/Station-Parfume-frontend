@@ -4,6 +4,7 @@ on:
   push:
     branches: [master]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   check:
@@ -23,3 +24,35 @@ jobs:
       - run: npm run build
       - run: npm run test:auth
       - run: npm run build-storybook
+
+  publish:
+    name: Publish image
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and push to GHCR
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/station-parfume-web
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
+        run: |
+          : "${NEXT_PUBLIC_API_BASE_URL:?set the NEXT_PUBLIC_API_BASE_URL variable in Settings, Secrets and variables, Actions}"
+          : "${NEXT_PUBLIC_SITE_URL:?set the NEXT_PUBLIC_SITE_URL variable in Settings, Secrets and variables, Actions}"
+          IMAGE="${IMAGE,,}"
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build \
+            --build-arg NEXT_PUBLIC_API_BASE_URL \
+            --build-arg NEXT_PUBLIC_SITE_URL \
+            --build-arg NEXT_PUBLIC_WHATSAPP_NUMBER \
+            --label "org.opencontainers.image.source=$SOURCE" \
+            -t "$IMAGE:${GITHUB_SHA::7}" -t "$IMAGE:latest" .
+          docker push --all-tags "$IMAGE"
